@@ -23,6 +23,10 @@ target 'StarTradeShow' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
+  # v2: Star MG-S / MG-T scales. StarMgsIO is vendored (ios/StarMgsIO); ScaleModule is the RN bridge.
+  pod 'StarMgsIO', :path => './StarMgsIO'
+  pod 'ScaleModule', :path => './ScaleModule'
+
   post_install do |installer|
     react_native_post_install(
       installer,

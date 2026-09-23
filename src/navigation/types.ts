@@ -17,6 +17,8 @@ export type RootStackParamList = {
   TradeShowAddProduct: { category: CategoryKey };
   PrinterSearch: { itemId: string };
   DeviceStatus: { itemId: string };
+  ScaleSearch: { itemId: string };
+  ScaleOutput: { itemId: string };
 };
 
 export type RootStackScreenProps<RouteName extends keyof RootStackParamList> =

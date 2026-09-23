@@ -20,6 +20,7 @@ export interface TradeShowRowProps {
   onConnectToggle: (item: TradeShowItem) => void;
   onTestPrint: (item: TradeShowItem) => void;
   onOpenDrawer: (item: TradeShowItem) => void;
+  onScaleOutput: (item: TradeShowItem) => void;
   onDeviceStatus: (item: TradeShowItem) => void;
   onMoveUp: (item: TradeShowItem) => void;
   onMoveDown: (item: TradeShowItem) => void;
@@ -40,6 +41,7 @@ export function TradeShowRow({
   onConnectToggle,
   onTestPrint,
   onOpenDrawer,
+  onScaleOutput,
   onDeviceStatus,
   onMoveUp,
   onMoveDown,
@@ -79,12 +81,7 @@ export function TradeShowRow({
 
           {presentation.showConnectionInfo ? (
             <View style={styles.connection}>
-              <Text
-                style={[
-                  styles.connectionLabel,
-                  presentation.isConnected ? styles.connected : styles.disconnected,
-                ]}
-              >
+              <Text style={[styles.connectionLabel, toneStyles[presentation.connectionTone]]}>
                 {presentation.connectionLabel}
               </Text>
               {presentation.showBluetoothBadge ? (
@@ -148,6 +145,14 @@ export function TradeShowRow({
                 style={styles.actionButton}
               />
             ) : null}
+            {presentation.showScaleOutputButton ? (
+              <AppButton
+                label={strings.tradeShow.scaleOutput}
+                disabled={!presentation.scaleOutputEnabled}
+                onPress={() => onScaleOutput(item)}
+                style={styles.actionButton}
+              />
+            ) : null}
             {presentation.showStatusButton ? (
               <AppButton
                 label={strings.tradeShow.deviceStatus}
@@ -172,6 +177,14 @@ export function TradeShowRow({
     </View>
   );
 }
+
+const toneStyles = StyleSheet.create<
+  Record<TradeShowRowPresentation['connectionTone'], { color: string }>
+>({
+  connected: { color: colors.success },
+  pending: { color: colors.textSecondary },
+  disconnected: { color: colors.danger },
+});
 
 const styles = StyleSheet.create({
   card: {
@@ -203,8 +216,7 @@ const styles = StyleSheet.create({
   },
   connection: { flexDirection: 'row', alignItems: 'center' },
   connectionLabel: { fontSize: fontSize.sm },
-  connected: { color: colors.success },
-  disconnected: { color: colors.danger },
+
   bluetooth: {
     width: sizes.bluetoothIcon,
     height: sizes.bluetoothIcon,

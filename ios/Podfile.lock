@@ -1959,8 +1959,32 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - ScaleModule (2.0.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - StarMgsIO
+    - Yoga
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
+  - StarMgsIO (1.5.3)
   - Yoga (0.0.0):
     - React-Core-prebuilt
 
@@ -2057,7 +2081,9 @@ DEPENDENCIES:
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNWorklets (from `../node_modules/react-native-worklets`)
+  - ScaleModule (from `./ScaleModule`)
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
+  - StarMgsIO (from `./StarMgsIO`)
   - Yoga (from `build/rncore-facades/Yoga`)
 
 EXTERNAL SOURCES:
@@ -2244,8 +2270,12 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-screens"
   RNWorklets:
     :path: "../node_modules/react-native-worklets"
+  ScaleModule:
+    :path: "./ScaleModule"
   SocketRocket:
     :path: build/rndeps-facades/SocketRocket
+  StarMgsIO:
+    :path: "./StarMgsIO"
   Yoga:
     :path: build/rncore-facades/Yoga
 
@@ -2341,9 +2371,11 @@ SPEC CHECKSUMS:
   RNReanimated: 03d30327bc1ec6e611c283c7fb24572e416f7a03
   RNScreens: 038dc998fe1ab34778d9e8f4a33318a6c7a5bde8
   RNWorklets: 941265f848d4f2a906a0ed4ba64e6671cf54d34e
+  ScaleModule: a08df1c264926d540f498fab3d5b0c9bae4f4722
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
+  StarMgsIO: 070525d584d3b923ca0269fad4a464d79a90e947
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: a6f5b567d15e30f12d0eeb086d7c453c52f225b7
+PODFILE CHECKSUM: 4526a874ca0f9e3945f77d2f4994774b1611ba32
 
 COCOAPODS: 1.17.0

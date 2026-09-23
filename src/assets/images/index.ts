@@ -8,6 +8,7 @@ import type { ImageSourcePropType } from 'react-native';
 const productImages: Readonly<Record<string, ImageSourcePropType>> = {
   'cashdrawer-cd3-1': require('./products/cashdrawer-cd3-1.jpg'),
   'cashdrawer-cd4-1': require('./products/cashdrawer-cd4-1.jpg'),
+  'cashdrawer-cd5-1': require('./products/cashdrawer-cd5-1.jpg'),
   'mc-label-1': require('./products/mc-label-1.jpg'),
   'mc-label2-1': require('./products/mc-label2-1.jpg'),
   'mc-print2-1-blk': require('./products/mc-print2-1-blk.jpg'),

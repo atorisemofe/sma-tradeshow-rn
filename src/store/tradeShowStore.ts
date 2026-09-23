@@ -5,6 +5,7 @@ import { getProductById } from '../data/catalog';
 import { persistStorage } from '../services/storage';
 import type { CatalogEntry } from '../types/catalog';
 import type { PrinterDescriptor } from '../types/printer';
+import type { ScaleDescriptor } from '../types/scale';
 import type { TradeShowItem } from '../types/tradeShow';
 import { moveItem } from '../utils/reorder';
 
@@ -32,6 +33,12 @@ interface TradeShowState {
   assignPrinter: (itemId: string, printer: PrinterDescriptor) => void;
   /** Forgets the printer connection of an item. */
   disconnectPrinter: (itemId: string) => void;
+  /** Stores the scale paired with a product (v2). */
+  assignScale: (itemId: string, scale: ScaleDescriptor) => void;
+  /** Forgets the scale paired with an item. */
+  forgetScale: (itemId: string) => void;
+  /** Turns auto-connect for an item's paired scale on/off (Disconnect keeps the pairing). */
+  setScaleAutoConnect: (itemId: string, autoConnect: boolean) => void;
   setHasHydrated: (hydrated: boolean) => void;
 }
 
@@ -45,6 +52,8 @@ function toItem(product: CatalogEntry): TradeShowItem {
     type: product.type,
     image: product.image,
     printer: null,
+    scale: null,
+    scaleAutoConnect: false,
   };
 }
 
@@ -107,11 +116,34 @@ export const useTradeShowStore = create<TradeShowState>()(
           items: state.items.map(item => (item.id === itemId ? { ...item, printer: null } : item)),
         })),
 
+      assignScale: (itemId, scale) =>
+        set(state => ({
+          items: state.items.map(item =>
+            item.id === itemId ? { ...item, scale, scaleAutoConnect: true } : item,
+          ),
+        })),
+
+      forgetScale: itemId =>
+        set(state => ({
+          items: state.items.map(item =>
+            item.id === itemId ? { ...item, scale: null, scaleAutoConnect: false } : item,
+          ),
+        })),
+
+      setScaleAutoConnect: (itemId, autoConnect) =>
+        set(state => ({
+          items: state.items.map(item =>
+            item.id === itemId ? { ...item, scaleAutoConnect: autoConnect } : item,
+          ),
+        })),
+
       setHasHydrated: hydrated => set({ hasHydrated: hydrated }),
     }),
     {
       name: appConfig.storage.tradeShowKey,
-      version: 1,
+      // v2 (app 2.0) added `scale` to items; `merge` fills it for v1 data.
+      version: 2,
+      migrate: persisted => persisted as Pick<TradeShowState, 'items'>,
       storage: persistStorage,
       partialize: state => ({ items: state.items }),
       // Drop items whose product no longer exists in the bundled catalog.
@@ -120,7 +152,13 @@ export const useTradeShowStore = create<TradeShowState>()(
         const persistedItems = Array.isArray(candidate) ? candidate : [];
         return {
           ...current,
-          items: persistedItems.filter(item => getProductById(item.productId) !== undefined),
+          items: persistedItems
+            .filter(item => getProductById(item.productId) !== undefined)
+            .map(item => ({
+              ...item,
+              scale: item.scale ?? null,
+              scaleAutoConnect: item.scaleAutoConnect ?? (item.scale ?? null) !== null,
+            })),
         };
       },
       // Mark hydrated even when loading failed (corrupt JSON / storage error) so the UI never hangs;

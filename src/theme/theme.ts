@@ -64,6 +64,8 @@ export const fontSize = {
   title1: 30,
   largeTitle: 35,
   display: 40,
+  /** Live weight on the Scale Output screen. */
+  weight: 96,
 } as const;
 
 export const fontWeight = {

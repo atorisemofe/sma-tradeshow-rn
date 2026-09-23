@@ -42,3 +42,9 @@ export async function ensurePrinterPermissions(
     permission => results[permission] === PermissionsAndroid.RESULTS.GRANTED,
   );
 }
+
+/**
+ * Same as `ensurePrinterPermissions`, for any Star device (printers, StarMgsIO scales).
+ * Scales use `bluetoothLE`.
+ */
+export const ensureDevicePermissions = ensurePrinterPermissions;

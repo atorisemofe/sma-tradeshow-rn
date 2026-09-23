@@ -6,7 +6,9 @@ print Star-branded sample receipts and check live printer status.
 
 - **Platforms:** iPad and Android tablets, landscape only
 - **Stack:** React Native 0.87 (New Architecture) · TypeScript strict · React Navigation 7 · Zustand 5
+- **Version:** 2.0.0 (v2 adds Star MG-S / MG-T scales). See [CHANGELOG.md](CHANGELOG.md).
 - **Printer SDK:** [`react-native-star-io10`](https://github.com/star-micronics/react-native-star-io10) 1.14.0 (StarXpand SDK)
+- **Scale SDK:** StarMgsIO — iOS 1.5.3 (vendored xcframework), Android 1.5.1 (Maven `com.starmicronics:starmgsio`), bridged by app-local native modules
 - **Bundle IDs:** iOS `com.starmicronics.tradeshowsoftware-oreo` · Android `com.starmicronics.tradeshowsoftware_oreo` (see [Bundle IDs](#bundle-ids))
 
 ---
@@ -92,6 +94,30 @@ and [manual](https://star-m.jp/products/s_print/sdk/react-native-star-io10/manua
 StarIO10 sends some diagnostic information to Star Micronics during certain API calls — see
 [`DIAG_INFO.md`](https://github.com/star-micronics/react-native-star-io10/blob/master/DIAG_INFO.md).
 
+### Scales (v2, StarMgsIO) — ✅ configured
+
+| Platform | What | Where |
+| --- | --- | --- |
+| iOS | StarMgsIO 1.5.3 xcframework, vendored as a local pod | `ios/StarMgsIO/` (`StarMgsIO.podspec`) |
+| iOS | RN bridge (Swift + `RCT_EXTERN_MODULE`) as a local pod | `ios/ScaleModule/` (`ScaleModule.swift`, `ScaleModule.m`) |
+| iOS | Both pods in the Podfile → **run `cd ios && pod install` after pulling v2** | `ios/Podfile` |
+| Android | `implementation("com.starmicronics:starmgsio:1.5.1")` | `android/app/build.gradle` |
+| Android | RN bridge (Java) registered manually | `android/app/src/main/java/.../scale/`, `MainApplication.kt` (`add(ScalePackage())`) |
+| Android | MG-S USB product IDs 4100–4102, 4136–4141 | `res/xml/device_filter.xml` |
+
+- Both native modules register as `NativeModules.StarMgsIOModule` and emit the same events, named after the SDK
+  callbacks (`StarMgsIO.onDiscoverScale`, `onConnectScale`, `onDisconnectScale`, `onReadScaleData`, `onUpdateSetting`,
+  `onBluetoothStateChange`, `onError`). The contract lives in `src/native/ScaleNativeModule.ts`; the SDK comparison is
+  in `docs/phase3b0-scale-sdk-analysis.md`.
+- **Scope:** BLE on iOS and Android, USB (MG-S only) on Android, live weight / status / data type / comparator, zero
+  point. **Not included:** output condition settings (Android-only SDK feature, deferred). There is **no tare API** in
+  either SDK — tare with the scale's own TARE key.
+- **Android 9+ only** (StarMgsIO minimum). On Android 8 scale rows show "Scales need Android 9 or later".
+- **Demo without a scale:** set `appConfig.scale.useMock = true` (`src/config/appConfig.ts`) to use the built-in mock
+  scale (also used automatically when the native module isn't linked, e.g. in Jest).
+- **Updating the SDKs:** iOS — replace `ios/StarMgsIO/StarMgsIO.xcframework`, bump `s.version`, `pod install`.
+  Android — bump the Maven version in `app/build.gradle`.
+
 ## 4. Project structure
 
 ```
@@ -103,6 +129,7 @@ src/
 ├── data/                   # Bundled catalog JSON + typed accessors (catalog.ts)
 ├── hooks/                  # usePrinter, usePrinterDiscovery, usePrinterStatus, screen view-models
 ├── i18n/strings.ts         # Every user-facing string
+├── native/                 # ScaleNativeModule.ts (bridge contract) + ScaleMockModule.ts
 ├── navigation/             # Native stack + route param types
 ├── screens/                # One file per screen (presentational)
 ├── services/
@@ -110,6 +137,7 @@ src/
 │   │   ├── PrinterService.ts
 │   │   ├── *Mapper.ts      # SDK → app types (status, errors, descriptors)
 │   │   └── receipts/       # SDK-free receipt templates + StarXpand command builder
+│   ├── scales/             # ⬅ the ONLY place that imports src/native (ScaleService + iOS/Android adapters)
 │   ├── permissions.ts
 │   └── storage.ts          # AsyncStorage adapter for zustand persist
 ├── store/tradeShowStore.ts # Persisted trade-show list
@@ -142,10 +170,19 @@ docs/ADR-001-architecture.md
 | Add Products | TradeShowAddProductViewController | Add/Remove toggles apply immediately |
 | Devices (printer search) | SearchViewController | Progressive discovery on LAN/BT/BLE/USB, model check, "Success!" receipt |
 | Device Status | DeviceStatusViewController | 5 s polling, external device 1/2 triggers |
+| Scales (search) — v2 | ScaleViewController | BLE (+ USB on Android) search, MG-S / MG-T model check, pairs the scale with the row |
+| Scale Output — v2 | ScaleOutputViewController | Live weight, stable/unstable, data type, comparator (MG-S), Zero, Connect/Reconnect. Closing it keeps the scale connected |
 
-**Out of scope for v1 (by decision):** minigame, scales (StarMgsIO), standalone BLE scanner (StarSCAN),
+**Scale connection lifetime (v2):** Connect on a scale row → search → pick → Scale Output connects. The scale then
+**stays connected** after going back; the row shows Connected and a red **Disconnect**. **Scale Output** is enabled
+only while connected (disabled while connecting / reconnecting / disconnected; reconnect from the row's Connect). It disconnects only when you tap
+Disconnect (the pairing is kept — Connect reconnects without searching), remove the item / Clear, or leave Trade Show
+mode. Unexpected drops auto-reconnect (row shows "Reconnecting…", 3 attempts at 2 s / 4 s / 8 s, then Disconnected).
+After an app restart, scales that were connected reconnect when Trade Show opens.
+
+**Out of scope (by decision):** minigame, standalone BLE scanner (StarSCAN), scale output-condition settings,
 Catalog "Print" tab, and the unreachable Settings / CloudPRNT / Print Options / BarcodeScan screens.
-Scale and scanner rows show product info with a "Connectivity coming in v2" note.
+Scanner rows show product info with a "Connectivity coming in v2" note. Scales arrived in v2.
 
 ## 6. Hardware test checklist
 
@@ -170,6 +207,20 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 - [ ] Trade-show list survives app restart; Exit clears it; drag + Edit-mode reorder both persist.
 - [ ] Rotation between landscape-left/right; no portrait.
 
+**Scales (v2)**
+
+- [ ] iOS (iPadOS 26) and Android 12+: Trade Show › MG-S1501 / MG-S322 / MG-S8200 / MG-T30 row › Connect finds the scale over BLE; picking an MG-T for an MG-S row shows "Device Setting Mismatch".
+- [ ] Scale Output connects, shows live weight with the scale's decimals and unit, Stable/Unstable, data type, and comparator on MG-S (hidden on MG-T).
+- [ ] Going back from Scale Output keeps the scale connected (row: green Connected + red Disconnect); reopening Scale Output shows the weight immediately.
+- [ ] Disconnect → row shows Disconnected + Connect and Scale Output is disabled; Connect reconnects without searching and re-enables it. During "Reconnecting…" Scale Output is disabled; if the drop happens while Scale Output is open, it stays open and resumes. Remove item / Clear / Exit Trade Show disconnect the scale.
+- [ ] Power the scale off and on while connected → row shows "Reconnecting…" then Connected again; leave it off → Disconnected after ~15 s.
+- [ ] Restart the app with a connected scale → it reconnects when Trade Show opens (iOS rescans for it automatically); a scale you disconnected stays disconnected.
+- [ ] Zero on an empty, stable pan works; Zero while unstable shows "rejected — wait until stable".
+- [ ] The scale's TARE key switches Data Type from "Net (not tared)" to "Net".
+- [ ] Bluetooth off → clear "Bluetooth is off" message.
+- [ ] Android: MG-S over USB (confirm the 1200 baud default) and no repeated USB permission prompts; Android 8 device shows the "Android 9 or later" note.
+- [ ] Two scale rows paired to two scales; each Scale Output shows its own scale.
+
 ## 7. Known follow-ups
 
 - Graphic-only printers (TSP100III series): text is rendered to images with a bundled 12×24 bitmap font (`services/printer/receipts/raster/`, regenerate with `python3 scripts/generate-bitmap-font.py`). Barcodes/QR codes are skipped on these printers; add an in-app barcode/QR renderer if they're needed.
@@ -177,7 +228,9 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 - CD5 direct open uses the standard StarXpand drawer command (`DrawerBuilder.actionOpen`, channel 1) sent to the drawer over USB. If a CD5 firmware ignores it, the fallback is to open it through a printer (DK cable), which already works.
 - Kiosk printers (SK1-2xx/3xx) are supported by StarXpand but their Connect button stays disabled to match the Swift app — flip `connectEnabled` in `utils/tradeShowRow.ts` to enable.
 - Printable area for the 39 mm label on non-label printers (`appConfig.printer.label39mmPrintableAreaMm`) needs tuning on hardware.
-- v2: scales (native module around StarMgsIO) and BLE scanner (HID keyboard mode), per Phase 1 analysis.
+- Scale output-condition settings (Android-only in the SDK) — deferred from v2.
+- Scale native modules use the legacy bridge through React Native's interop layer (ADR decision 14); migrate to a Turbo Native Module when interop is removed — only `src/native/` and the native files change.
+- BLE scanner (HID keyboard mode), per Phase 1 analysis.
 - The WooCommerce API key/secret hard-coded in the Swift repo (`ViewController.testNetworkManager`) was **not** ported — **rotate it**; it is in the Swift repo's git history.
 
 ## Bundle IDs
@@ -198,4 +251,7 @@ Android application IDs / Java packages **cannot contain hyphens**, so Android u
 | iOS: Bluetooth printer never discovered | Pair it in iOS Settings first; check `UISupportedExternalAccessoryProtocols`. |
 | LAN discovery empty on iOS | Accept the Local Network prompt (Settings › Privacy › Local Network). |
 | Custom fonts missing | Run `npm run link-assets`, then rebuild the native app. |
+| iOS build: `No such module 'StarMgsIO'` / `ScaleModule` missing | Run `cd ios && pod install` (v2 added two local pods), then build the `.xcworkspace`. |
+| Scale search finds nothing on iOS | Scale on and not connected to another device; Bluetooth on; allow Bluetooth for the app in Settings. |
+| `Could not find com.starmicronics:starmgsio` | Android Studio needs internet access to Maven Central for the first sync. |
 | `Reanimated` / worklets error on launch | Keep `react-native-worklets/plugin` last in `babel.config.js`; reset Metro cache (`npm start -- --reset-cache`). |

@@ -86,8 +86,8 @@ android {
         applicationId "com.starmicronics.tradeshowsoftware_oreo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0.0"
     }
     signingConfigs {
         debug {
@@ -114,6 +114,9 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+
+    // v2: Star MG-S / MG-T scales (StarMgsIO Android SDK, Maven Central). Used by scale/ScaleModule.java.
+    implementation("com.starmicronics:starmgsio:1.5.1")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

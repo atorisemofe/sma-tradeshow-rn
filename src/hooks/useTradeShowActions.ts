@@ -1,15 +1,22 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { strings } from '../i18n/strings';
+import { scaleConnections } from '../services/scales/ScaleConnectionManager';
+import { ScaleService } from '../services/scales/ScaleService';
+import type { ScaleLinkStatus } from '../types/scale';
 import { useTradeShowStore } from '../store/tradeShowStore';
 import type { ReceiptType } from '../types/printer';
 import type { TradeShowItem } from '../types/tradeShow';
 import { confirmAlert, showInfoAlert } from '../utils/alerts';
 import { getPrinterErrorMessage } from '../utils/printerErrors';
+import { getScaleErrorMessage } from '../utils/scale';
 import { usePrinter } from './usePrinter';
+import { useScaleLinkStatuses } from './useScaleOutput';
 
 export interface TradeShowActions {
   items: TradeShowItem[];
   hasHydrated: boolean;
+  /** Whether StarMgsIO scales work on this device (Android 9+ / iOS). */
+  scalesSupported: boolean;
   isEditing: boolean;
   toggleEditing: () => void;
   isPrinting: boolean;
@@ -28,6 +35,12 @@ export interface TradeShowActions {
   clearAll: () => Promise<void>;
   /** Confirms exiting trade-show mode; resolves `true` when the list was cleared and the screen should close. */
   confirmExit: () => Promise<boolean>;
+  /** Connection status of each paired scale, keyed by scale id. */
+  scaleStatuses: ReadonlyMap<string, ScaleLinkStatus>;
+  /** Connects an item's paired scale (no search) and keeps it connected. */
+  connectScale: (item: TradeShowItem) => Promise<void>;
+  /** Confirms and disconnects an item's scale; the pairing is kept. */
+  disconnectScale: (item: TradeShowItem) => Promise<void>;
   /** Confirms and forgets an item's printer connection. */
   disconnect: (item: TradeShowItem) => Promise<void>;
   moveItem: (from: number, to: number) => void;
@@ -45,6 +58,8 @@ export function useTradeShowActions(): TradeShowActions {
   const removeFromStore = useTradeShowStore(state => state.removeItem);
   const clearStore = useTradeShowStore(state => state.clearAll);
   const disconnectPrinter = useTradeShowStore(state => state.disconnectPrinter);
+  const setScaleAutoConnect = useTradeShowStore(state => state.setScaleAutoConnect);
+  const scaleStatuses = useScaleLinkStatuses();
   const moveItem = useTradeShowStore(state => state.moveItem);
   const moveItemUp = useTradeShowStore(state => state.moveItemUp);
   const moveItemDown = useTradeShowStore(state => state.moveItemDown);
@@ -95,6 +110,9 @@ export function useTradeShowActions(): TradeShowActions {
         destructive: true,
       });
       if (confirmed) {
+        if (item.scale) {
+          scaleConnections.forget(item.scale.id).catch(() => undefined);
+        }
         removeFromStore(item.id);
       }
     },
@@ -114,6 +132,7 @@ export function useTradeShowActions(): TradeShowActions {
       destructive: true,
     });
     if (confirmed) {
+      scaleConnections.disconnectAll().catch(() => undefined);
       clearStore();
       setIsEditing(false);
     }
@@ -127,6 +146,7 @@ export function useTradeShowActions(): TradeShowActions {
       destructive: true,
     });
     if (confirmed) {
+      scaleConnections.disconnectAll().catch(() => undefined);
       clearStore();
     }
     return confirmed;
@@ -148,12 +168,70 @@ export function useTradeShowActions(): TradeShowActions {
     [disconnectPrinter],
   );
 
+  // Scales stay connected for the Trade Show session: connect the ones marked auto-connect when the
+  // list is loaded, and disconnect everything when the Trade Show screen goes away.
+  useEffect(() => {
+    if (!hasHydrated || !ScaleService.isSupported()) {
+      return;
+    }
+    useTradeShowStore
+      .getState()
+      .items.filter(item => item.scale && item.scaleAutoConnect)
+      .forEach(item => {
+        if (item.scale) {
+          scaleConnections.connect(item.scale).catch(() => undefined);
+        }
+      });
+  }, [hasHydrated]);
+
+  useEffect(
+    () => () => {
+      scaleConnections.disconnectAll().catch(() => undefined);
+    },
+    [],
+  );
+
+  const connectScale = useCallback(
+    async (item: TradeShowItem) => {
+      if (!item.scale) {
+        return;
+      }
+      setScaleAutoConnect(item.id, true);
+      const result = await scaleConnections.connect(item.scale);
+      if (!result.ok) {
+        showInfoAlert(strings.scaleOutput.connectFailedTitle, getScaleErrorMessage(result.error));
+      }
+    },
+    [setScaleAutoConnect],
+  );
+
+  const disconnectScale = useCallback(
+    async (item: TradeShowItem) => {
+      if (!item.scale) {
+        return;
+      }
+      const confirmed = await confirmAlert({
+        title: strings.alerts.disconnectTitle,
+        message: strings.alerts.disconnectScaleMessage,
+        confirmLabel: strings.alerts.disconnectConfirm,
+        cancelLabel: strings.alerts.disconnectKeep,
+        destructive: true,
+      });
+      if (confirmed) {
+        setScaleAutoConnect(item.id, false);
+        await scaleConnections.disconnect(item.scale.id);
+      }
+    },
+    [setScaleAutoConnect],
+  );
+
   const moveUp = useCallback((item: TradeShowItem) => moveItemUp(item.id), [moveItemUp]);
   const moveDown = useCallback((item: TradeShowItem) => moveItemDown(item.id), [moveItemDown]);
 
   return {
     items,
     hasHydrated,
+    scalesSupported: ScaleService.isSupported(),
     isEditing,
     toggleEditing,
     isPrinting: busyAction === 'print',
@@ -167,6 +245,9 @@ export function useTradeShowActions(): TradeShowActions {
     clearAll,
     confirmExit,
     disconnect,
+    scaleStatuses,
+    connectScale,
+    disconnectScale,
     moveItem,
     moveUp,
     moveDown,

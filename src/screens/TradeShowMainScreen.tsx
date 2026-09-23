@@ -27,7 +27,7 @@ const RECEIPT_OPTIONS: readonly ActionSheetOption<ReceiptType>[] = (
  */
 export function TradeShowMainScreen({ navigation }: Props): React.JSX.Element {
   const actions = useTradeShowActions();
-  const { isEditing, toggleEditing, clearAll, confirmExit } = actions;
+  const { isEditing, toggleEditing, clearAll, confirmExit, scalesSupported } = actions;
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -61,7 +61,16 @@ export function TradeShowMainScreen({ navigation }: Props): React.JSX.Element {
 
   const handleConnectToggle = useCallback(
     (item: TradeShowItem) => {
-      if (item.printer) {
+      if (item.kind === 'scale') {
+        const status = item.scale ? actions.scaleStatuses.get(item.scale.id) : undefined;
+        if (!item.scale) {
+          navigation.navigate('ScaleSearch', { itemId: item.id });
+        } else if (status === 'connected' || status === 'connecting' || status === 'reconnecting') {
+          actions.disconnectScale(item).catch(() => undefined);
+        } else {
+          actions.connectScale(item).catch(() => undefined);
+        }
+      } else if (item.printer) {
         actions.disconnect(item).catch(() => undefined);
       } else {
         navigation.navigate('PrinterSearch', { itemId: item.id });
@@ -79,13 +88,19 @@ export function TradeShowMainScreen({ navigation }: Props): React.JSX.Element {
     ({ item, index }: { item: TradeShowItem; index: number }) => (
       <TradeShowRow
         item={item}
-        presentation={getTradeShowRowPresentation(item, Platform.OS)}
+        presentation={getTradeShowRowPresentation(
+          item,
+          Platform.OS,
+          scalesSupported,
+          item.scale ? actions.scaleStatuses.get(item.scale.id) : undefined,
+        )}
         isEditing={isEditing}
         isFirst={index === 0}
         isLast={index === actions.items.length - 1}
         onInfo={entry => navigation.navigate('ProductInfo', { productId: entry.productId })}
         onConnectToggle={handleConnectToggle}
         onTestPrint={actions.openReceiptSheet}
+        onScaleOutput={entry => navigation.navigate('ScaleOutput', { itemId: entry.id })}
         onOpenDrawer={entry => {
           actions.openDrawer(entry).catch(() => undefined);
         }}
@@ -97,7 +112,7 @@ export function TradeShowMainScreen({ navigation }: Props): React.JSX.Element {
         }}
       />
     ),
-    [actions, handleConnectToggle, isEditing, navigation],
+    [actions, handleConnectToggle, isEditing, navigation, scalesSupported],
   );
 
   if (!actions.hasHydrated) {

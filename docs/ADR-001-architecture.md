@@ -113,11 +113,39 @@ It reuses `PrinterService`, the per-device lock and `PrinterDescriptor` (a CD5 i
 new service or store shape was needed. Which drawers support this lives in one set in `utils/printerModels.ts`.
 *Considered:* offering both direct and printer pairing on Android — rejected for v1 (more UI, more to test).
 
+### 14. Scales (v2): StarMgsIO through app-local native modules
+- **Bridge:** legacy native modules (`RCT_EXTERN_MODULE` + `RCTEventEmitter` in Swift, `ReactContextBaseJavaModule` +
+  `RCTDeviceEventEmitter` in Java) running through React Native 0.87's interop layer, which is on by default on both
+  platforms. A Turbo Native Module was considered (typed end to end, future-proof) and deferred: the JS contract is the
+  same, so migrating later only touches `src/native/` and the two native files.
+- **One contract:** both modules register as `StarMgsIOModule` and emit identical events named after the SDK callbacks'
+  common root (`StarMgsIO.onReadScaleData`, …), so Star's release notes map straight to the code. Enums use the Android
+  SDK's UPPER_SNAKE names on both platforms; errors use one table keyed by the SDK's own numbers (100–106/200 are the
+  same on iOS and Android).
+- **Layers:** `src/native/ScaleNativeModule.ts` (typed bridge, falls back to `ScaleMockModule`) → `IScaleAdapter`
+  (`ScaleIOSAdapter` / `ScaleAndroidAdapter` hold platform quirks: Bluetooth state, permissions, Android 9+, USB) →
+  `ScaleService` (picked by `Platform.OS`, never throws) → hooks (`useScaleDiscovery`, `useScaleOutput`). ESLint
+  restricts `src/native` imports to `src/services/scales`.
+- **Connection lifetime (revised after first hardware test):** a connected scale stays connected for the Trade Show
+  session. `ScaleConnectionManager` (services layer) holds the links, auto-reconnects unexpected drops (3 attempts:
+  2 / 4 / 8 s) and exposes snapshots for `useSyncExternalStore` (status map changes only on status changes, so the
+  list doesn't re-render per reading). Disconnect keeps the pairing (`scaleAutoConnect = false`); removing the item,
+  Clear, and leaving Trade Show disconnect; auto-connect items reconnect when Trade Show opens. The first version
+  connected only while Scale Output was open (Swift parity); no native changes were needed to switch.
+- **iOS SDK packaging:** the xcframework is vendored as a local pod (`ios/StarMgsIO`), and the bridge is a second local
+  pod (`ios/ScaleModule`) so it builds through CocoaPods without editing the Xcode project.
+- **Worked-around SDK behaviour (iOS 1.5.3, verified by disassembly):** `scanForScales` is ignored until the SDK's own
+  Bluetooth manager is powered on and is never retried, so the module re-issues it every 0.5 s while scanning is wanted;
+  `connectScaleWithIdentifier:` only works for scales scanned in the current session, so saved scales are reconnected
+  by scanning for them first.
+- **Deferred:** output-condition settings (Android-only SDK feature).
+
 ## Consequences
 - Hardware behaviour must be validated on devices (README section 6). Automated tests cover logic, the service
   with a fake SDK, and screen rendering.
-- v2 (scales via a StarMgsIO native module, BLE scanner in HID mode) plugs in as new services and hooks without
-  touching the printer layer.
+- Scales (v2) plugged in as new services and hooks without touching the printer layer; the BLE scanner (HID mode)
+  can follow the same pattern.
+- The scale native code can only be compiled in Xcode / Android Studio; CI should add an iOS and an Android build job.
 - Known SDK limitation: discovered `StarPrinter` objects register native event listeners that are only released
   by `dispose()`. Over very long sessions with many discoveries, memory grows slightly; this can be revisited if
   Star exposes a lighter discovery result type.

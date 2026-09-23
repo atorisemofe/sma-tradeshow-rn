@@ -21,6 +21,15 @@ export const appConfig = {
      */
     label39mmPrintableAreaMm: 36,
   },
+  scale: {
+    /** Scale discovery duration (the StarMgsIO SDKs scan until stopped). */
+    discoveryTimeoutMs: 10_000,
+    /**
+     * Use the in-app mock scale instead of the native StarMgsIO module (demo on a simulator).
+     * The mock is also used automatically when the native module isn't linked.
+     */
+    useMock: false,
+  },
   storage: {
     /** AsyncStorage database name for persisted app state. */
     databaseName: 'sma-marketing',

@@ -18,12 +18,23 @@ module.exports = {
               'Import the printer SDK only inside src/services/printer. Screens and components use hooks (usePrinter, usePrinterDiscovery, ...).',
           },
         ],
+        patterns: [
+          {
+            group: ['**/native/ScaleNativeModule', '**/native/ScaleMockModule'],
+            message:
+              'Import the scale bridge only inside src/services/scales. Screens and components use hooks (useScaleDiscovery, useScaleOutput).',
+          },
+        ],
       },
     ],
   },
   overrides: [
     {
       files: ['src/services/printer/**/*.ts'],
+      rules: { 'no-restricted-imports': 'off' },
+    },
+    {
+      files: ['src/services/scales/**/*.ts', 'src/native/**/*.ts', '__tests__/**/*.ts'],
       rules: { 'no-restricted-imports': 'off' },
     },
     {

@@ -7,6 +7,8 @@ import { HomeScreen } from '../screens/HomeScreen';
 import { PartNumbersScreen } from '../screens/PartNumbersScreen';
 import { PrinterSearchScreen } from '../screens/PrinterSearchScreen';
 import { ProductInfoScreen } from '../screens/ProductInfoScreen';
+import { ScaleOutputScreen } from '../screens/ScaleOutputScreen';
+import { ScaleSearchScreen } from '../screens/ScaleSearchScreen';
 import { SplashScreen } from '../screens/SplashScreen';
 import { TradeShowAddProductScreen } from '../screens/TradeShowAddProductScreen';
 import { TradeShowCategoryScreen } from '../screens/TradeShowCategoryScreen';
@@ -73,6 +75,16 @@ export function RootNavigator(): React.JSX.Element {
         name="DeviceStatus"
         component={DeviceStatusScreen}
         options={{ title: '', contentStyle: { backgroundColor: colors.background } }}
+      />
+      <Stack.Screen
+        name="ScaleSearch"
+        component={ScaleSearchScreen}
+        options={{ title: strings.scaleSearch.title }}
+      />
+      <Stack.Screen
+        name="ScaleOutput"
+        component={ScaleOutputScreen}
+        options={{ title: strings.scaleOutput.title }}
       />
     </Stack.Navigator>
   );

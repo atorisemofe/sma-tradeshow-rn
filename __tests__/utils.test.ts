@@ -112,6 +112,8 @@ describe('trade show row presentation', () => {
     type: 'Thermal',
     image: 'mc-print3-1-blk',
     printer: null,
+    scale: null,
+    scaleAutoConnect: false,
   };
 
   it('disconnected printer: connect enabled, print/status disabled', () => {
@@ -142,9 +144,9 @@ describe('trade show row presentation', () => {
     expect(view.printEnabled).toBe(true);
   });
 
-  it('scales show the v2 note and no actions', () => {
+  it('scanners show the deferred note and no actions', () => {
     const view = getTradeShowRowPresentation(
-      { ...printerItem, kind: 'scale', type: 'POS Scales' },
+      { ...printerItem, kind: 'scanner', type: 'Scanner' },
       'ios',
     );
     expect(view.showDeferredNote).toBe(true);
@@ -169,6 +171,8 @@ describe('trade show row presentation', () => {
     type: 'Cash Drawer',
     image: 'cashdrawer-cd5-1',
     printer: null,
+    scale: null,
+    scaleAutoConnect: false,
   };
 
   it('CD5 on Android: Connect enabled, Open Drawer disabled until connected, no print/status', () => {

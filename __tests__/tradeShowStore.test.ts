@@ -65,4 +65,56 @@ describe('tradeShowStore', () => {
     store.removeItem(MCP3.id);
     expect(useTradeShowStore.getState().items).toHaveLength(0);
   });
+
+  it('pairs and forgets a scale (v2)', () => {
+    const scaleProduct = getProductById('scales/mG-S1501 Precision POS Scale');
+    expect(scaleProduct).toBeDefined();
+    if (!scaleProduct) {
+      return;
+    }
+    const store = useTradeShowStore.getState();
+    store.addProduct(scaleProduct);
+    const scale = {
+      id: 'S1',
+      name: 'MG-S1501',
+      interfaceType: 'bluetoothLE' as const,
+      scaleType: 'MGS' as const,
+    };
+    useTradeShowStore.getState().assignScale(scaleProduct.id, scale);
+    expect(
+      useTradeShowStore.getState().items.find(item => item.id === scaleProduct.id)?.scale,
+    ).toEqual(scale);
+    expect(
+      useTradeShowStore.getState().items.find(item => item.id === scaleProduct.id)
+        ?.scaleAutoConnect,
+    ).toBe(true);
+    useTradeShowStore.getState().setScaleAutoConnect(scaleProduct.id, false);
+    const disconnected = useTradeShowStore
+      .getState()
+      .items.find(item => item.id === scaleProduct.id);
+    expect(disconnected?.scale).toEqual(scale); // Disconnect keeps the pairing.
+    expect(disconnected?.scaleAutoConnect).toBe(false);
+    useTradeShowStore.getState().forgetScale(scaleProduct.id);
+    expect(
+      useTradeShowStore.getState().items.find(item => item.id === scaleProduct.id)?.scale,
+    ).toBeNull();
+  });
+
+  it('upgrades v1 persisted items (no scale field) to scale: null', () => {
+    const merge = useTradeShowStore.persist.getOptions().merge;
+    expect(merge).toBeDefined();
+    const legacyItem = {
+      id: 'printers/mC-Print3',
+      productId: 'printers/mC-Print3',
+      category: 'printers',
+      kind: 'printer',
+      name: 'mC-Print3',
+      type: 'Thermal',
+      image: 'mc-print3-1-blk',
+      printer: null,
+    };
+    const merged = merge?.({ items: [legacyItem] }, useTradeShowStore.getState());
+    expect(merged?.items[0]?.scale).toBeNull();
+    expect(merged?.items[0]?.scaleAutoConnect).toBe(false);
+  });
 });

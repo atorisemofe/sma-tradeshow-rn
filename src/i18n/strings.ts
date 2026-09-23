@@ -1,5 +1,6 @@
 import type { CategoryKey } from '../types/catalog';
 import type { PrinterErrorCode, ReceiptType } from '../types/printer';
+import type { ScaleErrorCode } from '../types/scale';
 
 /**
  * Every user-facing string in the app (i18n-ready: swap this object per locale).
@@ -91,6 +92,12 @@ export const strings = {
     deviceStatus: 'Status',
     info: 'Product information',
     comingInV2: 'Connectivity coming in v2',
+    scaleOutput: 'Scale Output',
+    paired: 'Paired',
+    notPaired: 'Not paired',
+    scalesNeedAndroid9: 'Scales need Android 9 or later',
+    connecting: 'Connecting…',
+    reconnecting: 'Reconnecting…',
     printing: 'Printing…',
     openDrawer: 'Open Drawer',
     openingDrawer: 'Opening drawer…',
@@ -117,6 +124,54 @@ export const strings = {
     successMessage: 'The device has been successfully connected.',
     interfaceLine: (interfaceLabel: string, identifier: string) =>
       `${interfaceLabel}: ${identifier}`,
+  },
+  scaleSearch: {
+    title: 'Scales',
+    discovering: 'Searching…',
+    noScalesTitle: 'No Scales Found',
+    noScalesMessage:
+      'Unable to find a scale. Make sure the scale is on, not connected to another device, and Bluetooth is on.',
+    confirmMessage: (name: string) => `Use scale ${name}?`,
+    mismatchTitle: 'Device Setting Mismatch',
+    mismatchMessage:
+      'The scale you selected does not match this product (MG-S vs MG-T). Check the scale model and try again.',
+    interfaceLine: (interfaceLabel: string, identifier: string) =>
+      `${interfaceLabel}: ${identifier}`,
+    interfaces: { bluetoothLE: 'Bluetooth LE', usb: 'USB' },
+    types: { MGS: 'MG-S series', MGTS: 'MG-T series', UNKNOWN: 'Scale' },
+    mockBadge: 'Demo scale (mock)',
+  },
+  scaleOutput: {
+    title: 'Scale Output',
+    connecting: 'Connecting…',
+    connected: 'Connected',
+    disconnected: 'Disconnected',
+    failed: 'Connection failed',
+    reconnecting: 'Reconnecting…',
+    waiting: 'Waiting for weight…',
+    zero: 'Zero',
+    zeroing: 'Zeroing…',
+    reconnect: 'Reconnect',
+    status: 'Status',
+    dataType: 'Data Type',
+    comparator: 'Comparator',
+    statusValues: { STABLE: 'Stable', UNSTABLE: 'Unstable', ERROR: 'Error', INVALID: '—' },
+    dataTypeValues: {
+      NET_NOT_TARED: 'Net (not tared)',
+      NET: 'Net',
+      TARE: 'Tare',
+      PRESET_TARE: 'Preset Tare',
+      TOTAL: 'Total',
+      UNIT: 'Unit',
+      GROSS: 'Gross',
+      INVALID: '—',
+    },
+    comparatorValues: { SHORTAGE: 'Shortage', OK: 'OK', OVER: 'Over' },
+    zeroFailedTitle: 'Could Not Zero Scale',
+    lostTitle: 'Scale Disconnected',
+    lostMessage:
+      'The connection to the scale was lost. Make sure it is on and nearby, then tap Reconnect.',
+    connectFailedTitle: 'Failed to connect to scale',
   },
   deviceStatus: {
     title: 'Device Status',
@@ -173,6 +228,8 @@ export const strings = {
     disconnectMessage:
       'The device settings will be reset. Printing from this device will be disabled and must be reconnected.',
     disconnectKeep: 'Keep Connection',
+    disconnectScaleMessage:
+      'The scale will be disconnected but stays paired with this product. Tap Connect to reconnect.',
     disconnectConfirm: 'Disconnect',
     exitTradeShowTitle: 'Exit Tradeshow Mode',
     exitTradeShowMessage:
@@ -199,6 +256,24 @@ export const strings = {
     argument: 'The print data was invalid.',
     unknown: 'An unexpected printer error occurred.',
   } satisfies Record<PrinterErrorCode, string>,
+  scaleErrors: {
+    NOT_AVAILABLE: 'This device cannot connect to scales (Bluetooth LE unavailable).',
+    ALREADY_CONNECTED: 'The scale is already connected.',
+    NOT_CONNECTED: 'The scale is not connected.',
+    REQUEST_REJECTED:
+      'The scale rejected the request. Wait until the reading is stable and try again.',
+    UNEXPECTED_DISCONNECTION: 'The scale disconnected unexpectedly.',
+    TIMEOUT: 'The scale did not respond in time. Try again.',
+    NOT_SUPPORTED: 'This scale or connection type is not supported.',
+    PERMISSION_DENIED: 'Bluetooth permission is required. Enable it in Settings and try again.',
+    NOW_CONNECTING: 'The scale is still connecting. Try again in a moment.',
+    READ_WRITE_ERROR: 'Could not communicate with the scale. Try again.',
+    ALREADY_EXECUTING: 'The scale is busy with another request. Try again in a moment.',
+    UNEXPECTED: 'An unexpected scale error occurred.',
+    BLUETOOTH_OFF: 'Bluetooth is off. Turn it on to use scales.',
+    UNKNOWN_SCALE: 'The scale could not be found. Search for it again.',
+    UNSUPPORTED_PLATFORM: 'Scales need Android 9 or later.',
+  } satisfies Record<ScaleErrorCode, string>,
   printerProblems: {
     coverOpen: 'The printer cover is open.',
     paperEmpty: 'The printer is out of paper.',

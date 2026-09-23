@@ -26,4 +26,13 @@
     <usb-device vendor-id="1305" product-id="4119" />   <!--CD5-->
     <usb-device vendor-id="1305" product-id="4120" />   <!--CD5-->
 
+    <usb-device vendor-id="1305" product-id="4100" />   <!--MG-S scale (StarMgsIO)-->
+    <usb-device vendor-id="1305" product-id="4101" />   <!--MG-S scale (StarMgsIO)-->
+    <usb-device vendor-id="1305" product-id="4102" />   <!--MG-S scale (StarMgsIO)-->
+    <usb-device vendor-id="1305" product-id="4136" />   <!--MG-S scale (StarMgsIO)-->
+    <usb-device vendor-id="1305" product-id="4137" />   <!--MG-S scale (StarMgsIO)-->
+    <usb-device vendor-id="1305" product-id="4138" />   <!--MG-S scale (StarMgsIO)-->
+    <usb-device vendor-id="1305" product-id="4139" />   <!--MG-S scale (StarMgsIO)-->
+    <usb-device vendor-id="1305" product-id="4140" />   <!--MG-S scale (StarMgsIO)-->
+    <usb-device vendor-id="1305" product-id="4141" />   <!--MG-S scale (StarMgsIO)-->
 </resources>

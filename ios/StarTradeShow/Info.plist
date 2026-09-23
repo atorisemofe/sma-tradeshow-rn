@@ -34,9 +34,9 @@
 		<true/>
 	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Use Bluetooth for communication with the printer.</string>
+	<string>Use Bluetooth to communicate with Star printers and scales.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Use Bluetooth for communication with the printer.</string>
+	<string>Use Bluetooth to communicate with Star printers and scales.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Use Local Network for communication with the printer or to discover printers.</string>
 	<key>RCTNewArchEnabled</key>

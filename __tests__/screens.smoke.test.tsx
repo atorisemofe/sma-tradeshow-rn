@@ -10,6 +10,8 @@ import { DeviceStatusScreen } from '../src/screens/DeviceStatusScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { PartNumbersScreen } from '../src/screens/PartNumbersScreen';
 import { PrinterSearchScreen } from '../src/screens/PrinterSearchScreen';
+import { ScaleOutputScreen } from '../src/screens/ScaleOutputScreen';
+import { ScaleSearchScreen } from '../src/screens/ScaleSearchScreen';
 import { ProductInfoScreen } from '../src/screens/ProductInfoScreen';
 import { SplashScreen } from '../src/screens/SplashScreen';
 import { TradeShowAddProductScreen } from '../src/screens/TradeShowAddProductScreen';
@@ -17,6 +19,7 @@ import { TradeShowCategoryScreen } from '../src/screens/TradeShowCategoryScreen'
 import { TradeShowMainScreen } from '../src/screens/TradeShowMainScreen';
 import { getProductById } from '../src/data/catalog';
 import { useTradeShowStore } from '../src/store/tradeShowStore';
+import { scaleConnections } from '../src/services/scales/ScaleConnectionManager';
 
 jest.mock('react-native-device-info', () => ({
   __esModule: true,
@@ -53,6 +56,7 @@ function mockNavigation() {
   return {
     navigate: jest.fn(),
     goBack: jest.fn(),
+    replace: jest.fn(),
     popTo: jest.fn(),
     reset: jest.fn(),
     setOptions: jest.fn(),
@@ -146,5 +150,55 @@ describe('screen smoke tests', () => {
     expect(allText(search.renderer)).toContain('Devices');
     const status = await render(DeviceStatusScreen, { itemId: 'printers/mC-Print3' });
     expect(allText(status.renderer)).toContain('Device Status');
+  });
+
+  it('Scale search and Scale Output (mock scale)', async () => {
+    const scaleProduct = getProductById('scales/mG-S1501 Precision POS Scale');
+    expect(scaleProduct).toBeDefined();
+    if (!scaleProduct) {
+      return;
+    }
+    await ReactTestRenderer.act(async () => {
+      useTradeShowStore.getState().addProduct(scaleProduct);
+    });
+
+    const search = await render(ScaleSearchScreen, { itemId: scaleProduct.id });
+    await ReactTestRenderer.act(async () => {
+      await jest.advanceTimersByTimeAsync(1_000);
+    });
+    const searchText = allText(search.renderer);
+    expect(searchText).toContain('Scales');
+    expect(searchText).toContain('MG-S1501 (mock)');
+
+    await ReactTestRenderer.act(async () => {
+      useTradeShowStore.getState().assignScale(scaleProduct.id, {
+        id: 'MOCK-MGS-0001',
+        name: 'MG-S1501 (mock)',
+        interfaceType: 'bluetoothLE',
+        scaleType: 'MGS',
+      });
+    });
+    const output = await render(ScaleOutputScreen, { itemId: scaleProduct.id });
+    await ReactTestRenderer.act(async () => {
+      await jest.advanceTimersByTimeAsync(2_000);
+    });
+    const outputText = allText(output.renderer);
+    expect(outputText).toContain('Connected');
+    expect(outputText).toContain('kg');
+    expect(outputText).toContain('Zero');
+    await ReactTestRenderer.act(async () => {
+      output.renderer.unmount();
+      search.renderer.unmount();
+    });
+    // Closing Scale Output keeps the scale connected (held for the Trade Show session).
+    expect(scaleConnections.getLink('MOCK-MGS-0001').status).toBe('connected');
+    await ReactTestRenderer.act(async () => {
+      await scaleConnections.disconnectAll();
+    });
+  });
+
+  it('Trade show shows the scale row with Scale Output', async () => {
+    const main = await render(TradeShowMainScreen);
+    expect(allText(main.renderer)).toContain('Scale Output');
   });
 });

@@ -1,5 +1,6 @@
 import type { CategoryKey, DeviceKind } from './catalog';
 import type { PrinterDescriptor } from './printer';
+import type { ScaleDescriptor } from './scale';
 
 /** One product added to the trade-show list. Replaces the four parallel UserDefaults arrays of the Swift app. */
 export interface TradeShowItem {
@@ -14,4 +15,11 @@ export interface TradeShowItem {
   image: string;
   /** Printer this item is connected to; `null` when disconnected or not a printer. */
   printer: PrinterDescriptor | null;
+  /** Scale paired with this item (v2); `null` when not paired or not a scale. */
+  scale: ScaleDescriptor | null;
+  /**
+   * Keep the paired scale connected (and reconnect it when Trade Show opens). Cleared by the row's
+   * Disconnect button; the pairing itself is kept.
+   */
+  scaleAutoConnect: boolean;
 }
