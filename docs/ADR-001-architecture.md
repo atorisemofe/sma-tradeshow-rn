@@ -1,0 +1,125 @@
+# ADR-001: Architecture of the Star Marketing React Native app
+
+- **Status:** Accepted
+- **Date:** 2026-09-23
+- **Context:** Converting the iPad-only Swift app *StarMicSimpleApp* ("Star Marketing") to a React Native app for iOS and Android tablets. See the Phase 1 analysis (project doc `phase1-analysis.md`) for the full inventory.
+
+## Decisions
+
+### 1. React Native CLI (bare), not Expo
+`react-native-star-io10` ships native iOS/Android code and a local Android AAR that needs a Gradle `flatDir`
+repository, Info.plist accessory protocols and USB intent filters. Star documents and tests the bare CLI setup;
+using it keeps the SDK setup identical to Star's sample app and support answers.
+*Trade-off:* the team maintains `ios/` and `android/` directly (no managed prebuild).
+
+### 2. Rewrite the hardware layer on StarXpand instead of porting line by line
+The Swift app used the **legacy StarPRNT SDK** (`SMPort`, `ISCBBuilder`, `StarPrinterStatus_2`). The RN SDK is
+StarXpand, which works differently: discovery returns printer objects, `print()` checks printer state itself, and
+the SDK picks the emulation (StarPRNT, StarGraphic, …) from the connected model. As a result:
+- the 40-line port-name → model string tables are replaced by the typed `StarPrinterModel` enum (`utils/printerModels.ts`);
+- the begin/end checked-block write loops are replaced by one `print()` call;
+- graphic-only printers (TSP100III series, StarGraphic emulation) still can't print text, so the app rasterizes text itself (see decision 11).
+
+### 3. One service owns the SDK: `src/services/printer/PrinterService.ts`
+- It is the only module (with its mappers and command builder) that imports `react-native-star-io10`. ESLint's
+  `no-restricted-imports` rule enforces this.
+- Public methods (`discoverPrinters`, `stopDiscovery`, `connectPrinter`, `getStatus`, `print`, `openDrawer`,
+  `getSdkVersion`) **never throw**. They return `PrinterResult<T> = { ok: true, value } | { ok: false, error }`,
+  where `error.code` is a closed union (`notFound`, `inUse`, `unprintable`, …) mapped to user-facing text in
+  `strings.errors`.
+- SDK types are converted at the boundary (`statusMapper`, `descriptorMapper`, `errorMapper`). This also absorbs
+  SDK quirks, for example status detail fields arriving as `null` from the native module.
+
+*Why:* the app can switch SDK versions, or mock the SDK in tests (`__tests__/printerService.test.ts`), without
+touching UI code. Screens can't forget a try/catch.
+
+### 4. Short-lived connections, serialised per printer
+Each operation runs `open → work → close → dispose`, and operations on the same printer are queued with a
+per-printer promise lock. Starting any printer operation also stops a running discovery.
+*Why:* at a trade show several tablets share printers, and LAN printers accept one host at a time. Holding
+connections open (the other option considered for Device Status) would lock other tablets out and complicate
+reconnect after sleep or Wi-Fi drops. This also matches the Swift app's getPort/releasePort pattern.
+*Trade-off:* Device Status polling opens a connection every 5 s. This is acceptable for LAN, and noticeably
+slower over Bluetooth. If that becomes a problem, add an opt-in held connection with `PrinterDelegate` events
+behind the same `usePrinterStatus` hook.
+
+### 5. Hooks are the UI's only door to hardware and state logic
+`usePrinter`, `usePrinterDiscovery` and `usePrinterStatus` wrap the service with loading and error state. Screen
+view-model hooks (`useTradeShowActions`, `usePrinterConnectionFlow`, `useDeviceStatus`, …) hold the flows (confirm
+→ verify → save). Screens and components are presentational. Pure derivations, such as which buttons a
+trade-show row shows or which status rows to display, live in `utils/` and are unit-tested.
+
+### 6. Zustand + persist for the trade-show list
+The Swift app kept four parallel `UserDefaults` arrays plus a global `currentPorts` array, all kept in sync by
+index. One typed `TradeShowItem[]` in `store/tradeShowStore.ts` replaces them. Each item owns its
+`PrinterDescriptor`, which removes index-mismatch bugs. It is persisted with zustand's `persist` middleware on a
+dedicated AsyncStorage v3 database. Hydration is gated in the UI, is failure-tolerant, and drops items whose
+product no longer exists in the bundled catalog.
+*Why Zustand:* small API that is easy for the team to read, selectors avoid re-render storms, and it needs no
+provider. Redux Toolkit was judged too heavy for one persisted list.
+
+### 7. React Navigation 7, single native stack
+The Swift app pushed every screen onto one `UINavigationController`, so one native stack mirrors it. v7 was used
+instead of the originally requested v6: v6 has been frozen since 2024, and v7 supports React 19 / RN 0.87 with a
+near-identical API. The Catalog tab bar was removed together with its developer-only "Print" tab. Part Numbers
+is a `fullScreenModal`, as in the Swift app.
+
+### 8. Receipts are data, commands are generated
+Receipt templates (`receipts/sampleReceipts.ts`) are pure functions that return `ReceiptBlock[]` for a layout
+(3", 2", 39 mm). `commandBuilder.ts` is the only place that turns blocks into StarXpand commands. Templates are
+testable without the SDK, and tests assert that every line fits the paper width. The Nintendo-themed samples were
+replaced with Star-branded content marked "SAMPLE RECEIPT".
+
+### 9. Assets
+- Product photos were downscaled from the asset catalog (some originals were 10–15 MB). Static `require` calls
+  live in one registry (`assets/images/index.ts`).
+- The receipt logo is a Metro asset whose URI is passed to `ImageParameter`. The SDK resolves http/file URIs and
+  Android drawable names natively, so one copy works in dev and release.
+- The variable Montserrat and Open Sans fonts were instanced to static weights, because Android handles variable
+  font weights poorly.
+
+### 10. Code-quality guardrails
+- TypeScript strict plus `noUncheckedIndexedAccess`, `noImplicitReturns` and `noFallthroughCasesInSwitch`.
+  `noUnusedLocals` and `noImplicitOverride` stay off because the SDK ships `.ts` sources that tsc type-checks and
+  that fail them; ESLint covers unused variables instead.
+- ESLint rules: `no-explicit-any`, `react-native/no-inline-styles`, `react-native/no-color-literals`, and the SDK
+  import restriction.
+- Styles use `StyleSheet.create` everywhere. The only style values passed inline are `Animated` values, which
+  can't be static.
+- All colours, sizes and typography come from `theme/theme.ts`. All copy comes from `i18n/strings.ts`.
+
+### 11. In-app text rasterization for graphic-only printers
+TSP100III-series printers only print raster images. Instead of pre-rendered receipt images or a native/canvas
+dependency, `receipts/raster/` renders the same `ReceiptBlock`s into a 1-bit bitmap using a bundled 12×24 bitmap
+font (DejaVu Sans Mono; Star "Font A" metrics, so the character-per-line limits stay valid). The bitmap is encoded
+as PNG in pure TypeScript and passed to `ImageParameter` as base64, which is what Star's own graphic sample does.
+Graphic-only is detected from the model list and, as a fallback, from the emulation the SDK reports after `open()`.
+Barcode and QR blocks are skipped on these printers.
+*Why:* dynamic content (dates, model, MAC) keeps working, output is deterministic and unit-testable, and there
+are no extra native modules. *Trade-off:* bitmap-font text is less crisp than printer fonts; only ASCII is supported.
+
+### 12. mC-Label3 media range
+The mC-Label3 accepts 1"–3" media, so layout is chosen from the detected width: ≥72 mm → 3", ≥50 mm → 2",
+≥30 mm → 39 mm, otherwise a 1-inch layout (14 characters, smaller logo, no barcode/QR). Templates wrap or stack
+lines so every layout fits; tests enforce this for all templates and layouts.
+
+### 13. CD5 cash drawer: direct USB on Android, printer-driven on iOS
+The Max Series CD5 replaced the SMD2 in the catalog. It is both printer-driven (DK port) and USB, and StarXpand 1.14
+exposes it as the `CD5` model (`StarCD5` emulation). The SDK reaches it over USB on Android only, so:
+- **Android:** the CD5 trade-show row gets Connect (USB-only discovery; the connection is verified without opening the
+  drawer) and **Open Drawer** (the same `DrawerBuilder.actionOpen` command, channel 1, sent to the drawer).
+- **iOS:** the row stays info-only with a note that the drawer opens through a connected printer.
+It reuses `PrinterService`, the per-device lock and `PrinterDescriptor` (a CD5 is stored like a USB printer), so no
+new service or store shape was needed. Which drawers support this lives in one set in `utils/printerModels.ts`.
+*Considered:* offering both direct and printer pairing on Android — rejected for v1 (more UI, more to test).
+
+## Consequences
+- Hardware behaviour must be validated on devices (README section 6). Automated tests cover logic, the service
+  with a fake SDK, and screen rendering.
+- v2 (scales via a StarMgsIO native module, BLE scanner in HID mode) plugs in as new services and hooks without
+  touching the printer layer.
+- Known SDK limitation: discovered `StarPrinter` objects register native event listeners that are only released
+  by `dispose()`. Over very long sessions with many discoveries, memory grows slightly; this can be revisited if
+  Star exposes a lighter discovery result type.
+- On Android, denying Bluetooth permission fails the whole discovery, including LAN and USB, so users get an
+  explicit message instead of a silently partial search.

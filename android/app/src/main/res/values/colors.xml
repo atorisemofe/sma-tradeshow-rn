@@ -1,0 +1,4 @@
+<resources>
+    <!-- Star brand blue (#17479E), matches src/theme/theme.ts colors.starBlue -->
+    <color name="star_blue">#17479E</color>
+</resources>

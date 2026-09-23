@@ -1,0 +1,91 @@
+/**
+ * Finds the Node.js executable for the Android build.
+ *
+ * Android Studio opened from the Dock/Finder often doesn't have Node on its PATH, so plain `node`/`npx`
+ * calls fail with "Exec failed, error: 2 (No such file or directory)". This script resolves an
+ * absolute path once and shares it through `gradle.ext`:
+ *   - gradle.ext.nodeBinary  absolute path to node (or "node" if nothing was found)
+ *   - gradle.ext.nodeOnPath  true when `node` is also reachable through PATH
+ *
+ * Lookup order: `nodeBinary` Gradle property (android/gradle.properties or ~/.gradle/gradle.properties),
+ * NODE_BINARY environment variable, PATH, then common install locations (Homebrew, nodejs.org
+ * installer, Volta, nvm, fnm, asdf).
+ *
+ * Applied from settings.gradle (the `gradle` object is shared with every project in the build).
+ */
+
+def isExecutable = { String path -> path != null && !path.isEmpty() && new File(path).isFile() && new File(path).canExecute() }
+
+def findOnPath = { ->
+    def pathEnv = System.getenv('PATH') ?: ''
+    for (dir in pathEnv.split(File.pathSeparator)) {
+        if (dir && isExecutable(new File(dir, 'node').path)) return new File(dir, 'node').path
+    }
+    return null
+}
+
+def newestVersionDir = { File parent ->
+    // Picks the highest version folder (v24.9.0 > v22.11.0) that contains bin/node.
+    def dirs = (parent.listFiles() ?: []).findAll { new File(it, 'bin/node').canExecute() }
+    def version = { File f -> (f.name.replaceAll(/[^0-9.]/, '').split(/\./).findAll { it }.collect { it as int }) }
+    def sorted = dirs.sort { a, b ->
+        def va = version(a); def vb = version(b)
+        for (int i = 0; i < Math.max(va.size(), vb.size()); i++) {
+            def c = (va[i] ?: 0) <=> (vb[i] ?: 0)
+            if (c != 0) return c
+        }
+        return 0
+    }
+    return sorted ? new File(sorted.last(), 'bin/node').path : null
+}
+
+def resolveNodeBinary = { ->
+    def fromProperty = providers.gradleProperty('nodeBinary').getOrNull()
+    if (isExecutable(fromProperty)) return fromProperty
+
+    def fromEnv = System.getenv('NODE_BINARY')
+    if (isExecutable(fromEnv)) return fromEnv
+
+    def onPath = findOnPath()
+    if (onPath) return onPath
+
+    def home = System.getProperty('user.home')
+    def fixed = [
+        '/opt/homebrew/opt/node@24/bin/node',
+        '/opt/homebrew/opt/node@22/bin/node',
+        '/opt/homebrew/bin/node',
+        '/usr/local/opt/node@24/bin/node',
+        '/usr/local/opt/node@22/bin/node',
+        '/usr/local/bin/node',
+        "${home}/.volta/bin/node",
+        "${home}/.asdf/shims/node",
+        "${home}/.local/share/mise/shims/node",
+    ]
+    def found = fixed.find { isExecutable(it as String) }
+    if (found) return found as String
+
+    for (versionsDir in ["${home}/.nvm/versions/node", "${home}/.fnm/node-versions", "${home}/Library/Application Support/fnm/node-versions"]) {
+        def dir = new File(versionsDir as String)
+        if (!dir.isDirectory()) continue
+        // fnm keeps installation/bin/node inside each version folder.
+        def nvmStyle = newestVersionDir(dir)
+        if (nvmStyle) return nvmStyle
+        def fnmStyle = (dir.listFiles() ?: [])
+            .collect { new File(it, 'installation/bin/node') }
+            .findAll { it.canExecute() }
+            .collect { it.path }
+            .sort()
+        if (fnmStyle) return fnmStyle.last()
+    }
+    return 'node'
+}
+
+if (!gradle.ext.has('nodeBinary')) {
+    gradle.ext.nodeBinary = resolveNodeBinary()
+    gradle.ext.nodeOnPath = findOnPath() != null
+    if (gradle.ext.nodeBinary == 'node') {
+        logger.warn('[StarTradeShow] Node.js was not found. Install Node 22.11+ or set nodeBinary=/path/to/node in android/gradle.properties.')
+    } else {
+        logger.lifecycle("[StarTradeShow] Using Node.js at ${gradle.ext.nodeBinary}")
+    }
+}

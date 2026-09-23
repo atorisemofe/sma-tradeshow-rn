@@ -1,0 +1,1496 @@
+{
+  "printers": [
+    {
+      "image": "mc-print2-1-blk",
+      "item": "mC-Print2",
+      "model": {
+        "modelName": [
+          "MCP21WBi BK US",
+          "MCP21WBi WT US",
+          "MCP20 WT US",
+          "MCP20 BK US",
+          "MCP21LBi WT US",
+          "MCP21LBi BK US"
+        ],
+        "modelNumber": [
+          "37950420",
+          "37950430",
+          "39652010",
+          "39652110",
+          "39653010",
+          "39653110"
+        ],
+        "modelDescription": [
+          "mC-Print2, Thermal, 2″, Cutter, WLAN, Bluetooth (MFi), USB, Lightning, CloudPRNT, Peripheral Hub, Black, Ext PS Included",
+          "mC-Print2, Thermal, 2″, Cutter, WLAN, Bluetooth (MFi), USB, Lightning, CloudPRNT, Peripheral Hub, White, Ext PS Included",
+          "mC-Print2, Thermal, 2″, Cutter, Ethernet (LAN), USB, CloudPRNT, White, Ext PS Included",
+          "mC-Print2, Thermal, 2″, Cutter, Ethernet (LAN), USB, CloudPRNT, Black, Ext PS Included",
+          "mC-Print2, Thermal, 2″, Cutter, Ethernet (LAN), USB (MFi), Lightning, Bluetooth, CloudPRNT, Peripheral Hub, White, Ext PS Included",
+          "mC-Print2, Thermal, 2″, Cutter, Ethernet (LAN), USB, Lightning, Bluetooth (MFi), CloudPRNT, Peripheral Hub, Black, Ext PS Included"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Compact and Sleek Design",
+      "description": "The mC-Print2 is the smaller printer in the mCollection®. Perfect for minimizing counter space while optimizing functionality. With a square footprint of only 96 x 115 x 100 mm, Star’s smallest desktop printer is 60% smaller than the TSP100III. This 2-inch thermal printer also has multiple connectivity options, including USB, Lightning, Bluetooth, CloudPRNT, WLAN, and LAN. These five connections all come from the same model, which makes this printer future-proof, giving the retailer the ability to change their POS system without changing the printer. Multiple connectivity options give technology providers an easy integration process through common software."
+    },
+    {
+      "image": "mc-print3-1-blk",
+      "item": "mC-Print3",
+      "model": {
+        "modelName": [
+          "MCP31WNH BK US",
+          "MCP31WNH WT US",
+          "MCP31WBiNH BK US",
+          "MCP31WBiNH WT US",
+          "MCP31L NH WT US",
+          "MCP31L NH BK US",
+          "MCP31LBi NH WT",
+          "MCP31LBi NH BK",
+          "MCP31C WT US",
+          "MCP31C BK US",
+          "MCP31CB WT US",
+          "MCP31CB BK US",
+          "MCP30 WT US",
+          "MCP30 BK US"
+        ],
+        "modelNumber": [
+          "37950380",
+          "37950390",
+          "37950400",
+          "37950410",
+          "39654210",
+          "39653110",
+          "39654410",
+          "39654510",
+          "39651410",
+          "39651510",
+          "39651610",
+          "39651710",
+          "39654010",
+          "39654110"
+        ],
+        "modelDescription": [
+          "mC-Print3, Thermal, 3″, Cutter, WLAN, USB, Lightning, CloudPRNT, Black, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, WLAN, USB, Lightning, CloudPRNT, White, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, WLAN, Bluetooth (MFi), USB, Lightning, CloudPRNT, Black, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, WLAN, Bluetooth (MFi), USB, Lightning, CloudPRNT, White, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB, Lightning, CloudPRNT, White, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB, Lightning, CloudPRNT, Black, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB, Lightning, Bluetooth (MFi), CloudPRNT, White, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB, Lightning, Bluetooth (MFi), CloudPRNT, Black, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB-C Power Delivery for Android, Windows and Mac (not iOS), CloudPRNT, Peripheral Hub, White, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB-C Power Delivery for Android, Windows and Mac (not iOS), CloudPRNT, Peripheral Hub, Black, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB-C Power Delivery for Android, Windows and Mac (not iOS), Bluetooth, CloudPRNT, Peripheral Hub, White, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB-C Power Delivery for Android, Windows and Mac (not iOS), Bluetooth, CloudPRNT, Peripheral Hub, Black, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB, CloudPRNT, White, Ext PS Included",
+          "mC-Print3, Thermal, 3″, Cutter, Ethernet (LAN), USB, CloudPRNT, Black, Ext PS Included"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Compact and Sleek Design",
+      "description": "Star Micronics is proud to offer the mC-Print3, a modern and connected 3-inch front-loading and front-exiting printer. With the mC-Print3's compact size and fast-printing speed (250 mm/sec), it is the perfect addition to any retail, restaurant, pharmacy, and grocery store."
+    },
+    {
+      "image": "mc-label2-1",
+      "item": "mC-Label2",
+      "model": {
+        "modelName": [
+          "MCL21CWBi BK US",
+          "MCL21Ci LBL BK US",
+          "MCL21Ci BK US",
+          "MCL21CWBi LBL BK US"
+        ],
+        "modelNumber": [
+          "39653610",
+          "39653510",
+          "39653410",
+          "39653810"
+        ],
+        "modelDescription": [
+          "mC-Label2 X4, Label and Linerless Label Printer, Adjustable Label Width with Max 2”, Cutter, 300 dpi, WLAN, USB-C with Power Delivery for iOS / Android / Windows, Bluetooth (MFi), Ethernet (LAN), SteadyLAN, CloudPRNT, Peripheral Hub, Black, Ext PS Included",
+          "mC-Label2, Barcode Label Printer, Adjustable Label Width with Max 2”, Tearbar, 300 dpi, USB-C with Power Delivery for iOS / Android / Windows, Ethernet (LAN), SteadyLAN, CloudPRNT, Peripheral Hub, Black, Ext PS Included",
+          "mC-Label2, Label and Linerless Label Printer, Adjustable Label Width with Max 2”, Cutter, 300 dpi, USB-C with Power Delivery for iOS / Android / Windows, Ethernet (LAN), SteadyLAN, CloudPRNT, Peripheral Hub, Black, Ext PS Included",
+          "mC-Label2 X4, Barcode Label Printer, Adjustable Label Width with Max 2”, Tearbar, 300 dpi, WLAN, USB-C with Power Delivery for iOS / Android / Windows, Bluetooth (MFi), Ethernet (LAN), SteadyLAN, CloudPRNT, Peripheral Hub, Black, Ext PS Included"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Optimize Your Printing Environment",
+      "description": "The mC-Label2 multifunction printer by Star Micronics delivers high-resolution labeling in a compact 2-inch design, perfect for tight spaces and small-format prints. It features a front-loading, front-exit design that fits neatly under counters or shelves and supports linerless labels, die-cut labels, receipts, and continuous paper with sharp 300 dpi clarity. This Cloud Ready label printer works with Star Micronics Cloud Services, StarIO.Online, and Label Builder for template-based printing and device management. With One Touch Label, users can store and print up to three static designs directly from the printer, even without an internet connection. Compatible with iOS, Android, and Windows, the mC-Label2 is available in wired and wireless models to fit a wide range of retail, foodservice, healthcare, and cannabis applications."
+    },
+    {
+      "image": "mc-label-1",
+      "item": "mC-Label3",
+      "model": {
+        "modelName": [
+          "MCL32CI BK US",
+          "MCL32CI BK EU",
+          "MCL32CI BK UK",
+          "MCL32CI BK E+U",
+          "MCL32CI BK JP",
+          "MCL32CI BK AS",
+          "MCL32CI BK TC",
+          "MCL32CBI BK US",
+          "MCL32CBI BK EU",
+          "MCL32CBI BK UK",
+          "MCL32CBI BK E+U",
+          "MCL32CBI BK JP",
+          "MCL32CBI BK AS"
+        ],
+        "modelNumber": [
+          "39658110",
+          "39658130",
+          "39658140",
+          "39658190",
+          "39658120",
+          "39658150",
+          "39658170",
+          "39658310",
+          "39658330",
+          "39658340",
+          "39658390",
+          "39658320",
+          "39658350"
+        ],
+        "modelDescription": [
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C, Bluetooth",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C, Bluetooth",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C, Bluetooth",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C, Bluetooth",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C, Bluetooth",
+          "mc-Label, Thermal, 3″, Cutter, Ethernet (LAN), USB-C, Bluetooth"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Compact Multimedia Precision",
+      "description": "Discover a new standard in printing with the multifunctional mC-Label3 label printer by Star Micronics. Whether you’re printing linerless sticky labels, permanent linerless labels, traditional labels, die-cut labels, or standard receipt paper, the mC-Label3 caters to all your needs. It’s also Cloud Ready, able to connect to Star Micronics Cloud Services and Label Builder. With Star’s Cloud Services, the mC-Label3 offers the flexibility to build, store, and later print multiple static receipt/label images at the touch of a button with One Touch Label. Able to connect to iOS, Android, and Windows devices, it’s equipped with faster SteadyLAN®+ and introduces the latest technology – TetherLAN (SteadyLAN & TetherLAN currently available on Android & Windows devices only)."
+    },
+    {
+      "image": "mpop-1-blk",
+      "item": "mPOP®",
+      "model": {
+        "modelName": [
+          "POP10 Ci-F WHT US",
+          "POP10 Ci-F BLK US",
+          "POP10 Ci-FB2 BLK US",
+          "POP10 Ci-FB2 WHT US"
+        ],
+        "modelNumber": [
+          "39655610",
+          "39655710",
+          "37954670",
+          "37954680"
+        ],
+        "modelDescription": [
+          "mPOP, White, Integrated Printer & Cash Drawer, USB-C, Lightning, Universal Tablet Stand, Int PS",
+          "mPOP, Black, Integrated Printer & Cash Drawer, USB-C, Lightning, Universal Tablet Stand, Int PS",
+          "mPOP with Scanner, Black, Integrated Printer & Cash Drawer, USB-C, Lightning, Universal Tablet Stand, Int PS",
+          "mPOP with Scanner, White, Integrated Printer & Cash Drawer, USB-C, Lightning, Universal Tablet Stand, Int PS"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Compact and Sleek Design",
+      "description": "The convenience and connectivity of the mPOP® make processing customer transactions smooth and effective for small shops, cafes, florists, food trucks, bars, and more. Aesthetically simple and elegant, the mPOP® provides the ultimate point-of-sale solution for the new face of mPOS."
+    },
+    {
+      "image": "tsp1000-1-blk",
+      "item": "TSP1000",
+      "model": {
+        "modelName": [
+          "TSP1043L-24 GRY",
+          "TSP1045L-24 GRY",
+          "TSP1045C-24 GRY",
+          "TSP1045D-24 GRY",
+          "TSP1045U-24 GRY",
+          "TSP1043D-24GRY",
+          "TSP1043U-24",
+          "TSP1043U-24GRY"
+        ],
+        "modelNumber": [
+          "37998880",
+          "37998900",
+          "39460010",
+          "39460110",
+          "39460211",
+          "39462010",
+          "39462401",
+          "39462411"
+        ],
+        "modelDescription": [
+          "TSP1000, Thermal, Cutter, Ethernet (LAN), Gray, 80mm Paper Width, Large Roll Capacity, Slip Stacker, Ext PS Needed",
+          "TSP1000, Thermal, Cutter, Ethernet (LAN), Gray, 82.5mm Paper Width, Large Roll Capacity, Slip Stacker, Ext PS Needed",
+          "TSP1000, Thermal, Cutter, Parallel, Gray, 82.5mm Paper Width, Large Roll Capacity, Slip Stacker, Ext PS Needed",
+          "TSP1000, Thermal, Cutter, Serial, Gray, 82.5mm Paper Width, Large Roll Capacity, Slip Stacker, Ext PS Needed",
+          "TSP1000, Thermal, Cutter, USB, Gray, 82.5mm Paper, Large Roll Capacity, Slip Stacker, Ext PS Needed",
+          "TSP1000, Thermal, Cutter, Serial, Gray, 80mm Paper Width, Large Roll Capacity, Slip Stacker, Ext PS Needed",
+          "TSP1000, Thermal, Cutter, USB, Putty, 80mm Paper Width, Large Roll Capacity, Slip Stacker, Ext PS Needed",
+          "TSP1000, Thermal, Cutter, USB, Gray, 80mm Paper Width, Large Roll Capacity, Slip Stacker, Ext PS Needed"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "High Volume Event Printing",
+      "description": "With a large paper roll capacity, high speed printing, and ticket stacker, the TSP1000 high-volume event printer is perfect for lottery printing, airline ticketing, event ticket printing, industrial kitchens, bars, libraries, and more."
+    },
+    {
+      "image": "tsp143iii-1-blk",
+      "item": "TSP143III",
+      "model": {
+        "modelName": [
+          "TSP143IIILAN GY US",
+          "TSP143IIIU GRY US",
+          "TSP143IIIU WT US",
+          "TSP143IIILAN WT US",
+          "TSP143IIIW GY US",
+          "TSP143IIIW WT US",
+          "TSP143IIIBi2 GY US",
+          "TSP143IIIBi2 WT US"
+        ],
+        "modelNumber": [
+          "39464910",
+          "39472310",
+          "39472410",
+          "39472010",
+          "39464710",
+          "39464810",
+          "39474710",
+          "39474810"
+        ],
+        "modelDescription": [
+          "TSP100III, Thermal, Cutter, Ethernet (LAN), Gray, Ethernet Cable, Int PS",
+          "TSP100III, Thermal, Cutter, USB, Lightning, Gray, USB Cable, Int PS",
+          "TSP100III, Thermal, Cutter, USB, Lightning, White, USB Cable, Int PS",
+          "TSP100III, Thermal, Cutter, Ethernet (LAN), White, Ethernet Cable, Int PS",
+          "TSP100III, Thermal, Cutter, WLAN, Wireless Access Point, WPS, Gray, Int PS",
+          "TSP100III, Thermal, Cutter, WLAN, Wireless Access Point, WPS, White, Int PS",
+          "TSP100III, Thermal, Cutter, Bluetooth iOS, Android and Windows, Gray, Int PS",
+          "TSP100III, Thermal, Cutter, Bluetooth iOS, Android and Windows, White, Int PS"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "High Speed and Reliable",
+      "description": "With included internal power supply, power cables, complete mounting kits, and paper roll, the TSP143III is the perfect printer for any mPOS bundle. Star has also added an additional USB type-A connector for one convenient power source for your tablet or mobile device. The TSP143III prints at a high-speed of 43 RPM (250mm/s) and includes “Drop-In and Print” paper loading and a guillotine auto-cutter."
+    },
+    {
+      "image": "tsp143iv-1-blk",
+      "item": "TSP143IV",
+      "model": {
+        "modelName": [
+          "TSP143IVUE WHT US",
+          "TSP143IVUE GRY US",
+          "TSP143IVUW GRY US",
+          "TSP143IVUW WHT US"
+        ],
+        "modelNumber": [
+          "39473110",
+          "39473010",
+          "37951430",
+          "37951440"
+        ],
+        "modelDescription": [
+          "TSP100IV, Thermal, Cutter, USB-C, Ethernet (LAN), CloudPRNT, Android Open Accessory (AOA), White, Ethernet and USB Cable, Int PS",
+          "TSP100IV, Thermal, Cutter, USB-C, Ethernet (LAN), CloudPRNT, Android Open Accessory (AOA), Gray, Ethernet and USB Cable, Int PS",
+          "TSP100IV, Thermal, Cutter, WLAN, USB-C, Ethernet (LAN), CloudPRNT, Gray, Ethernet and USB Cable, Int PS",
+          "TSP100IV, Thermal, Cutter, WLAN, USB-C, Ethernet (LAN), CloudPRNT, White, Ethernet and USB Cable, Int PS"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Compact and Connected",
+      "description": "With a modern, compact design, the TSP143IV series thermal printer boasts a 20% smaller footprint than its predecessor, the TSP143III. This futureproof printing solution provides maximum flexibility when connecting to any network with added features like support for the Android Open Accessory (AOA) protocol and a USB/LAN Dual Interface (TSP143IVUE) or WLAN capability with a dual-band wireless connection (TSP143IVUW). All models support Windows, iOS, Android, web- and cloud-based applications and are Cloud Ready, connecting to any cloud application that supports Star’s CloudPRNT technology. The TSP143IV can also connect to Star Micronics Cloud Services for real-time device monitoring, Digital Journal, custom-designed coupons with PromoPRNT, and much more. This series has effortless installation with an internal power supply and “drop-in and print” paper loading, making it a perfect companion for any mPOS or POS bundle."
+    },
+    {
+      "image": "tsp143ivsk-1-blk",
+      "item": "TSP143IV SK",
+      "model": {
+        "modelName": [
+          "TSP143IVUE SK GRY",
+          "TSP143IVUW SK GRY"
+        ],
+        "modelNumber": [
+          "39473310",
+          "37951540"
+        ],
+        "modelDescription": [
+          "TSP100IV, Liner-free Thermal Printer for Sticky Paper, Cutter, USB-C, Ethernet (LAN), CloudPRNT, Android Open Accessory (AOA), GRY, Ethernet and USB Cable, Int PS",
+          "TSP100IV, Liner-free Thermal Printer for Sticky Paper, Cutter, USB-C, WLAN, CloudPRNT, Android Open Accessory (AOA), GRY, Ethernet and USB Cable, Int PS"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "",
+      "description": "Introducing the TSP143IV SK from Star Micronics: the pinnacle of thermal linerless sticky label printing in a sleek, compact form. As the market’s smallest 3-inch desktop sticky label printer, it blends advanced features like Android Open Accessory (AOA) support, dual-band wireless connectivity, and CloudPRNT technology with eco-friendly linerless labels. Ideal for a variety of applications, from food and beverage service (QSR) to delivery, this printer enhances efficiency with its repositionable labels that adhere to any surface without residue. The TSP143IV SK is not only a step forward in printing technology but also a nod to environmental responsibility, making it a perfect fit for modern, conscious businesses."
+    },
+    {
+      "image": "tsp143ivsk-1-blk",
+      "item": "TSP143IV-UEWB",
+      "model": {
+        "modelName": [
+          "Coming soon"
+        ],
+        "modelNumber": [
+          "Coming soon"
+        ],
+        "modelDescription": [
+          "Coming soon"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "",
+      "description": "Coming soon"
+    },
+    {
+      "image": "tsp143ivsk-1-blk",
+      "item": "TSP143IV-UEWB SK",
+      "model": {
+        "modelName": [
+          "Coming soon"
+        ],
+        "modelNumber": [
+          "Coming soon"
+        ],
+        "modelDescription": [
+          "Coming soon"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "",
+      "description": "Coming soon"
+    },
+    {
+      "image": "tsp654iisk-1-blk",
+      "item": "TSP654II",
+      "model": {
+        "modelName": [
+          "TSP654IICLOUDPRNT-24 GRY US",
+          "TTSP654IIW-24 GRY US",
+          "TSP654II AirPrint-24 GRY US",
+          "TSP654IIC-24 GRY US",
+          "TSP654IID-24 GRY US",
+          "TSP654IIU-24 GRY",
+          "TSP654IIE3-24 GRY US",
+          "TSP654IIW AirPrint-24 GRY US"
+        ],
+        "modelNumber": [
+          "37966000",
+          "37966030",
+          "37969990",
+          "39449470",
+          "39449590",
+          "39449670",
+          "39449772",
+          "39481870"
+        ],
+        "modelDescription": [
+          "TSP650II, Thermal, Cutter, Ethernet, CloudPRNT, USB, Two Peripheral USB, Gray, Ext PS Included",
+          "TSP650II, Thermal, Cutter, WLAN, Ethernet, USB, Two Peripheral USB, CloudPRNT, Gray, Ext PS Included",
+          "TSP650II, Thermal, Cutter, Ethernet, AirPrint, Gray, Ext PS Included",
+          "TSP650II, Thermal, Cutter, Parallel, Gray, Ext PS Included",
+          "TSP650II, Thermal, Cutter, Serial, Gray, Ext PS Included",
+          "TSP650II, Thermal, Cutter, USB, Gray, Ext PS Included",
+          "TSP650II, Thermal, Cutter, Ethernet (LAN), Gray, Ext PS Included",
+          "TSP650II, Thermal, Cutter, WLAN, Ethernet, AirPrint, Gray, Ext PS Included"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Intelligent and Feature-Packed",
+      "description": "Always leading and always innovating, Star Micronics’ TSP654II feature-packed thermal receipt printer offers a wide variety of interface options. Updated to enhance one of Star’s most popular printers, the TSP654II boasts a lightning-fast print speed of 60 RPM (receipts per minute) and features an improved guillotine auto-cutter and easy “Drop-In and Print” paper loading."
+    },
+    {
+      "image": "tsp654iisk-1-blk",
+      "item": "TSP654IISK",
+      "model": {
+        "modelName": [
+          "TSP654IID-24 SK GRY US",
+          "TSP654IIU-24 SK GRY US",
+          "TSP654IIE-24 SK GRY US",
+          "TSP654IICLOUDPRNT-24 SK GRY US",
+          "TSP654IIBi2-24OF SK GRY US",
+          "TSP654IIBi2-24 SK GRY US",
+          "TSP654IIW-24 SK GRY US"
+        ],
+        "modelNumber": [
+          "37969830",
+          "37967760",
+          "37967770",
+          "37967780",
+          "37969020",
+          "37969850",
+          "37969890"
+        ],
+        "modelDescription": [
+          "TSP650II, Liner-free Thermal printer for Sticky paper, Cutter, Serial, Gray, Ext PS Included",
+          "TSP650II, Liner-free Thermal printer for Sticky paper, Cutter, USB, Gray, Ext PS Included",
+          "TSP650II, Liner-free Thermal printer for Sticky paper, Cutter, Ethernet, Gray, Ext PS Included",
+          "TSP650II, Liner-free Thermal printer for Sticky paper, Cutter, Ethernet, CloudPRNT, USB, Two Peripheral USB, Gray, Ext PS Included",
+          "TSP650II, Liner-free Thermal printer for Sticky paper, Cutter, Bluetooth Android / Windows, Gray, Ext PS Included, Auto Connect OFF",
+          "TSP650II, Liner-free Thermal printer for Sticky paper, Cutter, Bluetooth iOS, Gray, Ext PS Included, Auto Connect ON",
+          "TSP650II, Liner-free Thermal printer for Sticky paper, Cutter, WLAN, Ethernet, CloudPRNT, USB, One Peripheral USB, Gray, Ext PS Included"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Thermal Printer for Sticky Paper",
+      "description": "The TSP654IISK liner-free label printer is designed to work with liner-free labeling applications and is ideal for creating food labels and more. Repositionable thermal labels can stick to virtually any surface, and can be removed easily and reapplied leaving behind no residue. The liner-free labels are an alternative to using silicone-lined labels or tape. New to the TSP654IISK is the addition of the Taken Sensor, which enables the printer to hold print jobs until the first print job is taken."
+    },
+    {
+      "image": "tsp743ii-1-blk",
+      "item": "TSP743II",
+      "model": {
+        "modelName": [
+          "TSP743IIW-24L GRY",
+          "TSP743IICLOUDPRNT-24L GRY",
+          "TSP743IIL-24 GRY",
+          "TSP743IIC-24 GRY",
+          "TSP743IID-24 GRY",
+          "TSP743IIU-24 GRY",
+          "TSP743IIBi2-24L GRY",
+          "TSP743IIBi2-24L OF GRY"
+        ],
+        "modelNumber": [
+          "37966670",
+          "37966680",
+          "37999950",
+          "39442210",
+          "39442310",
+          "39442511",
+          "39480610",
+          "39480710"
+        ],
+        "modelDescription": [
+          "TSP700II, Thermal, Label, Cutter, Ethernet, CloudPRNT, WLAN, USB, Two Peripheral USB, Gray, Ext PS Needed",
+          "TSP700II, Thermal, Label, Cutter, Ethernet, CloudPRNT, USB, Two Peripheral USB, Gray, Ext PS Needed",
+          "TSP700II, Thermal, Cutter, Ethernet (LAN), Gray, Ext PS Needed",
+          "TSP700II, Thermal, Cutter, Parallel, Gray, Ext PS Needed",
+          "TSP700II, Thermal, Cutter, Serial, Gray, Ext PS Needed",
+          "TSP700II, Thermal, Cutter, USB, Gray, Ext PS Needed",
+          "TSP700, Thermal, Label, Cutter, Bluetooth iOS, Gray, Ext PS Required, Auto Connect ON",
+          "TSP700, Thermal, Label, Cutter, Bluetooth Android/Windows, Gray, Ext PS Required, Auto Connect OFF"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "High Speed Thermal Receipt & Label Printer",
+      "description": "Featuring a fast print speed, a multitude of connectivity options, and a splash- and dust-proof design, the TSP743II is one of the industry’s most powerful, reliable, and connected printers. Equipped for easy mobile printing, the TSP743II features serial, parallel, USB, Ethernet, Bluetooth, CloudPRNT, and WebPRNT connectivity. Adaptable to any business, the printer may also be vertically mounted and includes black mark label support."
+    },
+    {
+      "image": "tsp847iirx-1-blk",
+      "item": "TSP847IIRx",
+      "model": {
+        "modelName": [
+          "TSP847IIE3-24 GRY RX US",
+          "TSP847IIC GRY RX-US",
+          "TSP847IID GRY RX-US",
+          "TSP847IIU GRY RX-US",
+          "TSP847IIBi2 GRY RX US",
+          "TSP847IIBi2OF GRY RX US"
+        ],
+        "modelNumber": [
+          "39441132",
+          "37962280",
+          "37962290",
+          "37962300",
+          "39441590",
+          "39441690"
+        ],
+        "modelDescription": [
+          "TSP800II, Thermal, Cutter, Ethernet, Gray, Paper Lock, Ext PS Included",
+          "TSP800II, Thermal, Cutter, Parallel, Gray, Paper Lock, Ext PS Included",
+          "TSP800II, Thermal, Cutter, Serial, Gray, Paper Lock, Ext PS Included",
+          "TSP800II, Thermal, Cutter, USB, Gray, Paper Lock, Ext PS Included",
+          "TSP800II, Thermal, Cutter, Bluetooth iOS, Gray, Paper Lock, Ext PS included, Auto Connect ON",
+          "TSP800II, Thermal, Cutter, Bluetooth Android/Windows, Gray, Paper Lock, Ext PS included, Auto Connect OFF"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Healthcare and Pharmacy Secure Locking Rx Printer",
+      "description": "With a fast print speed, multiple built-in security features, and modern connectivity options, the Star Micronics TSP847IIRx secure prescription printer is ideal for healthcare and pharmacy printing services. Clinics, dental offices, hospitals, and other urgent care facilities will find it an excellent option for their businesses."
+    },
+    {
+      "image": "tsp847ii-1-blk",
+      "item": "TSP847II",
+      "model": {
+        "modelName": [
+          "TSP847IIW-24L GRY",
+          "TSP847IICLOUDPRNT-24L GRY",
+          "TSP847IIW AirPrint-24L GRY US",
+          "TSP847II AirPrint-24L GRY US",
+          "TSP847IIL-24",
+          "TSP847IIL-24 GRY",
+          "TSP847IIBi2-24 GRY",
+          "TSP847IIBi2-24 OF GRY",
+          "TSP847IIU-24",
+          "TSP847IIU-24 GRY",
+          "TSP847IIC-24",
+          "TSP847IIC-24 GRY",
+          "TSP847IID-24",
+          "TSP847IID-24 GRY"
+        ],
+        "modelNumber": [
+          "37966690",
+          "37966700",
+          "37968230",
+          "37969980",
+          "37962120",
+          "37962130",
+          "39441510",
+          "39441610",
+          "39443901",
+          "39443911",
+          "39443700",
+          "39443710",
+          "39443800",
+          "39443810"
+        ],
+        "modelDescription": [
+          "TSP800II, Thermal, Label, Cutter, Ethernet, CloudPRNT, WLAN, USB, Two Peripheral USB, Gray, Ext PS Needed",
+          "TSP800II, Thermal, Label, Cutter, Ethernet, CloudPRNT, USB, Two Peripheral USB, Gray, Ext PS Needed",
+          "TSP800II, Thermal, Label, Cutter, WLAN, Ethernet, AirPrint, Gray, Ext PS Included",
+          "TSP800II, Thermal, Label, Cutter, Ethernet, AirPrint, Gray, Ext PS Included",
+          "TSP800II, Thermal, Cutter, Ethernet, Putty, Ext PS Needed",
+          "TSP800II, Thermal, Cutter, Ethernet, Gray, Ext PS Needed",
+          "TSP800II, Thermal, Cutter, Bluetooth iOS, Gray, Ext PS needed, Auto Connect ON",
+          "TSP800II, Thermal, Cutter, Bluetooth Android/Windows, Gray, Ext PS needed, Auto Connect OFF",
+          "TSP800II, Thermal, Cutter, USB, Putty, Ext PS Needed",
+          "TSP800II, Thermal, Cutter, USB, Gray, Ext PS Needed",
+          "TSP800II, Thermal, Cutter, Parallel, Putty, Ext PS Needed",
+          "TSP800II, Thermal, Cutter, Parallel, Gray, Ext PS Needed",
+          "TSP800II, Thermal, Cutter, Serial, Putty, Ext PS Needed",
+          "TSP800II, Thermal, Cutter, Serial, Gray, Ext PS Needed"
+        ]
+      },
+      "type": "Thermal",
+      "tagline": "Versatile Wide Format Printers",
+      "description": "There is simply no better wide-format thermal printer than the TSP847II. These wide-format POS printers can print a variety of media, including receipts, labels, tickets, forms, barcodes, and graphics. With models available with AirPrint compatibility and high security prescription printing features, there is a TSP847II for nearly any application."
+    },
+    {
+      "image": "sp700-1-blk",
+      "item": "SP742",
+      "model": {
+        "modelName": [
+          "SP742MW GRY US",
+          "SP742CLOUDPRNT GRY US",
+          "SP712MU GRY US",
+          "SP712ML GRY US",
+          "SP742MU GRY US",
+          "SP742ME GRY US",
+          "SP712MC GRY US",
+          "SP712MD GRY US",
+          "SP742MC GRY US",
+          "SP742MD GRY US",
+          "SP742MBI2 GRY US",
+          "SP742MBI2 OF GRY US"
+        ],
+        "modelNumber": [
+          "37966050",
+          "37966020",
+          "37999140",
+          "37999160",
+          "37999300",
+          "39336532",
+          "39330110",
+          "39330310",
+          "39332110",
+          "39332310",
+          "39339810",
+          "39350010"
+        ],
+        "modelDescription": [
+          "SP700, Impact, Cutter, Ethernet, CloudPRNT, WLAN, USB, Two Peripheral USB, Gray, Int PS",
+          "SP700, Impact, Cutter, Ethernet, CloudPRNT, USB, Two Peripheral USB, Gray, Int PS",
+          "SP700, Impact, Tear Bar, USB, Gray, Int PS.",
+          "SP700, Impact, Tear Bar, Ethernet (LAN), Gray, Int PS.",
+          "SP700, Impact, Cutter, USB, Gray, Int PS",
+          "SP700, Impact, Cutter, Ethernet (LAN), Gray, Int PS",
+          "SP700, Impact, Tear Bar, Parallel, Gray, Int PS.",
+          "SP700, Impact, Tear Bar, Serial, Gray, Int PS.",
+          "SP700, Impact, Cutter, Parallel, Gray, Int PS",
+          "SP700, Impact, Cutter, Serial, Gray, Int PS",
+          "SP700, Impact, Cutter, Bluetooth iOS, Gray, Int PS, Auto Connect ON",
+          "SP700, Impact, Cutter, Bluetooth Android/Windows, Gray, Int PS, Auto Connect OFF"
+        ]
+      },
+      "type": "Impact",
+      "tagline": "Most Trusted Kitchen Printer",
+      "description": "Built specifically for environments where head and humidity can erode they type on the kitchen order, the SP742 is an ideal kitchen printing solution. This fast, two-color printer offers crisp, easy-to-read type for quick viewing, a clamshell design for easy paper loading, and an embedded power supply for space efficiency."
+    },
+    {
+      "image": "sm-l200-1",
+      "item": "SM-L200",
+      "model": {
+        "modelName": [
+          "SM-L200-UB40"
+        ],
+        "modelNumber": [
+          "39633000"
+        ],
+        "modelDescription": [
+          "SM-L200, Portable Thermal 2″ Tear Bar, iOS, Android, Windows Bluetooth 4.0/USB, Black, USB Cable For Charging Included"
+        ]
+      },
+      "type": "Portable",
+      "tagline": "Compact and Cost-Effective Design",
+      "description": "Designed for mobility and ease of use, the SM-L200 supports Bluetooth Low Energy (BLE 4.0) technology for all mobile iOS devices, such as the Apple iPad®, iPhone®, or iPod touch®. Its compact and lightweight design makes this two-inch portable printer perfect for a wide range of applications, from line-busting in retail and hospitality to 58mm-wide invoicing for delivery."
+    },
+    {
+      "image": "sm-s230i-1",
+      "item": "SM-S230",
+      "model": {
+        "modelName": [
+          "SM-S230I-UB40 US"
+        ],
+        "modelNumber": [
+          "39632110"
+        ],
+        "modelDescription": [
+          "SM-S230i, PORTABLE THERMAL 2″ TEAR BAR, iOS, Android, Windows BLUETOOTH/USB ,BLACK,CHARGER INCLUDED"
+        ]
+      },
+      "type": "Portable",
+      "tagline": "Compact, Integrated Printing",
+      "description": "A compact, lightweight, high-speed two-inch Bluetooth and USB portable printer, the SM-230i Bluetooth portable printer is compatible with all operating systems, including Windows, Android, and iOS. With Apple MFi certification, the SM-230i can easily connect and pair with iPad®, iPhone®, and iPod Touch®."
+    },
+    {
+      "image": "sm-t300-1",
+      "item": "SM-T300",
+      "model": {
+        "modelName": [
+          "SM-T301-DB50 US GRY",
+          "SM-T300DB50 US GRY",
+          "SM-T300I2-DB50 US GRY",
+          "SM-T301I2-DB50 US GRY"
+        ],
+        "modelNumber": [
+          "39631013",
+          "39631213",
+          "39634010",
+          "39634110"
+        ],
+        "modelDescription": [
+          "SM-T300, Portable Thermal Rugged 3″ Tear Bar, Bluetooth/Serial, Gray, MSR, Charger Included",
+          "SM-T300, Portable Thermal Rugged 3″ Tear Bar, Android and Windows (SPP), Bluetooth/Serial, Gray, NO MSR, charger Included",
+          "SM-T300i, Portable Thermal Rugged 3″ Tear Bar, iOS, Android, Windows Bluetooth/Serial, Gray, NO MSR, Charger Included",
+          "SM-T300i, Portable Thermal Rugged 3″ Tear Bar, iOS, Android, Windows Bluetooth/Serial, Gray, MSR, Charger Included"
+        ]
+      },
+      "type": "Portable",
+      "tagline": "Small and Lightweight Design",
+      "description": "Ideal for evergrowing field service/mobile industry, the SM-T300 may be utilized for workers requiring seamless, easy-to-use handheld printers. Its rugged and water-resistant design, coupled with a long battery life, makes the SM-T300 a welcomed option for applications in harsh outdoor environments, such as service and delivery, public saftey, and utility applications. Build for today's technology, a model of SM-T300 is available that supports iOS (SM-T300i), an ideal option for taxi receipt printing."
+    },
+    {
+      "image": "sm-t400i-1",
+      "item": "SM-T400",
+      "model": {
+        "modelName": [
+          "SM-T400I2-DB50 US GRY",
+          "SM-T404I-DB50"
+        ],
+        "modelNumber": [
+          "39634210",
+          "39631711",
+          "39634010",
+          "39634110"
+        ],
+        "modelDescription": [
+          "SM-T400i, Portable Thermal Rugged 4″ Tear Bar, iOS, Android, Windows Bluetooth/Serial, Gray, NO MSR, Charger Included",
+          "SM-T400i, Portable Thermal Rugged 4″ Tear Bar, iOS, Android, Windows Bluetooth/Serial, Gray, MSR, Charger Included"
+        ]
+      },
+      "type": "Portable",
+      "tagline": "Portable, Wide-Format Printing",
+      "description": "As the widest format portable Bluetooth printer in Star's \"i\" Series, the SM-T400i is a rugged four-inch (112mm) portable Bluetooth printer with a wide 104mm printable area, ideal for data-filled service reports, delivery notes, or law enforcement citations. Additionally, the printer performs well in grocery applications, for both printing while employees assemble online orders and for mobile checkouts/line-busting. The SM-T400i includes transmissive and reflective sensors enabling label printing ideal for government, healthcare, manufacturing, and shipping and receiving industry applications."
+    },
+    {
+      "image": "sk1-211-1",
+      "item": "SK1-211",
+      "model": {
+        "modelName": [
+          "SK1-211SF2-LQP-M-SP",
+          "SK1-221SF2-Q-M-SP",
+          "SK1-V211SF2-Q-M-SP",
+          "SK1-V211SF2-LQP-M-SP",
+          "SK1-211SF2-LQW-SP"
+        ],
+        "modelNumber": [
+          "37963754",
+          "37963764",
+          "37964084",
+          "37964594",
+          "37967913"
+        ],
+        "modelDescription": [
+          "SK1, Kiosk 2″, Presenter, USB/Serial, Ext PS needed",
+          "SK1, Kiosk 2″, USB/Serial, Ext PS needed",
+          "SK1, Kiosk Vertical 2″, USB/Serial, Ext PS needed",
+          "SK1, Kiosk Vertical 2″, Presenter, USB/Serial, Ext PS needed",
+          "SK1, Kiosk 2″, LED Presenter, USB/Serial, Ext PS needed"
+        ]
+      },
+      "type": "Kiosk",
+      "tagline": "Compact, Lightweight, with Horizontal Orientation",
+      "description": "The SK1-211 two-inch printer provides dependable, maintenance-free printers that have a fast print speed of 250mm/sec with 203 dpi resolution. The printers come in either standard format (horizontal orientation) with or without presenter, and vertical format with or without presenter. All SK1-211 models come with RS-232C and USB interfaces which integrate with many commonly used kiosk solutions. The SK1-200 series also features Black Mark label capability."
+    },
+    {
+      "image": "sk1-221-1",
+      "item": "SK1-221",
+      "model": {
+        "modelName": [
+          "SK1-221SF2-Q-M-SP"
+        ],
+        "modelNumber": [
+          "37963894"
+        ],
+        "modelDescription": [
+          "SK1, Kiosk 2″, Paper Basket, USB/Serial, Ext PS needed"
+        ]
+      },
+      "type": "Kiosk",
+      "tagline": "High-Speed, Compact, Drop-In Paper Loading",
+      "description": "For kiosks where space is a concern, the SK1-221 series printers offer a compact design that can fit into a variety of applications. Equipped with standard format (horizontal orientation) drop-in paper loading, the SK1-221 series is easy to set up and maintain. All SK1-221 models come with RS-232C and USB interfaces which integrate with many commonly used kiosk solutions."
+    },
+    {
+      "image": "sk1-311-1",
+      "item": "SK1-311",
+      "model": {
+        "modelName": [
+          "SK1-311SF4-Q-M-SP",
+          "SK1-V311SF4-LQP-M-SP",
+          "SK1-311SF4-LQW-SP",
+          "SK1-321SF4-Q-M-SP",
+          "SK1-311SF4-LQP-M-SP",
+          "SK1-V311SF4-Q-M-SP"
+        ],
+        "modelNumber": [
+          "37963784",
+          "37964604",
+          "37967903",
+          "37963464",
+          "37963776",
+          "37964094"
+        ],
+        "modelDescription": [
+          "SK1, Kiosk 3″, USB/Serial, Ext PS needed",
+          "SK1, Kiosk Vertical 3″, USB/Serial, Presenter, Ext PS needed",
+          "SK1, Kiosk 3″, LED Presenter, USB/Serial, Ext PS Needed",
+          "SK1, Kiosk 3″, Paper Basket, USB/Serial, Ext PS needed",
+          "SK1, Kiosk 3″, Presenter, USB/Serial, Ext PS needed",
+          "SK1, Kiosk Vertical 3″, USB/Serial, Ext PS needed"
+        ]
+      },
+      "type": "Kiosk",
+      "tagline": "Space-Saving, Lightweight, with Vertical or Horizontal Orientation",
+      "description": "The SK1-311 three-inch series provides dependable, maintenance-free printers that have a fast print speed of 250mm/sec with 203 dpi resolution. The printers come in either standard format (horizontal orientation) with or without presenter, and vertical format with or without presenter. All SK1-311 models come with RS-232C and USB interfaces which integrate with many commonly used kiosk solutions. The SK1-300 series also features Black Mark label capability."
+    },
+    {
+      "image": "sk1-311sk-1",
+      "item": "SK1-311 SK Linerless Label",
+      "model": {
+        "modelName": [
+          "SK1-311SF4-Q-M-SK-SP",
+          "SK1-311SF4-LQP-M-SP",
+          "SK1-V311SF4-Q-M-SP"
+        ],
+        "modelNumber": [
+          "37951300",
+          "37963776",
+          "37964094"
+        ],
+        "modelDescription": [
+          "SK1, Kiosk 3″ for Sticky Paper, USB/Serial, Ext PS Needed",
+          "SK1, Kiosk 3″, Presenter, USB/Serial, Ext PS needed",
+          "SK1, Kiosk Vertical 3″, USB/Serial, Ext PS needed"
+        ]
+      },
+      "type": "Kiosk",
+      "tagline": "Compact, Lightweight, Eco-Friendly",
+      "description": "The SK1-311 SK is a 3-inch linerless label kiosk printer that provides dependable, low-maintenance service with a 200mm/sec fast print speed and a 203 dpi resolution. Repositionable thermal labels stick to virtually any surface and are easy to remove and reapply, leaving no residue. Liner-free labels are an alternative to silicone-lined labels or tape and are more eco-friendly, ideal for the food and travel industries or any self-service application. The SK1-311 SK kiosk printer comes in standard format (horizontal orientation) featuring Black Mark label capability. All SK1-311 models come with RS-232C and USB interfaces which integrate with many commonly used kiosk solutions."
+    },
+    {
+      "image": "sk1-321-1",
+      "item": "SK1-321",
+      "model": {
+        "modelName": [
+          "SK1-321SF4-Q-M-SP",
+          "SK1-321SF4-Q-RH-SP"
+        ],
+        "modelNumber": [
+          "37963464",
+          "37963580"
+        ],
+        "modelDescription": [
+          "SK1, Kiosk 3″, Paper Basket, USB/Serial, Ext PS needed",
+          "SK1, Kiosk 3″, Paper Basket, USB/Serial, Right Hinge, Ext PS needed"
+        ]
+      },
+      "type": "Kiosk",
+      "tagline": "Lightweight and Compact with Drop-In Paper Loading",
+      "description": "For kiosks where space is a concern, the SK1-321 series printers offer a compact design that can fit into a variety of applications. Equipped with standard format (horizontal orientation) drop-in paper loading, the SK1-321 series is easy to set up and maintain. All SK1-321 models come with RS-232C and USB interfaces which integrate with many commonly used kiosk solutions. The SK1-300 series also features Black Mark label capability."
+    },
+    {
+      "image": "sk1-41-1",
+      "item": "SK1-41",
+      "model": {
+        "modelName": [
+          "SK1-41ASF4-LQP-M-ST",
+          "SK1-41ASF4-LQ-M-STP"
+        ],
+        "modelNumber": [
+          "37963692",
+          "37963702"
+        ],
+        "modelDescription": [
+          "SK1, Kiosk 4″, Presenter, USB/Serial, Ext PS needed",
+          "SK1, Kiosk 4″, USB/Serial, Ext PS needed"
+        ]
+      },
+      "type": "Kiosk",
+      "tagline": "Wide-Format and Easy to Integrate",
+      "description": "The SK1-41 four-inch series provides dependable, low maintenance printers that have a fast print speed of 150mm/sec with 203 dpi resolution. The thermal kiosk printers come in standard format (horizontal orientation), with or without presenter. All SK1-41 models come with RS-232C and USB interfaces which integrate with many commonly used kiosk solutions."
+    },
+    {
+      "image": "sk5-31-1",
+      "item": "SK5-31",
+      "model": {
+        "modelName": [
+          "SK5-31UD-LQW-H-SP2",
+          "SK5-31UE-LQW-H-SP2"
+        ],
+        "modelNumber": [
+          "37951630",
+          "37951620"
+        ],
+        "modelDescription": [
+          "SK5, Kiosk 2-3″ Adjustable Paper Guide, Holder, Presenter, LED Bezel, USB/Serial, Ext PS Needed, CB-SK1-D12 And CB-SK1-D13 Cable Included",
+          "SK5, Kiosk 2-3″ Adjustable Paper Guide, Holder, Presenter, LED Bezel, USB/LAN, Ext PS Needed, CB-SK1-D12 And CB-SK1-D13 Cable Included"
+        ]
+      },
+      "type": "Kiosk",
+      "tagline": "Adjustable & Feature-Rich",
+      "description": "Meet the future of high-speed kiosk printing with Star Micronics’ SK5-31 Thermal Kiosk Printer. Boasting a high print speed of 250mm/s at a resolution of 203dpi, this fully housed, standout device guarantees sharp, top-quality prints in seconds. The SK5-31 features innovative anti-jam technology, user-friendly maintenance, multiple connectivity options (USB/Serial or USB/LAN), an adjustable paper guide, and a unique paper eject assistance function, ensuring seamless operations even in high-volume environments. With its stylish design and robust versatility supporting a broad range of applications, the SK5-31 printer sets a new standard in efficient, reliable, and professional-grade printing solutions."
+    }
+  ],
+  "cashdrawers": [
+    {
+      "image": "mpop-1-blk",
+      "item": "mPOP®",
+      "model": {
+        "modelName": [
+          "POP10 Ci-F WHT US",
+          "POP10 Ci-F BLK US",
+          "POP10 Ci-FB2 BLK US",
+          "POP10 Ci-FB2 WHT US"
+        ],
+        "modelNumber": [
+          "39655610",
+          "39655710",
+          "37954670",
+          "37954680"
+        ],
+        "modelDescription": [
+          "mPOP, White, Integrated Printer & Cash Drawer, USB-C, Lightning, Universal Tablet Stand, Int PS",
+          "mPOP, Black, Integrated Printer & Cash Drawer, USB-C, Lightning, Universal Tablet Stand, Int PS",
+          "mPOP with Scanner, Black, Integrated Printer & Cash Drawer, USB-C, Lightning, Universal Tablet Stand, Int PS",
+          "mPOP with Scanner, White, Integrated Printer & Cash Drawer, USB-C, Lightning, Universal Tablet Stand, Int PS"
+        ]
+      },
+      "type": "Cash Drawer",
+      "tagline": "Compact and Sleek Design",
+      "description": "The convenience and connectivity of the mPOP® make processing customer transactions smooth and effective for small shops, cafes, florists, food trucks, bars, and more. Aesthetically simple and elegant, the mPOP® provides the ultimate point-of-sale solution for the new face of mPOS."
+    },
+    {
+      "image": "cashdrawer-cd3-1",
+      "item": "Value Series Cash Drawer - CD3",
+      "model": {
+        "modelName": [
+          "CD3-1313BK45-S2 U",
+          "CD3-1313WT45-S2 U",
+          "CD3-1313BKC35-S2 U",
+          "CD3-1313WTC35-S2 U",
+          "CD3-1313WTC35-S2",
+          "CD3-1313BKC35-S2",
+          "CD3-1313WT45-S2",
+          "CD3-1313BK45-S2",
+          "CD3-1616BK58-S2 U",
+          "CD3-1616WT58-S2 U",
+          "CD3-1616BK55-S2 U",
+          "CD3-1616WT55-S2 U",
+          "CD3-1616BKC48-S2 U",
+          "CD3-1616WTC48-S2 U",
+          "CD3-1616WTC48-S2",
+          "CD3-1616BKC48-S2",
+          "CD3-1616WT58-S2",
+          "CD3-1616BK58-S2",
+          "CD3-1616WT55-S2",
+          "CD3-1616BK55-S2",
+          "CD3-1616BK55-S2-12V"
+        ],
+        "modelNumber": [
+          "37950290",
+          "37950300",
+          "37950310",
+          "37950320",
+          "37965530",
+          "37965540",
+          "37965550",
+          "37965550",
+          "37950230",
+          "37950240",
+          "37950250",
+          "37950260",
+          "37950270",
+          "37950280",
+          "37965570",
+          "37965580",
+          "37965590",
+          "37965600",
+          "37968750",
+          "37968760",
+          "37969720"
+        ],
+        "modelDescription": [
+          "Value Cash Drawer, USB, Black, 13Wx13D, 4Bill-5Coin, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, USB, White, 13Wx13D, 4Bill-5Coin, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, USB, Black, 13Wx13D, 3Bill-5Coin for Canada, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, USB, White, 13Wx13D, 3Bill-5Coin for Canada, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, White, 13Wx13D, Printer Driven, 3Bill-5Coin for Canada, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, Black 13Wx13D, Printer Driven, 3Bill-5Coin for Canada, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, White, 13Wx13D, Printer Driven, 4Bill-5Coin, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, Black, 13Wx13D, Printer Driven, 4Bill-5Coin, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, USB, Black, 16Wx16D, 5Bill-8Coin, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, USB, White, 16Wx16D, 5Bill-8Coin, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, USB, Black, 16Wx16D, 5Bill-5Coin, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, USB, White, 16Wx16D, 5Bill-5Coin, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, USB, Black, 16Wx16D, 4Bill-8Coin for Canada, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, USB, White, 16Wx16D, 4Bill-8Coin for Canada, 2 Media Slots, USB Cable Included",
+          "Value Cash Drawer, White, 16Wx16D, Printer Driven, 4Bill-8Coin for Canada, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, Black 16Wx16D, Printer Driven, 4Bill-8Coin for Canada, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, White, 16Wx16D, Printer Driven, 5Bill-8Coin, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, Black 16Wx16D, Printer Driven, 5Bill-8Coin, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, White, 16Wx16D, Printer Driven, 5Bill-5Coin, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, Black 16Wx16D, Printer Driven, 5Bill-5Coin, 2 Media Slots, Cable Included",
+          "Value Cash Drawer, Black 16Wx16D, Printer Driven, 5Bill-5Coin, 2 Media Slots, 12Volt, Cable Included"
+        ]
+      },
+      "type": "Cash Drawer",
+      "tagline": "Printer-Driven, Cable Included, 2 Media Slots",
+      "description": "The Value Series includes cost-effective USB cash registers that seamlessly integrate into any retail or hospitality small business environment with a standard printer communication interface and bottom exit cable, visible from the customer's view. The Value Series also features four lock functions: locked-closed, online (opens electronically), manual open, and locked-open."
+    },
+    {
+      "image": "cashdrawer-cd4-1",
+      "item": "Choice Series Cash Drawers - CD4",
+      "model": {
+        "modelName": [
+          "CD4-1416WT45",
+          "CD4-1416BK45",
+          "CD4-1416WT48",
+          "CD4-1416BK48",
+          "CD4-1416BKSS45",
+          "CD4-1416WTSS45",
+          "CD4-1416BKSS48",
+          "CD4-1416WTSS48",
+          "CD4-1616WTC48-S2",
+          "CD4-1616BKC48-S2",
+          "CD4-1616WT58-S2",
+          "CD4-1616BK58-S2",
+          "CD4-1616WT55-S2",
+          "CD4-1616BKSS55-S2",
+          "CD4-1616BK55-S2",
+          "CD4-1616WTSS55-S2",
+          "CD4-1616BKSS58-S2",
+          "CD4-1616WTSS58-S2",
+          "CD4-1616BKSSC48-S2",
+          "CD4-1616WTSSC48-S2",
+          "CD4-1616BK48DC-S2",
+          "CD4-1616WT48DC-S2",
+          "CD4-1616BKSS48DC-S2",
+          "CD4-1616WTSS48DC-S2",
+          "CD4-1616BKC45-S2",
+          "CD4-1616WTC45-S2",
+          "CD4-1616BKSSC45-S2",
+          "CD4-1616WTSSC45-S2"
+        ],
+        "modelNumber": [
+          "37967990",
+          "37968000",
+          "37968010",
+          "37968020",
+          "37969410",
+          "37969420",
+          "37969430",
+          "37969440",
+          "37968030",
+          "37968040",
+          "37968050",
+          "37968060",
+          "37968780",
+          "37969450",
+          "37968790",
+          "37969460",
+          "37969470",
+          "37969480",
+          "37969490",
+          "37969500",
+          "37969640",
+          "37969650",
+          "37969660",
+          "37969670",
+          "37969910",
+          "37969920",
+          "37969930",
+          "37969940"
+        ],
+        "modelDescription": [
+          "Choice Cash Drawer, White, 14Wx16D, Printer Driven, 4Bill-5Coin, Cable Included",
+          "Choice Cash Drawer, Black, 14Wx16D, Printer Driven, 4Bill-5Coin, Cable Included",
+          "Choice Cash Drawer, White, 14Wx16D, Printer Driven, 4Bill-8Coin, Cable Included",
+          "Choice Cash Drawer, Black, 14Wx16D, Printer Driven, 4Bill-8Coin, Cable Included",
+          "Choice Cash Drawer, Black, 14Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-5Coin, Cable Included",
+          "Choice Cash Drawer, White, 14Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-5Coin, Cable Included",
+          "Choice Cash Drawer, Black, 14Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-8Coin, Cable Included",
+          "Choice Cash Drawer, White, 14Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-8Coin, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, 4Bill-8Coin for Canada, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, 4Bill-8Coin for Canada, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, 5Bill-8Coin, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, 5Bill-8Coin, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, 5Bill-5Coin, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, Stainless Drawer Front, 5Bill-5Coin, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, 5Bill-5Coin, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, Stainless Drawer Front, 5Bill-5Coin, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, Stainless Drawer Front, 5Bill-8Coin, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, Stainless Drawer Front, 5Bill-8Coin, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-8Coin for Canada, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-8Coin for Canada, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, 4Bill-8Coin, 2 Media Slots, Dual Bill Compartments, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, 4Bill-8Coin, 2 Media Slots, Dual Bill Compartments, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-8Coin, 2 Media Slots, Dual Bill Compartments, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-8Coin, 2 Media Slots, Dual Bill Compartments, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, 4Bill-5Coin for Canada, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, 4Bill-5Coin for Canada, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, Black, 16Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-5Coin for Canada, 2 Media Slots, Cable Included",
+          "Choice Cash Drawer, White, 16Wx16D, Printer Driven, Stainless Drawer Front, 4Bill-5Coin for Canada, 2 Media Slots, Cable Included"
+        ]
+      },
+      "type": "Cash Drawer",
+      "tagline": "Feature-Packed, Extra Strong",
+      "description": "Choice Series cash registers include features businesses already know and love, but with added benefits such as a reinforced top to support touch tables and POS terminals, a secure dual-drawer cable that enables the Choice Series to work as either cash drawer 1 or cash drawer 2, a foldable hinged key which minimizes the possibility of breaking off in the lock, and over 10 different lockset options for added security."
+    },
+    {
+      "image": "cashdrawer-cd5-1",
+      "item": "Max Series Cash Drawers - CD5",
+      "model": {
+        "modelName": [
+          "CD5-1617BK48-DU-S2",
+          "CD5-1617BK48-S2",
+          "CD5-1617BK55-DU-S2",
+          "CD5-1617BK55-S2",
+          "CD5-1617BK58-DU-S2",
+          "CD5-1617BK58-S2",
+          "CD5-1617WT48-DU-S2",
+          "CD5-1617WT48-S2",
+          "CD5-1617WT55-DU-S2",
+          "CD5-1617WT55-S2",
+          "CD5-1617WT58-DU-S2",
+          "CD5-1617WT58-S2",
+          "CD5-1617BKSS58-S2",
+          "CD5-1617BKSS55-S2",
+          "CD5-1617BKSS48-S2",
+          "CD5-1817BK559-S1",
+          "CD5-1817BK559-DU-S1",
+          "CD5-1817BKSS559-S1",
+          "CD5-1817BKSS559-DU-S1",
+          "CD5-1918BKSS55+-DU-S3",
+          "CD5-1918BKSS55+-S3"
+        ],
+        "modelNumber": [
+          "37952080",
+          "37952090",
+          "37952100",
+          "37952110",
+          "37952060",
+          "37952070",
+          "37952280",
+          "37952290",
+          "37952300",
+          "37952310",
+          "37952320",
+          "37952330",
+          "37952390",
+          "37952400",
+          "37952410",
+          "37951231",
+          "37951241",
+          "37951251",
+          "37951261",
+          "37952000",
+          "37952010"
+        ],
+        "modelDescription": [
+          "MAX Cash Drawer, Black, 16Wx17D, Dual USB or Printer Driven, 4Bill-8Coin for Canada, Dual Media Slots, CD1 and USB Cables Included",
+          "MAX Cash Drawer, Black, 16Wx17D, Printer Driven, 4Bill-8Coin for Canada, Dual Media Slots, CD1 Cable Included",
+          "MAX Cash Drawer, Black, 16Wx17D, Dual USB or Printer Driven, 5Bill-5Coin, Dual Media Slots, CD1 and USB Cables Included",
+          "MAX Cash Drawer, Black, 16Wx17D, Printer Driven, 5Bill-5Coin, Dual Media Slots, CD1 Cable Included",
+          "MAX Cash Drawer, Black, 16Wx17D, Dual USB or Printer Driven, 5Bill-8Coin, Dual Media Slots, CD1 and USB Cables Included",
+          "MAX Cash Drawer, Black, 16Wx17D, Printer Driven, 5Bill-8Coin, Dual Media Slots, CD1 Cable Included",
+          "MAX Cash Drawer, White, 16Wx17D, Dual USB or Printer Driven, 4Bill-8Coin for Canada, Dual Media Slots, CD1 and USB Cables Included",
+          "MAX Cash Drawer, White, 16Wx17D, Printer Driven, 4Bill-8Coin for Canada, Dual Media Slots, CD1 Cable Included",
+          "MAX Cash Drawer, White, 16Wx17D, Dual USB or Printer Driven, 5Bill-5Coin, Dual Media Slots, CD1 and USB Cables Included",
+          "MAX Cash Drawer, White, 16Wx17D, Printer Driven, 5Bill-5Coin, Dual Media Slots, CD1 Cable Included",
+          "MAX Cash Drawer, White, 16Wx17D, Dual USB or Printer Driven, 5Bill-8Coin, Dual Media Slots, CD1 and USB Cables Included",
+          "MAX Cash Drawer, White, 16Wx17D, Printer Driven, 5Bill-8Coin, Dual Media Slots, CD1 Cable Included",
+          "MAX Cash Drawer, Black, 16Wx17D, Printer Driven, Stainless Drawer Front, 5Bill-8Coin, Dual Media Slots, CD1 Cable Included",
+          "MAX Cash Drawer, Black, 16Wx17D, Printer Driven, Stainless Drawer Front, 5Bill-5Coin, Dual Media Slots, CD1 Cable Included",
+          "MAX Cash Drawer, Black, 16Wx17D, Printer Driven, Stainless Drawer Front, 4Bill-8Coin for Canada, Dual Media Slots, CD1 Cable Included",
+          "MAX Cash Drawer, Black, 18Wx17D, Printer Driven, 5Bill-5to9Coin, One Media Slot, CD1 Cable Included",
+          "MAX Cash Drawer, Black, 18Wx17D, Dual USB or Printer Driven, 5Bill-5to9Coin, One Media Slot, CD1 and USB Cables Included",
+          "MAX Cash Drawer, Black, 18Wx17D, Printer Driven, Stainless Drawer Front, 5Bill-5to9Coin, One Media Slot, CD1 Cable Included",
+          "MAX Cash Drawer, Black, 18Wx17D, Dual USB or Printer Driven, Stainless Drawer Front, 5Bill-5to9Coin, One Media Slot, CD1 and USB Cables Included",
+          "MAX Cash Drawer, Black, 19Wx18D, Dual USB or Printer Driven, Stainless Drawer Front, 5Bill-5Coin + Bill and Coin Storage, Triple Media Slots, CD1 and USB Cables Included",
+          "MAX Cash Drawer, Black, 19Wx18D, Printer Driven, Stainless Drawer Front, 5Bill-5Coin + Bill and Coin Storage, Triple Media Slots, CD1 Cable Included"
+        ]
+      },
+      "type": "Cash Drawer",
+      "tagline": "Extra Reliable for Cash-Heavy Environments",
+      "description": "The CD5 Max Series cash drawers deliver secure, high-performance cash management built for businesses handling large transaction volumes. Designed with durable all-steel construction and backed by 5-year warranties, these heavy-duty cash drawers are engineered for demanding retail, grocery, and hospitality environments."
+    }
+  ],
+  "scales": [
+    {
+      "image": "scale-mg-t30-1",
+      "item": "mG-T Series POS Scales",
+      "model": {
+        "modelName": [
+          "MG-T12",
+          "MG-T30",
+          "MG-T60"
+        ],
+        "modelNumber": [
+          "37950460",
+          "37950480",
+          "37950500"
+        ],
+        "modelDescription": [
+          "Scale, BLE, Serial, Legal for Trade in US (NTEP) and Canada (Measurement Canada), 12lb X 0.002 lb – Class III (lb, kg, oz), AC Adapter and Serial Cable Included",
+          "Scale, BLE, Serial, Legal for Trade in US (NTEP) and Canada (Measurement Canada), 30lb X 0.005 lb – Class III (lb, kg, oz), AC Adapter and Serial Cable Included",
+          "Scale, BLE, Serial, Legal for Trade in US (NTEP) and Canada (Measurement Canada), 60lb X 0.011 lb – Class III (lb, kg, oz), AC Adapter and Serial Cable Included"
+        ]
+      },
+      "type": "POS Scales",
+      "tagline": "NTEP &N Measurement Canada Certified",
+      "description": "The mG-T series point-of-sale (POS) scales offer three large-sized NTEP and Measurement Canada-certified scales measuring weight with Class III accuracy. The mG-T series is effortless to set up, connecting to your POS system via Bluetooth or serial connectivity and integrating easily with Star SDK. These scales simplify and streamline your POS, enhancing customer experience. They’re great for the grocery industry, for produce, butcher shops, delis, salad bars, or for bulk sales of any kind, such as grains, nuts, dried fruit, spices, candy, coffee, or tea. These trade-legal scales are also perfect for any retail sector selling items by weight, such as laundromats, wash-and-fold, dry cleaners, fabric outlets, farm stands, farmer’s markets, nursery and garden centers, farm supply stores, and more."
+    },
+    {
+      "image": "scale-mg-s1501-1",
+      "item": "mG-S1501 Precision POS Scale",
+      "model": {
+        "modelName": [
+          "MG-S1501 US"
+        ],
+        "modelNumber": [
+          "37967610"
+        ],
+        "modelDescription": [
+          "SCALE, USB, BLE, LEGAL FOR TRADE IN US (NTEP), 1500 g X 0.1g – Class II (g, oz) Class III (lbs), AC ADAPTER USB CABLE INCLUDED"
+        ]
+      },
+      "type": "POS Scales",
+      "tagline": "Multi-Interface & Legal for Trade",
+      "description": "The NTEP-certified mG-S1501 is an ideal POS scale for measuring lightweight substances. With the ability to measure substances up to 1500g, this scale is highly accurate and certified to sell cannabis in Washington, Alaska, California, and Oregon. The mG-S1501 is also ideal for use in jewelers and pawn shops. Easy to use, the scale is equipped with an easy-to-read backlit LCD screen, is compatible with Windows, Android, and iOS, and can connect via Bluetooth, USB, and serial."
+    },
+    {
+      "image": "scale-mg-s322-1",
+      "item": "mG-S322 Precision POS Scale",
+      "model": {
+        "modelName": [
+          "MG-S322 US"
+        ],
+        "modelNumber": [
+          "37967600"
+        ],
+        "modelDescription": [
+          "SCALE, USB, BLE, LEGAL FOR TRADE IN US (NTEP), 320 g X 0.01g – Class II (gr, c, g, oz, lbs), AC ADAPTER USB CABLE INCLUDED"
+        ]
+      },
+      "type": "POS Scales",
+      "tagline": "Highly Accurate & Legal for Trade",
+      "description": "With the ability to measure substances from 0.01g to 320g, the NTEP-certified mG-S322 POS scale is ideal for the cannabis, pharmaceutical, and jewelry industries. The scale is certified in all states that have legalized the sale of cannabis and is highly accurate with its waterproof and dust-proof cover. Designed for today’s businesses, the mG-S322 has multiple interfaces, including Bluetooth, USB, and serial, and supports Windows, Android, and iOS."
+    },
+    {
+      "image": "scale-mg-s8200-1",
+      "item": "mG-S8200 NTEP-Certified Scale",
+      "model": {
+        "modelName": [
+          "MG-S82000 US",
+          "MG-S8200 CA"
+        ],
+        "modelNumber": [
+          "37967620",
+          "37950840"
+        ],
+        "modelDescription": [
+          "SCALE, USB, BLE, LEGAL FOR TRADE IN US (NTEP), 8200 g X 1g – Class II (g) Class III (oz, lbs), AC ADAPTER USB CABLE INCLUDED",
+          "Scale, USB, BLE, Legal for Trade in Canada (Measurement Canada), 8200 g X 1g – Class II (g), AC Adapter USB Cable Included"
+        ]
+      },
+      "type": "POS Scales",
+      "tagline": "Large Capacity & Legal for Trade",
+      "description": "The NTEP-certified mG-S8200 is ideal for large-capacity measurements. The largest capacity of three of Star’s mG-Scales scales, the mG-S8200 can weigh small-scale inventory, produce, and some deli products. The capacity reaches up to 8200 g and measures in 1.0 g increments. Available with Extended Platter to weigh more items at one time. The platter measures 8.5” x 9” (WxL) with a stainless steel finish and is easy to install. Designed for modern retail, the POS scale is compatible with Windows, Android, and iOS and features interfaces including Bluetooth, USB, and serial."
+    }
+  ],
+  "stands": [
+    {
+      "image": "munite-display-mount-1",
+      "item": "mUnite Tablet Display Mounts",
+      "model": {
+        "modelName": [
+          "mUNITE WALL MOUNT BLK",
+          "mUNITE WALL MOUNT WHT",
+          "mUNITE 7 MOUNT BLK",
+          "mUNITE 7 MOUNT WHT",
+          "mUNITE 18 MOUNT WHT",
+          "mUNITE 18 MOUNT BLK",
+          "mUNITE TRI MOUNT WHT",
+          "mUNITE TRI MOUNT BLK"
+        ],
+        "modelNumber": [
+          "37954620",
+          "37954610",
+          "37954800",
+          "37954790",
+          "37954810",
+          "37954820",
+          "37954630",
+          "37954640"
+        ],
+        "modelDescription": [
+          "Tablet Wall Mount, Black",
+          "Tablet Wall Mount, White",
+          "Tablet Mount, 7-Inch Pole, Counter Top Mount, Installation Kit Included, Black",
+          "Tablet Mount, 7-Inch Pole, Counter Top Mount, Installation Kit Included, White",
+          "Tablet Mount, 7-Inch Pole, Counter Top Mount, Installation Kit Included, White",
+          "Tablet Mount, 18-Inch Pole, Counter Top & Edge Mount, Installation Kit Included, Black",
+          "Tablet Mount, 22-Inch Pole,Three Tablet Capacity, White",
+          "Tablet Mount, 22-Inch Pole, Three Tablet Capacity, Black"
+        ]
+      },
+      "type": "Stands",
+      "tagline": "Modern, Space-Saving Design",
+      "description": "Star Micronics has created multiple stylish tablet mounts to free up and declutter workspace while keeping valuables secured in one area. The new mUnite mounts are made for a variety of applications and industries. They attach to most walls and countertops with everything needed to get set up included*. Incredibly modern and space-saving, these tablet mounts are perfect for the retail or hospitality industry or any establishment where tablets are regularly used and can be stationary. Tablets are well-protected and easily accessible while out of the way in busy atmospheres. These mUnite stands are part of Star Micronics’ mCollection series and accompany a line of tablet enclosures, including the Universal mEnclosure."
+    },
+    {
+      "image": "munite-display-desktop-1",
+      "item": "mUnite POS Desktop Tablet Display Stands",
+      "model": {
+        "modelName": [
+          "mUNITE-POP BLK",
+          "mUNITE-POS BLK",
+          "mUNITE-3 BLK",
+          "mUNITE-3 WHT",
+          "mUNITE-POP WHT",
+          "mUNITE-POS WHT",
+          "mUNITE EZPOS STAND BLK",
+          "mUNITE EZ100 WHT",
+          "mUNITE EZ100 BLK",
+          "mUNITE EZ3 STAND WHT",
+          "mUNITE EZ3 STAND BLK",
+          "mUNITE EZPOS STAND WHT"
+        ],
+        "modelNumber": [
+          "37967810",
+          "37967820",
+          "37967830",
+          "37968100",
+          "37968150",
+          "37968180",
+          "37954720",
+          "37954770",
+          "37954780",
+          "37954750",
+          "37954760",
+          "37954710"
+        ],
+        "modelDescription": [
+          "Tablet Stand, mPOP Series, Black",
+          "Tablet Stand, TSP100III & TSP650II Series, Black",
+          "Tablet Stand, mCP3 Series, Black",
+          "Tablet Stand, mCP3 Series, White",
+          "Tablet Stand, mPOP Series, Black",
+          "Tablet Stand, TSP100III & TSP650II Series, White",
+          "Tablet Stand, mCP3, TSP100III & TSP650II Series, Black",
+          "Tablet Stand, TSP100III & TSP650II Series, Includes Customer Facing Display Mount, White",
+          "Tablet Stand, TSP100III & TSP650II Series, Includes Customer Facing Display Mount, Black",
+          "Tablet Stand, mCP3 Series, Includes Customer Facing Display Mount, White",
+          "Tablet Stand, mCP3 Series, Includes Customer Facing Display Mount, Black",
+          "Tablet Stand, mCP3, TSP100III & TSP650II Series, White"
+        ]
+      },
+      "type": "Stands",
+      "tagline": "POS Solutions with a Clean, Modern Design",
+      "description": "Lessen unnecessary bulkiness and freshen your point-of-sale with Star’s wide selection of mUnite desktop tablet stands. Keeping wires together and off the checkout counter, these upscale POS stands are made to house and protect a variety of Star printers, providing stability and style for your valuables. With universal VESA mounting to secure the tablet of your choice, these stands allow the freedom to tilt the screen to your liking and include room for a second customer-facing option. Stylishly space-saving, Star’s desktop tablet stands are a practical way to enhance your brand, presenting a clean and attractive look to your customers. These mUnite stands are part of Star Micronics’ mCollection series and accompany a line of cash drawers, scales, peripherals, and tablet enclosures, including the Universal mEnclosure."
+    },
+    {
+      "image": "munite-display-kiosk-1",
+      "item": "mUnite Kiosk Tablet Display Stands",
+      "model": {
+        "modelName": [
+          "mUNITE FLOOR KIOSK STAND WHT",
+          "mUNITE FLOOR KIOSK STAND BLK",
+          "mUNITE EZDESK KIOSK STAND WHT",
+          "mUNITE EZDESK KIOSK STAND BLK"
+        ],
+        "modelNumber": [
+          "37954690",
+          "37954700",
+          "37954730",
+          "37954740"
+        ],
+        "modelDescription": [
+          "Tablet Kiosk Stand, 45-Inch Height, Floor Stand, White",
+          "Tablet Kiosk Stand, 45-Inch Height, Floor Stand, Black",
+          "Tablet Kiosk Stand, Compatible with mEnclosure Universal Only, White",
+          "Tablet Kiosk Stand, Compatible with mEnclosure Universal Only, Black"
+        ]
+      },
+      "type": "Stands",
+      "tagline": "Modern, Compact Design",
+      "description": "With the mUnite EZ Desk Kiosk and Floor Kiosk stands, Star Micronics has created two sturdy yet easy-to-move tablet displays built for any self-service or customer engagement application. These stands are sturdy with weighted bottoms yet are easily transportable. Presenting an attractive, minimalist design, Star’s kiosk stands can be used in any retail or hospitality environment, allowing customers to check in or place orders independently. It can also be used as a display, relaying welcome messages, directions, or other helpful news. These mUnite stands are part of Star Micronics’ mCollection series and accompany a line of tablet enclosures, including the Universal mEnclosure."
+    }
+  ],
+  "scanners": [
+    {
+      "image": "scanner-bsd-fr4080-1",
+      "item": "Desktop USB 1D/2D Barcode Scanner",
+      "model": {
+        "modelName": [
+          "BSD-FR4080 BLK"
+        ],
+        "modelNumber": [
+          "37950440"
+        ],
+        "modelDescription": [
+          "Desktop Barcode Scanner"
+        ]
+      },
+      "type": "Scanners",
+      "tagline": "BSD-FR4080",
+      "description": "A global provider of complete POS hardware solutions, Star Micronics is proud to provide the durable and powerful BSD-FR4080 desktop barcode scanner. Equipped with a high-power CPU, this scanner can read various barcodes, from 1D barcodes to high-volume 2D barcodes, on paper, uneven media, and screens covered with protective film."
+    },
+    {
+      "image": "scanner-bsd-40u-1",
+      "item": "BSD-40U Desktop 1D/2D Barcode Scanner",
+      "model": {
+        "modelName": [
+          "BSD-40U BLK",
+          "BSD-40U WHT"
+        ],
+        "modelNumber": [
+          "37950900",
+          "37950910"
+        ],
+        "modelDescription": [
+          "Scanner, Desktop, 1D/2D Image, USB Cable, Black, mC-Print and mPOP compatible",
+          "Scanner, Desktop, 1D/2D Imager, USB Cable, White, mC-Print and mPOP Compatible"
+        ]
+      },
+      "type": "Scanners",
+      "tagline": "Premium USB Desktop Barcode Scanner",
+      "description": "The BSD-40U is a top-tier 2D desktop barcode scanner, blending high performance with reliable design. It efficiently and accurately reads 1D and 2D barcodes on a variety of surfaces, including paper, uneven media, and digital screens. This scanner’s advanced technology extends to reading and parsing data from IDs and driver’s licenses, making it versatile for age verification and other diverse business needs. It features exceptional motion tolerance and an IR sensor for fast scanning in multiple modes. With an IP52-rated construction, the BSD-40U is built for durability and comes with a 2-year warranty with options to extend. Sleek and versatile, it’s compatible with iOS, Android, and Windows platforms and plugs directly into any of Star’s mCollection® products, making it a perfect fit for any business seeking reliable POS hardware solutions."
+    },
+    {
+      "image": "scanner-bsh-hr2081-1",
+      "item": "Handheld Wired USB 1D/2D Barcode Scanner",
+      "model": {
+        "modelName": [
+          "BSH-HR2081 BLK"
+        ],
+        "modelNumber": [
+          "37950450"
+        ],
+        "modelDescription": [
+          "BSH-HR2081 Black Handheld Wired Barcode Scanner"
+        ]
+      },
+      "type": "Scanners",
+      "tagline": "BSH-HR2081",
+      "description": "A global provider of complete POS hardware solutions, Star Micronics is proud to offer the durable and high-performance BSH-HR2081 1D/2D handheld barcode scanner. Equipped with a high-power CPU, this scanner effortlessly captures high-density, high-volume, and distorted barcodes printed on paper, uneven media, or displayed onscreen."
+    },
+    {
+      "image": "scanner-bsh-hr2081bt-1",
+      "item": "Wireless Bluetooth 1D/2D Barcode Scanner",
+      "model": {
+        "modelName": [
+          "BSH-HR2081BT BLK",
+          "BSH-HR2081BT WHT"
+        ],
+        "modelNumber": [
+          "37950521",
+          "37950541"
+        ],
+        "modelDescription": [
+          "Wireless Handheld Scanner",
+          "Wireless Handheld Scanner"
+        ]
+      },
+      "type": "Scanners",
+      "tagline": "BSH-HR2081 BT",
+      "description": "A global provider of complete POS hardware solutions, Star Micronics is proud to offer the wireless 1D/2D handheld barcode scanner with a stylish design, long battery life, and reliable wireless transmission. It has six scanning modes and captures images on paper, uneven media, or onscreen."
+    },
+    {
+      "image": "scanner-bsh-20u-bl-1",
+      "item": "BSH-20U Handheld Wired USB 1D/2D Barcode Scanner",
+      "model": {
+        "modelName": [
+          "BSH-20U BLK",
+          "BSH-20U WHT"
+        ],
+        "modelNumber": [
+          "37950920",
+          "37950930"
+        ],
+        "modelDescription": [
+          "Scanner, Handheld, 1D/2D Imager, USB Cable, Black, Includes Stand, mC-Print and mPOP Compatible",
+          "Scanner, Handheld, 1D/2D Imager, USB Cable, White, Includes Stand, mC-Print and mPOP Compatible"
+        ]
+      },
+      "type": "Scanners",
+      "tagline": "Handheld USB Barcode Scanner",
+      "description": "The BSH-20U is a versatile, cost-effective 1D/2D handheld USB barcode scanner equipped with a high-performance CPU. It excels in scanning high-density, high-volume, and distorted barcodes on various surfaces, including paper, uneven media, or digital displays. Designed for durability, it features an IP42-rated construction and drop-resistant housing, ensuring resilience in active business settings. It’s ideal for a range of markets like retail, hospitality, and the healthcare sector and is compatible with any POS system. It supports easy plug-and-play functionality with iOS, Android, and Windows devices. For businesses seeking advanced scanning capabilities, the BSH-20U is the efficient, reliable, and economical choice."
+    },
+    {
+      "image": "scanner-bsh-32u-bl-1",
+      "item": "BSH-32U Handheld 1D/2D USB Barcode Scanner",
+      "model": {
+        "modelName": [
+          "BSH-32U BLK"
+        ],
+        "modelNumber": [
+          "37950960"
+        ],
+        "modelDescription": [
+          "Scanner, Handheld, High Density 1D/2D Imager, USB Cable, Black, Includes Stand, mC-Print and mPOP Compatible"
+        ]
+      },
+      "type": "Scanners",
+      "tagline": "Premium USB Handheld Barcode Scanner",
+      "description": "The BSH-32U from Star Micronics is a premium handheld USB barcode scanner that combines high performance with robust durability. Equipped with a powerful CPU and a super high-resolution image sensor, this scanner excels in various environments, including retail stores, bars and restaurants, event venues, and more. It adeptly reads and parses both 1D and 2D barcodes from paper, digital screens, and uneven surfaces, making it ideal for scanning IDs, driver’s licenses, QR codes, and product labels. The BSH-32U’s design is stylish and practical, featuring an IP42-rated, drop-resistant (1.5m) housing for enhanced durability. Available in smooth black and Star-branded, it seamlessly plugs into any point-of-sale (POS) system, including Star Micronics’ mPOS product line, the mCollection®. The BSH-32U USB barcode scanner is a versatile solution for any business seeking accuracy and efficiency in its scanning operations."
+    },
+    {
+      "image": "scanner-bsh-32b-bl-1",
+      "item": "BSH-32B Wireless 1D/2D Bluetooth Barcode Scanner",
+      "model": {
+        "modelName": [
+          "BSH-32B BLK"
+        ],
+        "modelNumber": [
+          "37950970"
+        ],
+        "modelDescription": [
+          "Scanner, Handheld, High Density 1D/2D Imager, Battery Powered, Bluetooth 5.0, USB Wireless Adapter, Black, Includes Charging Cradle, mC-Print and mPOP Compatible"
+        ]
+      },
+      "type": "Scanners",
+      "tagline": "Premium Bluetooth Handheld Barcode Scanner",
+      "description": "The BSH-32B from Star Micronics sets a new standard in untethered, wireless scanning, perfect for environments like bars, nightclubs, restaurants, retail, and inventory management. This premium handheld scanner is designed for power and durability, featuring a high-powered CPU and a high-resolution image sensor capable of accurately reading and parsing 1D and 2D barcodes on various surfaces. Its advanced Bluetooth 5.0 technology ensures a reliable connection up to 50m for versatile connectivity. The scanner’s robust design, IP42 rating, and 1.2m drop resistance ensure longevity in fast-paced settings. With a 2400mAh battery allowing up to 12 hours of continuous use and a convenient charging cradle, it’s ideal for extended operations in purchase/sales management, ticketing, or back-of-house tasks. Available in sleek black with Star branding, the BSH-32B blends high performance with ergonomic design for maximum efficiency and comfort in any professional environment."
+    }
+  ]
+}

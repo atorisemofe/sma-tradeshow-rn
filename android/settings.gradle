@@ -1,0 +1,17 @@
+pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
+plugins { id("com.facebook.react.settings") }
+
+// Resolves an absolute Node.js path so Android Studio works even when Node isn't on its PATH.
+apply from: 'node-binary.gradle'
+
+extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
+    // Same as the default `npx @react-native-community/cli config`, but with an absolute Node path.
+    ex.autolinkLibrariesFromCommand([
+        gradle.ext.nodeBinary as String,
+        new File(settingsDir, '../node_modules/@react-native-community/cli/build/bin.js').canonicalPath,
+        'config',
+    ])
+}
+rootProject.name = 'StarTradeShow'
+include ':app'
+includeBuild('../node_modules/@react-native/gradle-plugin')

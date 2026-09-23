@@ -1,0 +1,218 @@
+import React from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useReorderableDrag } from 'react-native-reorderable-list';
+import { iconImages } from '../assets/images';
+import { strings } from '../i18n/strings';
+import type { TradeShowItem } from '../types/tradeShow';
+import type { TradeShowRowPresentation } from '../utils/tradeShowRow';
+import { colors, fontSize, fontWeight, radius, sizes, spacing } from '../theme/theme';
+import { AppButton } from './AppButton';
+import { ProductImage } from './ProductImage';
+
+export interface TradeShowRowProps {
+  item: TradeShowItem;
+  presentation: TradeShowRowPresentation;
+  /** Edit mode: shows up/down/remove controls instead of the action buttons. */
+  isEditing: boolean;
+  isFirst: boolean;
+  isLast: boolean;
+  onInfo: (item: TradeShowItem) => void;
+  onConnectToggle: (item: TradeShowItem) => void;
+  onTestPrint: (item: TradeShowItem) => void;
+  onOpenDrawer: (item: TradeShowItem) => void;
+  onDeviceStatus: (item: TradeShowItem) => void;
+  onMoveUp: (item: TradeShowItem) => void;
+  onMoveDown: (item: TradeShowItem) => void;
+  onRemove: (item: TradeShowItem) => void;
+}
+
+/**
+ * One product on the Trade Show screen (TradeShowMainTableViewCell).
+ * Must be rendered inside a `ReorderableList` – the ≡ handle starts a drag.
+ */
+export function TradeShowRow({
+  item,
+  presentation,
+  isEditing,
+  isFirst,
+  isLast,
+  onInfo,
+  onConnectToggle,
+  onTestPrint,
+  onOpenDrawer,
+  onDeviceStatus,
+  onMoveUp,
+  onMoveDown,
+  onRemove,
+}: TradeShowRowProps): React.JSX.Element {
+  const drag = useReorderableDrag();
+
+  return (
+    <View style={styles.card}>
+      <ProductImage imageKey={item.image} productName={item.name} style={styles.image} />
+
+      <View style={styles.body}>
+        <View style={styles.headerRow}>
+          <View style={styles.titleBlock}>
+            <Text style={styles.type} numberOfLines={1}>
+              {presentation.typeLabel}
+            </Text>
+            <View style={styles.nameRow}>
+              <Text style={styles.name} numberOfLines={1}>
+                {item.name}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${strings.tradeShow.info}: ${item.name}`}
+                hitSlop={spacing.xs}
+                onPress={() => onInfo(item)}
+              >
+                <Text style={styles.infoGlyph}>ⓘ</Text>
+              </Pressable>
+            </View>
+            {presentation.macLabel ? <Text style={styles.mac}>{presentation.macLabel}</Text> : null}
+            {presentation.showDeferredNote ? (
+              <Text style={styles.deferred}>{strings.tradeShow.comingInV2}</Text>
+            ) : null}
+            {presentation.note ? <Text style={styles.deferred}>{presentation.note}</Text> : null}
+          </View>
+
+          {presentation.showConnectionInfo ? (
+            <View style={styles.connection}>
+              <Text
+                style={[
+                  styles.connectionLabel,
+                  presentation.isConnected ? styles.connected : styles.disconnected,
+                ]}
+              >
+                {presentation.connectionLabel}
+              </Text>
+              {presentation.showBluetoothBadge ? (
+                <Image
+                  source={iconImages.bluetooth}
+                  style={styles.bluetooth}
+                  resizeMode="contain"
+                />
+              ) : null}
+            </View>
+          ) : null}
+        </View>
+
+        {isEditing ? (
+          <View style={styles.actions}>
+            <AppButton
+              label={`↑ ${strings.common.moveUp}`}
+              variant="neutral"
+              disabled={isFirst}
+              onPress={() => onMoveUp(item)}
+              style={styles.actionButton}
+            />
+            <AppButton
+              label={`↓ ${strings.common.moveDown}`}
+              variant="neutral"
+              disabled={isLast}
+              onPress={() => onMoveDown(item)}
+              style={styles.actionButton}
+            />
+            <AppButton
+              label={strings.common.remove}
+              variant="danger"
+              onPress={() => onRemove(item)}
+              style={styles.actionButton}
+            />
+          </View>
+        ) : (
+          <View style={styles.actions}>
+            {presentation.showConnectButton ? (
+              <AppButton
+                label={presentation.connectLabel}
+                variant={presentation.isConnected ? 'danger' : 'primary'}
+                disabled={!presentation.connectEnabled}
+                onPress={() => onConnectToggle(item)}
+                style={styles.actionButton}
+              />
+            ) : null}
+            {presentation.showPrintButton ? (
+              <AppButton
+                label={strings.tradeShow.testPrint}
+                disabled={!presentation.printEnabled}
+                onPress={() => onTestPrint(item)}
+                style={styles.actionButton}
+              />
+            ) : null}
+            {presentation.showOpenDrawerButton ? (
+              <AppButton
+                label={strings.tradeShow.openDrawer}
+                disabled={!presentation.openDrawerEnabled}
+                onPress={() => onOpenDrawer(item)}
+                style={styles.actionButton}
+              />
+            ) : null}
+            {presentation.showStatusButton ? (
+              <AppButton
+                label={strings.tradeShow.deviceStatus}
+                disabled={!presentation.statusEnabled}
+                onPress={() => onDeviceStatus(item)}
+                style={styles.actionButton}
+              />
+            ) : null}
+          </View>
+        )}
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${strings.common.dragToReorder}: ${item.name}`}
+        onPressIn={drag}
+        hitSlop={spacing.xs}
+        style={styles.handle}
+      >
+        <Text style={styles.handleGlyph}>≡</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: radius.md,
+    padding: spacing.lg,
+  },
+  image: { width: sizes.tradeShowRowImage, height: sizes.tradeShowRowImage },
+  body: { flex: 1, marginLeft: spacing.xs },
+  headerRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  titleBlock: { flex: 1 },
+  type: { color: colors.textSecondary, fontSize: fontSize.sm },
+  nameRow: { flexDirection: 'row', alignItems: 'center' },
+  name: {
+    color: colors.textPrimary,
+    fontSize: fontSize.title2,
+    fontWeight: fontWeight.semibold,
+    flexShrink: 1,
+  },
+  infoGlyph: { color: colors.info, fontSize: fontSize.title3, marginLeft: spacing.xs },
+  mac: { color: colors.textSecondary, fontSize: fontSize.sm, marginTop: spacing.xxs },
+  deferred: {
+    color: colors.textSecondary,
+    fontSize: fontSize.sm,
+    marginTop: spacing.xs,
+    fontStyle: 'italic',
+  },
+  connection: { flexDirection: 'row', alignItems: 'center' },
+  connectionLabel: { fontSize: fontSize.sm },
+  connected: { color: colors.success },
+  disconnected: { color: colors.danger },
+  bluetooth: {
+    width: sizes.bluetoothIcon,
+    height: sizes.bluetoothIcon,
+    marginLeft: spacing.xs,
+    tintColor: colors.info,
+  },
+  actions: { flexDirection: 'row', marginTop: spacing.xl, gap: spacing.lg },
+  actionButton: { minWidth: sizes.actionButtonWidth },
+  handle: { paddingHorizontal: spacing.sm, alignSelf: 'stretch', justifyContent: 'center' },
+  handleGlyph: { color: colors.disabled, fontSize: sizes.dragHandle },
+});

@@ -1,0 +1,17 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/Montserrat-Medium.ttf",
+      "sha1": "7b9cee37f1167edb026caab00fac97ed73cacabe"
+    },
+    {
+      "path": "src/assets/fonts/OpenSans-Regular.ttf",
+      "sha1": "f83d6c96f7197d4de33faddc45983c2381ad02b2"
+    },
+    {
+      "path": "src/assets/fonts/OpenSans-SemiBold.ttf",
+      "sha1": "165983c2f0ec06205d80751e34ff885a1bbc5f76"
+    }
+  ]
+}

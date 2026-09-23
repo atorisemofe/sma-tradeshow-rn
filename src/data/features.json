@@ -1,0 +1,563 @@
+{
+  "model": [
+    {
+      "name": "mC-Print2",
+      "features": [
+        "Sleek, compact, connected",
+        "Easy setup and integration",
+        "Unique Print-Flat Technology",
+        "Bluetooth, USB, Lightning, WLAN, LAN, CloudPRNT",
+        "Cloud Ready for Star Cloud Services",
+        "SteadyLAN® technology (mCP21LB, mCP21W, mCP21WBi)",
+        "Peripheral device connectivity - cash drawer, customer display, barcode scanner, HID class devices (keyboard mode)"
+      ]
+    },
+    {
+      "name": "mC-Print3",
+      "features": [
+        "Sleek, compact, connected",
+        "Unique Print Flat Technology",
+        "Easy to integrate through common SDK",
+        "Bluetooth, USB, Lightning, WLAN, LAN, CloudPRNT",
+        "IPX2 splash-proof design",
+        "SteadyLAN® Technology",
+        "Peripheral device connectivity - cash drawer, customer display, barcode scanner, HID class devices (keyboard mode)",
+        "Fast charge and communication via USB-C power delivery port (mCP31C/CB)"
+      ]
+    },
+    {
+      "name": "mC-Label2",
+      "features": [
+        "Compact footprint, high-resolution 300 dpi",
+        "Front-loading, front-et design that fits in tight spaces",
+        "Supports linerless, die-cut, continuous labels, and receipt media",
+        "Works with paper widths from 25mm to 60mm",
+        "Offers USB-C, LAN, WLAN, USB-A, and Apple MFi-certified Bluetooth connectivity (X4 models)",
+        "Pairs easily with Android, Windows, and iOS devices",
+        "Optional die-cut-only model for focused use cases (LBL models)"
+      ]
+    },
+    {
+      "name": "mC-Label3",
+      "features": [
+        "Prints on various media with superior quality",
+        "Multiple connectivity options (USB-C, SteadyLAN, TetherLAN)",
+        "Cloud-based printing with networked device",
+        "Works with iOS, Android, & Windows",
+        "One Touch Label stores pre-made receipts & labels for easy printing",
+        "Multifunctional peripheral hub",
+        "User-friendly with low maintenance"
+      ]
+    },
+    {
+      "name": "mPOP®",
+      "features": [
+        "Printer - Cash Drawer - Device Stand",
+        "Compatible with iOS, Android, and Windows",
+        "Direct iOS connectivity for all-day use via USB-C",
+        "Cable management with multiple exit options",
+        "Cash drawer: 4 bill and 4 or 6 adjustbale coin slots",
+        "Flat Bill cash management",
+        "\"Drop-in & print\" paper loading",
+        "Print Flat technology",
+        "Peripheral device connectivity - optional 2D USB barcode scanner"
+      ]
+    },
+    {
+      "name": "TSP1000",
+      "features": [
+        "\"Drop-In and Print\" easy paper loading",
+        "High-speed output (180mm/s)",
+        "Large paper roll capacity (up to 7\"\" diameter)",
+        "Ticket stacker stacks up to 30 tickets",
+        "On-the-fly maintenance (change cutter or print head in minutes)",
+        "42mm to 82.5mm adjustable paper width"
+      ]
+    },
+    {
+      "name": "TSP143III",
+      "features": [
+        "High-speed printing of 250mm/s",
+        "Easy set-up across all models",
+        "Lightning connection for charging and data transfer simultaneously",
+        "Guillotine auto-cutter",
+        "Unique Print Flat technology feature",
+        "Compatible with Star Micronics Cloud Services"
+      ]
+    },
+    {
+      "name": "TSP143IV",
+      "features": [
+        "Compact and Ultra Modern Design",
+        "CloudPRNT Technology Supported",
+        "Future-Proof Connectivity",
+        "Easy Installation",
+        "Cloud Ready for Star Cloud Services",
+        "TSP143IV is fully compatible with its previous versions",
+        "250mm/s High-Speed Printing",
+        "AOA, USB/LAN Dual Interface (TSP143VIUE)",
+        "Dual-Band Wireless, USB-C (TSP143IVUW)"
+      ]
+    },
+    {
+      "name": "TSP143IV SK",
+      "features": [
+        "Smallest desktop sticky label printer on the market",
+        "Prints repositionable, linerless sticky labels",
+        "Linerless yields 60% more labels per roll than die-cut",
+        "80mm, 58mm, and 40mm paper width support",
+        "compact and ultra-modern design",
+        "AOA, USB/LAN, Wi-Fi (WLAN), CloudPRNT connectivity",
+        "Cloud ready for Star Micronics Cloud Services",
+        "Create customized labels with Label Builder",
+        "180mm/s high-speed printing",
+        "2-year warranty included with options to EXTEND-A-STAR or SWAP-A-STAR"
+      ]
+    },
+    {
+      "name": "TSP654 Resto",
+      "features": [
+        "Certified \"Revenu Queubec\"",
+        "Work out of the box with an SRM Box",
+        "High reliability and performance at a low cost",
+        "Fast printing (300 mm/sec)",
+        "\"Drop-In & Print\" paper loading",
+        "Swappable interfaces: Serial, Parallel",
+        "Optional Vertical Stand"
+      ]
+    },
+    {
+      "name": "TSP654II",
+      "features": [
+        "High reliability and performance",
+        "High-speed printing of 60 receipts per minute (300mm/s)",
+        "\"Drop-In & Print\" paper loading",
+        "Swappable interfaces: Serial, Parallel, USB, LAN",
+        "AirPrint connectivity available",
+        "External power supply included",
+        "Peripheral device connectivity - cash drawer, customer display, 1D/2D scanners, HID class devices (keyboard mode)"
+      ]
+    },
+    {
+      "name": "TSP654IISK",
+      "features": [
+        "Repositionable liner-free thermal label solution",
+        "Improves order accuracy up to 99%",
+        "Liner-free yields 60% more labels/roll than diecut",
+        "80mm and 58mm paper support",
+        "High reliability and performance at a low cost",
+        "Optional vertical stand",
+        "Replacement for Epson TM-T88 ReStick liner-free label printer"
+      ]
+    },
+    {
+      "name": "TSP743II",
+      "features": [
+        "High-speed: 250mm/sec",
+        "Wide-ranging connectivity: serial, parallel, USB, Ethernet (LAN), Bluetooth, CloudPRNT, and WebPRNT",
+        "Up to 0.15mm paper thickness",
+        "Black mark label support",
+        "Rear paper feed",
+        "Vertically mountable"
+      ]
+    },
+    {
+      "name": "TSP847IIRx",
+      "features": [
+        "Disable paper feed function",
+        "Available with Apple MFi certified Bluetooth interface",
+        "Ultra-secure Kensington lock slot",
+        "High-speed printing: 37 prescriptions per minute (180mm/sec)",
+        "Wide paper format: 4.4\"",
+        "Available with WebPRNT Browswer app"
+      ]
+    },
+    {
+      "name": "TSP847II",
+      "features": [
+        "Ultra high speed: 37 receipts per minute (180mm/sec)",
+        "Wide paper format: 4.4\" (112mm)",
+        "Print letter-sized documents on 4.4\" wide roll paper",
+        "\"Drop-In & Print\" paper loading",
+        "Barcode capabilities",
+        "Models available for AirPrint printing (TSP847IIAirPrint) and secure prescription printing (TSP847IIRx)"
+      ]
+    },
+    {
+      "name": "SP742",
+      "features": [
+        "Reliable, tried-and-true kitchen printer",
+        "Internal power supply",
+        "High-speed throughput: 13 receipts/tickets per minute",
+        "Available with Apple MFi-certified Bluetooth",
+        "\"Drop-In & Print\" paper loading",
+        "All accessories included (except cable)",
+        "Available with CloudPRNT online ordering service support"
+      ]
+    },
+    {
+      "name": "SM-L200",
+      "features": [
+        "Two-inch portable printer",
+        "Bluetooth 3.0/Bluetooth Low Energy (Dual Mode)",
+        "12-hour battery life",
+        "Backlit LCD Screen",
+        "Convenient USB port for charging",
+        "Optional 3-track magnetic stripe reader"
+      ]
+    },
+    {
+      "name": "SM-S230i",
+      "features": [
+        "2-inch portable printer",
+        "Bluetooth 2.1 + EDR/ USB 2.0 full speed",
+        "Barcode/graphics printing supported",
+        "High-speed printing: 80mm/per second",
+        "Magnetic stripe reader ISO 7810/7811/7812"
+      ]
+    },
+    {
+      "name": "SM-T300",
+      "features": [
+        "3-inch ultra-rugged mobile printer",
+        "Long battery life",
+        "LCD display",
+        "Optional magnetic stripe reader",
+        "Apple MFi Certified (SM-T300i)",
+        "Bluetooth 2.1:SPP and iOS) and Serial (SM-T300i)",
+        "Available with WebPRNT Browser App (SM-T300i)"
+      ]
+    },
+    {
+      "name": "SM-T400i",
+      "features": [
+        "4-inch ultra-rugged mobile printer",
+        "Long battery life",
+        "Bluetooth (2.1:SPP and iOS) and Serial",
+        "LCD display for battery life and print error",
+        "GAP sensor for label capabilities",
+        "Magnetic stripe reader (SM-T404i)"
+      ]
+    },
+    {
+      "name": "SK1-211",
+      "features": [
+        "Compact and lightweight",
+        "Max 250mm/sec high-speed printing",
+        "Full and partial cut (command selectable)",
+        "Easy to integrate with StarPRNT SDK",
+        "Supports receipt, ticket, or label media"
+      ]
+    },
+    {
+      "name": "SK1-221",
+      "features": [
+        "Drop-in paper loading",
+        "Compact and lightweight",
+        "Max 250mm/sec high-speed printing",
+        "Full and partial cut (command selectable)",
+        "Available with StarPRNT or ESC/POS emulation",
+        "Supports receipt, ticket, or label media"
+      ]
+    },
+    {
+      "name": "SK1-311",
+      "features": [
+        "Compact and lightweight",
+        "Max 250mm/sec high-speed printing",
+        "Wide variety of accessories available",
+        "Supports receipt, ticket, or label media",
+        "Available with StarPRNT or ESC/POS emulation"
+      ]
+    },
+    {
+      "name": "SK1-311 SK Linerless Label",
+      "features": [
+        "Space-saving and lightweight",
+        "Prints repositionable liner-free labels",
+        "Ideal for the food, hospitality, and travel industries",
+        "Perfect for any self-service application",
+        "Max 200mm/sec high-speed printing",
+        "Available with StarPRNT or ESC/POS emulation"
+      ]
+    },
+    {
+      "name": "SK1-321",
+      "features": [
+        "Drop-in paper loading",
+        "Compact and lightweight",
+        "Max 250mm/sec high-speed printing",
+        "Supports receipt, ticket, or label media",
+        "Available with StarPRNT or ESC/POS emulation"
+      ]
+    },
+    {
+      "name": "SK1-41",
+      "features": [
+        "Compact and lightweight",
+        "Max 150mm/sec high-speed printing",
+        "Full and partial cut (command selectable)",
+        "Easy to integrate"
+      ]
+    },
+    {
+      "name": "SK5-31",
+      "features": [
+        "Fully enclosed design with incorporated presenter for easy maintenance",
+        "Versatile connectivity options: USB/Serial (RS-232) or USB/LAN (Ethernet)",
+        "Innovative inner looping mechanism for seamless paper feed and ejection",
+        "Adjustable paper arm with 12 positions for various paper widths",
+        "Extended cutter life expectancy, doubling the competition's"
+      ]
+    },
+    {
+      "name": "TUP500",
+      "features": [
+        "Kiosk receipt/label printer",
+        "High-speed up to 220mm/sec",
+        "Modular design for easy integration",
+        "Monochrome (two-color with special media)",
+        "Paper roll width (3.25 in)",
+        "Resolution of 203dpi",
+        "Document capture",
+        "Optional bezel (snout)",
+        "Available with presenter (TUP592)",
+        "Optional interfaces: parallel, USB, serial, LAN"
+      ]
+    },
+    {
+      "name": "TUP900",
+      "features": [
+        "Wide format",
+        "Looping presenter (TUP992)",
+        "Document capture",
+        "Multi-position near-end paper sensor",
+        "Easy paper width adjustments"
+      ]
+    },
+    {
+      "name": "Value Series Cash Drawer - CD3",
+      "features": [
+        "Cost-effective cash drawer",
+        "Exact replacement of MMF VAL-u Line®",
+        "Durable steel construction and black or white coated finish",
+        "Two available interfaces: printer-driven with bottom exit cable (cable included) or USB-driven, which requires no external power supply and allows host to see if cash drawer is connected or disconnected",
+        "Dual media slots"
+      ]
+    },
+    {
+      "name": "Choice Series Cash Drawers - CD4",
+      "features": [
+        "Reinforced top for added strength",
+        "Reliable roller assembly design and operation",
+        "Single-key drawer and till locking with premium hinged key design",
+        "Over 10 different lockset options for added security",
+        "High-quality design and finish with painted drawer interiors",
+        "Standard cash drawer cable included",
+        "Secure dual-drawer cable available",
+        "Standard till accepts US or Canadian bills with 5 or 8 coin slots"
+      ]
+    },
+    {
+      "name": "Max Series Cash Drawers - CD5",
+      "features": [
+        "All-steel construction with durable components",
+        "Five-year warranties included",
+        "Multiple size options (compact to extra-large)",
+        "Dual connectivity options (printer-driven DK and USB)",
+        "Sleek finishes including stainless-steel fronts on select models",
+        "Enhanced security with dual locks",
+        "Under-till storage compartments on larger models",
+        "Multiple media slots for organization",
+        "Compatible with modern POS systems",
+        "Designed for retail, QSR, grocery, and cannabis dispensaries"
+      ]
+    },
+    {
+      "name": "mG-T Series POS Scales",
+      "features": [
+        "Legal for Trade",
+        "NTEP & Measurement Canada-Certified",
+        "Backlit LCD Screen",
+        "Simple Interface, Auto Power-Off",
+        "Easy Setup & Integration",
+        "Support for Windows, Android, & iOS",
+        "Serial & Bluetooth connectivity",
+        "Class III Accuracy",
+        "13.5\"x10.5\" Platter Size"
+      ]
+    },
+    {
+      "name": "mG-S1501 Precision POS Scale",
+      "features": [
+        "Legal for Trade, NTEP Certified",
+        "Measures Substances up to 1500g",
+        "Multiple Interfaces (Bluetooth, Serial, USB)",
+        "Wired & Battery Operated Power Supply",
+        "Class II Accuracy for the Cannabis Industry",
+        "Support for Windows, Android, iOS"
+      ]
+    },
+    {
+      "name": "mG-S322 Precision POS Scale",
+      "features": [
+        "Weighs up to 320 grams",
+        "NTEP Certified & Legal for Trade",
+        "Cannabis-Approved in all Legalized States",
+        "Patented Tuning Fork Design",
+        "Serial, USB, & Bluetooth connectivity",
+        "Effortless Setup & Integration",
+        "Supported on iOS, Android, & Windows",
+        "Class II Accuracy"
+      ]
+    },
+    {
+      "name": "mG-S8200 NTEP-Certified Scale",
+      "features": [
+        "Weighs up to 8200 grams",
+        "NTEP Certified & Legal for Trade",
+        "Patented Tuning Fork Design",
+        "Available with Extended Platter",
+        "Serial, USB, & Bluetooth connectivity",
+        "Effortless Setup & Integration",
+        "Supported on iOS, Android, & Windows",
+        "Class II Accuracy"
+      ]
+    },
+    {
+      "name": "mUnite Tablet Display Mounts",
+      "features": [
+        "Sturdy and durable, made from steel",
+        "Easily affixes to most stable surfaces",
+        "Tables are secure, protected, and interchangeable",
+        "Space-saving, practical design and clutter-free appeal",
+        "Simple assembly with screws mounting kit and Allen key",
+        "Universal VESA mounting for tablet"
+      ]
+    },
+    {
+      "name": "mUnite POS Desktop Tablet Display Stands",
+      "features": [
+        "Provides stable, secure protection for POS system",
+        "Lessens unneccesary bulkiness and freshens presentation",
+        "Space-saving design keeps wires together and off of checkout counter",
+        "Universal VESA mounting for table",
+        "Made from steel for enduring quality",
+        "For mC-Print3, mPOP, and TSP143IV/TSP143III/TSP654II",
+        "Supports any iOS, Android, and Windows tablet or touchscreen computer (*device, enclosure, and printer not included)",
+        "Complements Universal mEnclosure"
+      ]
+    },
+    {
+      "name": "mUnite Kiosk Tablet Display Stands",
+      "features": [
+        "Sturdy and durable, made from steel",
+        "Easily affixes to most stable surfaces",
+        "Tables are secure, protected, and interchangeable",
+        "Space-saving, practical design and clutter-free appeal",
+        "Simple assembly with screws mounting kit and Allen key",
+        "Universal VESA mounting for tablet"
+      ]
+    },
+    {
+      "name": "Desktop USB 1D/2D Barcode Scanner",
+      "features": [
+        "Quick switch between normal and high-motion-tolerance modes",
+        "Superior motion tolerance (2.5m/s)",
+        "Large field of view (horizontal 51°, vertical 32°)",
+        "On-screen barcode capture",
+        "Infrared sensor for increased speed and productivity even in dark environments",
+        "IP52-rated design and 1.2m drop resistance",
+        "CMOS (quieter and better performance in low-light environments)",
+        "Can plug directly into Star's mCollection products (mC-Print2/3 & mPOP®)"
+      ]
+    },
+    {
+      "name": "BSD-40U Desktop 1D/2D Barcode Scanner",
+      "features": [
+        "High resolution CMOS captures high-density, high-volume, & distorted barcodes",
+        "High performace CPU: Can read and parse barcodes (IDs, driver's licenses)",
+        "No driver downloads needed with iOS, Android, and Windows",
+        "Superior motion tolerance (2.5m/s)",
+        "Large field of view (horizontal 51°, vertical 32°)",
+        "Access to StarSCAN configuration utility for customized functionality",
+        "Infrared sensor for increased speed and productivity even in dark environments",
+        "IP52-rated design and 1.2m drop resistance",
+        "2-year warranty included with options to extend via EXTEND-A-STAR® and/or SWAP-A-STAR®",
+        "Compatible with any POS software, including Star’s mCollection® products (mC-Print2/3 & mPOP®)",
+        "Star branded for superior quality guaranteed"
+      ]
+    },
+    {
+      "name": "Handheld Wired USB 1D/2D Barcode Scanner",
+      "features": [
+        "High-performance CPU that captures high-density, high-volume, and distored barcodes on paper or screen",
+        "Cost efficient (2D scanning capabilities for the price of a 1D scanner)",
+        "5 scanning modes (level, sense, continuous, pulse, batch)",
+        "IP42-rated design and 1.2m drop resistance",
+        "Scanner stand included",
+        "Can plug directly into Star's mCollection products (mC-Print2/3 & mPOP®)"
+      ]
+    },
+    {
+      "name": "Wireless Bluetooth 1D/2D Barcode Scanner",
+      "features": [
+        "High-performance CPU that captures high-density, high-volume, and distored barcodes on paper or screen",
+        "Long battery life (12 hours of continuous operation/one scan every six seconds)",
+        "6 scanning modes (level, trigger, sense, continuous, pulse, batch)",
+        "Two forms of communication: connects directly to the host device wirelessly via 5.0 Bluetooth Low Energy (BLE) or can be wirelessly connected to a Star printer with provided USB dongle",
+        "IP42-rated design and 1.2m drop resistance",
+        "Scanner stand included",
+        "Can plug directly into Star's mCollection products (mC-Print2/3 & mPOP®)"
+      ]
+    },
+    {
+      "name": "BSH-20U Handheld Wired USB 1D/2D Barcode Scanner",
+      "features": [
+        "Captures high-density, high-volume, and distorted barcodes",
+        "Plug and play with iOS, Android, and Windows",
+        "Scans on paper, uneven media, or screen",
+        "5 scanning modes (level, sense, continuous, pulse, batch)",
+        "Access to StarSCAN configuration utility for customized functionality",
+        "Ergonomic, IP42-rated design and 1.2m drop resistance",
+        "White models have washable antimicrobial housing, ideal for the health sector",
+        "2-year warranty included with options to EXTEND-A-STAR® or SWAP-A-STAR®",
+        "Compatible with any POS software, including Star’s mCollection® products (mC-Print2/3 & mPOP®)",
+        "Star branded for superior quality guaranteed",
+        "Scanner stand included"
+      ]
+    },
+    {
+      "name": "BSH-32U Handheld 1D/2D USB Barcode Scanner",
+      "features": [
+        "High-resolution CMOS captures high-density, high-volume, & distorted barcodes",
+        "High-Performance CPU: Can read and parse barcodes (IDs, driver’s licenses)",
+        "Scans on paper, uneven media, or screen",
+        "5 scanning modes (level, sense, continuous, pulse, batch)",
+        "Access to StarSCAN configuration utility for customized functionality",
+        "Ergonomic, IP42-rated design and 1.2m drop resistance",
+        "2-year warranty included with options to EXTEND-A-STAR® or SWAP-A-STAR®",
+        "Plugs directly into any POS system, including Star’s mCollection® products",
+        "Star branded for superior quality guaranteed",
+        "Scanner stand included"
+      ]
+    },
+    {
+      "name": "BSH-32B Wireless 1D/2D Bluetooth Barcode Scanner",
+      "features": [
+        "High-resolution CMOS captures high-density, high-volume, & distorted barcodes",
+        "High-Performance CPU: Can read and parse barcodes (IDs, driver’s licenses)",
+        "Scans on paper, uneven media, or screen",
+        "Long Battery Life: 12 hours of continuous operation (one scan every six seconds)",
+        "Two Forms of Communication: Connects directly to the host device via Bluetooth low-energy (BLE) or can be wirelessly connected via the charging cradle",
+        "No driver downloads needed with iOS, Android, and Windows",
+        "Access to StarSCAN configuration utility for customized functionality",
+        "Ergonomic, IP42-rated design and 1.2m drop resistance",
+        "2-year warranty included with options to EXTEND-A-STAR® or SWAP-A-STAR®",
+        "Plugs directly into any POS system, including Star’s mCollection® products",
+        "Star branded for superior quality guaranteed",
+        "Convenient charging cradle included"
+      ]
+    }
+  ]
+}
