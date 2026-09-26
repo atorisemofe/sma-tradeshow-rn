@@ -35,4 +35,8 @@
     <usb-device vendor-id="1305" product-id="4139" />   <!--MG-S scale (StarMgsIO)-->
     <usb-device vendor-id="1305" product-id="4140" />   <!--MG-S scale (StarMgsIO)-->
     <usb-device vendor-id="1305" product-id="4141" />   <!--MG-S scale (StarMgsIO)-->
+
+    <!-- StarSCAN USB barcode scanners (BSH-20U, BSD-40U, ...): exact PIDs aren't published, so match the
+         Star vendor ID. The scanner module filters by PID class (see scanner/ScannerModule.java). -->
+    <usb-device vendor-id="1305" />
 </resources>

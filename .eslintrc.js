@@ -24,6 +24,11 @@ module.exports = {
             message:
               'Import the scale bridge only inside src/services/scales. Screens and components use hooks (useScaleDiscovery, useScaleOutput).',
           },
+          {
+            group: ['**/native/ScannerNativeModule', '**/native/ScannerMockModule'],
+            message:
+              'Import the scanner bridge only inside src/services/scanners. Screens and components use hooks (useScannerField, useScannerState, useScannerPairing).',
+          },
         ],
       },
     ],
@@ -34,7 +39,12 @@ module.exports = {
       rules: { 'no-restricted-imports': 'off' },
     },
     {
-      files: ['src/services/scales/**/*.ts', 'src/native/**/*.ts', '__tests__/**/*.ts'],
+      files: [
+        'src/services/scales/**/*.ts',
+        'src/services/scanners/**/*.ts',
+        'src/native/**/*.ts',
+        '__tests__/**/*.ts',
+      ],
       rules: { 'no-restricted-imports': 'off' },
     },
     {

@@ -140,6 +140,50 @@ new service or store shape was needed. Which drawers support this lives in one s
   by scanning for them first.
 - **Deferred:** output-condition settings (Android-only SDK feature).
 
+### 15. Barcode scanners (v2.1): StarSCAN through app-local native modules
+- **Same shape as scales:** legacy modules through the interop layer, one contract (`StarScannerModule`, events
+  `ScannerBarcodeReceived` / `ScannerConnectionChange` / `ScannerError` / `ScannerDeviceFound`), typed bridge with a mock
+  fallback → `IScannerAdapter` (iOS / Android / mock) → `ScannerService` (never throws) → hooks. ESLint restricts
+  `src/native/Scanner*` to `src/services/scanners`.
+- **Different discovery flows, one API:** iOS pairs by the scanner reading an on-screen code (`pairingMode: 'barcode'`,
+  `startDiscovery` = a 60 s pairing window resolving with the scanner that connected). Android enumerates Star USB
+  devices (`pairingMode: 'list'`). The UI branches on `pairingMode` only.
+- **App-wide connection, one active scanner:** the scanner is held app-wide,
+  so `ScannerProvider` at the root owns the service, auto-connects the saved scanner after hydration, and stops pairing
+  scans in the background. (The `bluetooth-central` background mode had to be declared anyway: StarSCAN's own
+  `CBCentralManager` uses state restoration, which iOS rejects without it.) Native modules remember the wanted scanner and re-adopt it
+  when the SDK reconnects (iOS) or the device is re-plugged (Android).
+- **Scanner Output = scan log:** after the first hardware test the demo became one text box with each scan on a new line
+  (Swift parity). Scanning a part number in the Catalog was dropped — trade-show units carry S/N barcodes, not part
+  numbers. The focus-aware routing layer (`useScannerField`, `useScannerFocusRegistry`) stays available but unused.
+- **iOS Disconnect is soft:** `clearConnect` erases the SDK's pairing (the user would re-scan the pairing code), which
+  contradicts "Disconnect keeps the pairing", so Disconnect only stops delivering scans.
+- **SDK packaging:** iOS framework is device-only, linked with `[sdk=iphoneos*]` build settings and stubbed on the
+  simulator. Android SDK is vendored as source modules with minimal, marked patches (explicit PendingIntent — the
+  original crashes on Android 14 with targetSdk 34+; open only the chosen device; timer leak) plus a
+  `ContextWrapper` that removes receivers the SDK leaks when an open fails.
+- **Deferred:** AIM symbology prefix, BSH-20B, HID-keyboard scanners.
+
+### 16. Stations (v2.2): a held printer connection as the hub
+- **Model:** a station references trade-show items (printer required; drawer and scanner optional) and is persisted
+  next to them (schema v3). Items are **instances**: a product can appear many times (first copy keeps the product id
+  for older saved lists, later copies are `<productId>#N`), each with its own pairing. A station owns its members —
+  catalog picks create new items on Save, a standalone row can be moved in, and members dropped from a slot or a
+  deleted station are removed. Items stay the single source of list order; station members are kept contiguous and the
+  list is derived as entries (rows + station cards), so drag/Edit reorder both.
+- **Held connection:** `PrinterService.openSession` keeps one `StarPrinter` open with the drawer, printer and
+  input-device delegates attached before `open()`. While a session exists, `withPrinter` runs every job on it (checked
+  inside the per-printer lock, so a queued job can't open a second connection). Sessions carry an id so a superseded
+  opener closes only its own session; a communication error on a job or a delegate tears the session down once and
+  reports it. Printers outside stations keep the short-lived model (decision 4).
+- **Manager:** `StationConnectionManager` mirrors `ScaleConnectionManager` (generations, 2/4/8 s reconnect,
+  `useSyncExternalStore` snapshots). It buffers input-device bytes into scans (CR/LF or a 150 ms pause, signed or
+  unsigned bytes) and hands them to `ScannerService.emitExternalScan`, so Scanner Output is unchanged.
+- **Why grouping instead of per-row links:** the printer connection must be held for drawer state and scanner input,
+  so one Connect/Disconnect per station is clearer than several rows each implying their own connection.
+- **Capabilities** are tables in `utils/stations.ts` (DK-port printers, input-device printers, mPOP built-in drawer),
+  resolved from the paired model or, before pairing, every model the catalog item maps to.
+
 ## Consequences
 - Hardware behaviour must be validated on devices (README section 6). Automated tests cover logic, the service
   with a fake SDK, and screen rendering.

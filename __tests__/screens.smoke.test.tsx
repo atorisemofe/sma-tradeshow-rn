@@ -4,31 +4,72 @@
  */
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import { Text } from 'react-native';
+import { Text, TextInput } from 'react-native';
 import { CatalogScreen } from '../src/screens/CatalogScreen';
 import { DeviceStatusScreen } from '../src/screens/DeviceStatusScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { PartNumbersScreen } from '../src/screens/PartNumbersScreen';
 import { PrinterSearchScreen } from '../src/screens/PrinterSearchScreen';
 import { ScaleOutputScreen } from '../src/screens/ScaleOutputScreen';
+import { ScannerOutputScreen } from '../src/screens/ScannerOutputScreen';
+import { ScannerPairScreen } from '../src/screens/ScannerPairScreen';
+import { ScannerDeviceListItem } from '../src/components/ScannerDeviceListItem';
+import { AppButton } from '../src/components/AppButton';
+import { ScannerProvider } from '../src/providers/ScannerProvider';
+import { ScannerService } from '../src/services/scanners/ScannerService';
 import { ScaleSearchScreen } from '../src/screens/ScaleSearchScreen';
 import { ProductInfoScreen } from '../src/screens/ProductInfoScreen';
 import { SplashScreen } from '../src/screens/SplashScreen';
 import { TradeShowAddProductScreen } from '../src/screens/TradeShowAddProductScreen';
 import { TradeShowCategoryScreen } from '../src/screens/TradeShowCategoryScreen';
 import { TradeShowMainScreen } from '../src/screens/TradeShowMainScreen';
+import { StationEditorScreen } from '../src/screens/StationEditorScreen';
+import { StationCard } from '../src/components/StationCard';
+import { StationSlotPicker } from '../src/components/StationSlotPicker';
 import { getProductById } from '../src/data/catalog';
 import { useTradeShowStore } from '../src/store/tradeShowStore';
 import { scaleConnections } from '../src/services/scales/ScaleConnectionManager';
 
 jest.mock('react-native-device-info', () => ({
   __esModule: true,
-  default: { getVersion: () => '1.0', getBuildNumber: () => '1' },
+  default: { getVersion: () => '1.0', getBuildNumber: () => '1', isEmulatorSync: () => true },
 }));
 
 jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual('react-native');
   return { SafeAreaView: View, SafeAreaProvider: View };
+});
+
+// Swipe actions render inline (left action, content, right action) so tests can press them.
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
+  const ReactActual = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  const methods = {
+    close: () => undefined,
+    openLeft: () => undefined,
+    openRight: () => undefined,
+    reset: () => undefined,
+  };
+  return {
+    __esModule: true,
+    default: ReactActual.forwardRef(
+      (
+        props: {
+          children: unknown;
+          renderLeftActions?: (...args: unknown[]) => unknown;
+          renderRightActions?: (...args: unknown[]) => unknown;
+        },
+        _ref: unknown,
+      ) =>
+        ReactActual.createElement(
+          View,
+          null,
+          props.renderLeftActions?.(0, 0, methods),
+          props.children,
+          props.renderRightActions?.(0, 0, methods),
+        ),
+    ),
+  };
 });
 
 jest.mock('react-native-reorderable-list', () => {
@@ -49,6 +90,8 @@ jest.mock('../src/services/printer/PrinterService', () => ({
     connectPrinter: jest.fn(),
     print: jest.fn(),
     openDrawer: jest.fn(),
+    openSession: jest.fn(async () => ({ ok: false, error: { code: 'notFound', detail: 'mock' } })),
+    closeSession: jest.fn(async () => undefined),
   },
 }));
 
@@ -68,14 +111,18 @@ interface ScreenTestProps {
   route: { key: string; name: string; params: object | undefined };
 }
 
-/** Screens are typed against React Navigation props; the test passes lightweight doubles instead. */
-async function render<P>(Screen: React.ComponentType<P>, params?: object) {
+/**
+ * Screens are typed against React Navigation props; the test passes lightweight doubles instead.
+ * `withScanner` wraps the screen in ScannerProvider (scan-to-field routing).
+ */
+async function render<P>(Screen: React.ComponentType<P>, params?: object, withScanner = false) {
   const TestScreen = Screen as unknown as React.ComponentType<ScreenTestProps>;
   const navigation = mockNavigation();
+  const screen = <TestScreen navigation={navigation} route={{ key: 'k', name: 'n', params }} />;
   let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
   await ReactTestRenderer.act(async () => {
     renderer = ReactTestRenderer.create(
-      <TestScreen navigation={navigation} route={{ key: 'k', name: 'n', params }} />,
+      withScanner ? <ScannerProvider>{screen}</ScannerProvider> : screen,
     );
   });
   return { renderer: renderer as ReactTestRenderer.ReactTestRenderer, navigation };
@@ -142,7 +189,7 @@ describe('screen smoke tests', () => {
     const category = await render(TradeShowCategoryScreen);
     expect(allText(category.renderer)).toContain('Cash Drawers');
     const add = await render(TradeShowAddProductScreen, { category: 'printers' });
-    expect(allText(add.renderer)).toContain('Remove'); // mC-Print3 already added
+    expect(allText(add.renderer)).toContain('1 in list'); // mC-Print3 already added (can add more)
   });
 
   it('Printer search and device status', async () => {
@@ -197,8 +244,203 @@ describe('screen smoke tests', () => {
     });
   });
 
+  it('Scanner pairing (mock USB list) and Scanner Output scan log', async () => {
+    const scannerProduct = getProductById(
+      'scanners/BSH-20U Handheld Wired USB 1D/2D Barcode Scanner',
+    );
+    expect(scannerProduct).toBeDefined();
+    if (!scannerProduct) {
+      return;
+    }
+    await ReactTestRenderer.act(async () => {
+      useTradeShowStore.getState().addProduct(scannerProduct);
+    });
+
+    const pair = await render(ScannerPairScreen, { itemId: scannerProduct.id }, true);
+    await ReactTestRenderer.act(async () => {
+      await jest.advanceTimersByTimeAsync(2_000);
+    });
+    expect(allText(pair.renderer)).toContain('BSH-20U (mock)');
+    const [first] = pair.renderer.root.findAllByType(ScannerDeviceListItem);
+    await ReactTestRenderer.act(async () => {
+      first?.props.onPress(first.props.device);
+      await jest.advanceTimersByTimeAsync(2_000);
+    });
+    expect(pair.navigation.replace).toHaveBeenCalledWith('ScannerOutput', {
+      itemId: scannerProduct.id,
+    });
+    expect(
+      useTradeShowStore.getState().items.find(i => i.id === scannerProduct.id)?.scanner?.id,
+    ).toBe(first?.props.device.id);
+    await ReactTestRenderer.act(async () => pair.renderer.unmount());
+
+    const output = await render(ScannerOutputScreen, { itemId: scannerProduct.id }, true);
+    expect(allText(output.renderer)).toContain('Connected');
+    // No tapping needed: every scan goes into the box, one per line.
+    await ReactTestRenderer.act(async () => {
+      ScannerService.simulateScan('SN-0001');
+      ScannerService.simulateScan('SN-0002');
+      await jest.advanceTimersByTimeAsync(100);
+    });
+    const text = allText(output.renderer);
+    expect(text).toContain('SN-0001\nSN-0002');
+    expect(text).toContain('2 scans');
+    await ReactTestRenderer.act(async () => {
+      await ScannerService.disconnect();
+      output.renderer.unmount();
+    });
+  });
+
+  describe('iOS pairing steps (barcode mode)', () => {
+    const scannerId = 'scanners/BSH-32B Wireless 1D/2D Bluetooth Barcode Scanner';
+    const pairedScanner = {
+      id: 'MOCK-SCANNER-BLE',
+      name: 'BSH329903413',
+      connectionType: 'BLE' as const,
+    };
+
+    beforeEach(() => {
+      jest.spyOn(ScannerService, 'pairingMode', 'get').mockReturnValue('barcode');
+      jest.spyOn(ScannerService, 'getPairingImage').mockResolvedValue({
+        ok: false,
+        error: { code: 'NOT_AVAILABLE', message: 'test', recoverable: false },
+      });
+      jest.spyOn(ScannerService, 'discover').mockResolvedValue({ ok: true, value: [] });
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('offers a scanner already paired with the iPad (no codes)', async () => {
+      jest.spyOn(ScannerService, 'getPairedScanners').mockResolvedValue([pairedScanner]);
+      const pair = await render(ScannerPairScreen, { itemId: scannerId }, true);
+      const text = allText(pair.renderer);
+      expect(text).toContain('Already paired with this iPad');
+      expect(text).toContain('BSH329903413');
+      expect(ScannerService.discover).not.toHaveBeenCalled(); // No pairing window yet.
+      await ReactTestRenderer.act(async () => pair.renderer.unmount());
+    });
+
+    it('shows step 1 (BLE mode) then step 2 (pairing code) when nothing is paired', async () => {
+      jest.spyOn(ScannerService, 'getPairedScanners').mockResolvedValue([]);
+      const pair = await render(ScannerPairScreen, { itemId: scannerId }, true);
+      expect(allText(pair.renderer)).toContain('Looking for scanners already paired');
+      await ReactTestRenderer.act(async () => {
+        await jest.advanceTimersByTimeAsync(3_000);
+      });
+      expect(allText(pair.renderer)).toContain('Step 1 of 2');
+      expect(ScannerService.discover).not.toHaveBeenCalled();
+      const next = pair.renderer.root
+        .findAllByType(AppButton)
+        .find(button => button.props.label === 'Next');
+      await ReactTestRenderer.act(async () => {
+        next?.props.onPress();
+      });
+      expect(allText(pair.renderer)).toContain('Step 2 of 2');
+      expect(ScannerService.discover).toHaveBeenCalled();
+      await ReactTestRenderer.act(async () => pair.renderer.unmount());
+    });
+  });
+
+  it('Catalog search filters by typed text', async () => {
+    const { renderer } = await render(CatalogScreen);
+    const [search] = renderer.root.findAllByType(TextInput);
+    await ReactTestRenderer.act(async () => {
+      search?.props.onChangeText('cd5');
+    });
+    expect(allText(renderer)).toContain('CD5');
+    await ReactTestRenderer.act(async () => renderer.unmount());
+  });
+
   it('Trade show shows the scale row with Scale Output', async () => {
     const main = await render(TradeShowMainScreen);
     expect(allText(main.renderer)).toContain('Scale Output');
+  });
+
+  it('Trade show rows swipe to Delete (no Edit button in the header)', async () => {
+    const main = await render(TradeShowMainScreen);
+    const text = allText(main.renderer);
+    expect(text).toContain('Delete');
+    const headerRight = main.navigation.setOptions.mock.calls.at(-1)?.[0]?.headerRight;
+    let header: ReactTestRenderer.ReactTestRenderer | undefined;
+    await ReactTestRenderer.act(async () => {
+      header = ReactTestRenderer.create(headerRight());
+    });
+    const labels = header?.root.findAllByType(Text).map(node => node.props.children) ?? [];
+    expect(labels).toContain('Clear');
+    expect(labels).not.toContain('Edit');
+    await ReactTestRenderer.act(async () => header?.unmount());
+  });
+
+  it('Stations: editor, card in the Trade Show list, Scanner Output via printer', async () => {
+    const drawer = getProductById('cashdrawers/Value Series Cash Drawer - CD3');
+    const scannerProduct = getProductById('scanners/BSD-40U Desktop 1D/2D Barcode Scanner');
+    await ReactTestRenderer.act(async () => {
+      if (drawer && scannerProduct) {
+        useTradeShowStore.getState().addProduct(drawer);
+        useTradeShowStore.getState().addProduct(scannerProduct);
+      }
+    });
+
+    const editor = await render(StationEditorScreen, {});
+    const editorText = allText(editor.renderer);
+    expect(editorText).toContain('PRINTER');
+    expect(editorText).toContain('Choose a printer first'); // Drawer slot waits for the printer.
+    // One step: pick a printer straight from the catalog; the slot fills and the drawer slot opens.
+    const picker = editor.renderer.root.findByType(StationSlotPicker);
+    const tsp = getProductById('printers/TSP143IV');
+    await ReactTestRenderer.act(async () => {
+      editor.renderer.root
+        .findAllByType(AppButton)
+        .find(button => button.props.label === 'Choose…')
+        ?.props.onPress();
+    });
+    expect(
+      editor.renderer.root.findByType(StationSlotPicker).props.products.length,
+    ).toBeGreaterThan(5);
+    await ReactTestRenderer.act(async () => {
+      if (tsp) {
+        picker.props.onPickProduct(tsp);
+      }
+    });
+    const pickedText = allText(editor.renderer);
+    expect(pickedText).toContain('TSP143IV');
+    expect(pickedText).not.toContain('Choose a printer first');
+    await ReactTestRenderer.act(async () => editor.renderer.unmount());
+
+    await ReactTestRenderer.act(async () => {
+      useTradeShowStore.getState().saveStation({
+        id: 'station-smoke',
+        name: 'Front counter',
+        printerItemId: 'printers/mC-Print3',
+        drawerItemId: 'cashdrawers/Value Series Cash Drawer - CD3',
+        scannerItemId: 'scanners/BSD-40U Desktop 1D/2D Barcode Scanner',
+        scannerMode: 'printer',
+        autoConnect: false,
+      });
+    });
+    const main = await render(TradeShowMainScreen);
+    expect(main.renderer.root.findAllByType(StationCard)).toHaveLength(1);
+    const text = allText(main.renderer);
+    expect(text).toContain('Front counter');
+    expect(text).toContain('Open Drawer');
+    expect(text).toContain('Via printer');
+
+    const edit = await render(StationEditorScreen, { stationId: 'station-smoke' });
+    const editText = allText(edit.renderer);
+    expect(editText).toContain('Value Series Cash Drawer - CD3');
+    expect(editText).toContain('Delete Station');
+    await ReactTestRenderer.act(async () => edit.renderer.unmount());
+
+    const output = await render(ScannerOutputScreen, {
+      itemId: 'scanners/BSD-40U Desktop 1D/2D Barcode Scanner',
+    });
+    expect(allText(output.renderer)).toContain('Via mC-Print3');
+    await ReactTestRenderer.act(async () => {
+      output.renderer.unmount();
+      main.renderer.unmount();
+      useTradeShowStore.getState().deleteStation('station-smoke');
+    });
   });
 });

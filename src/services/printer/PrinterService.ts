@@ -14,6 +14,8 @@ import type {
   PrinterDescriptor,
   PrinterError,
   PrinterResult,
+  PrinterSessionEvents,
+  PrinterSessionInfo,
   PrinterStatusSnapshot,
 } from '../../types/printer';
 import { isGraphicOnlyModel, usesDetectedPaperWidth } from '../../utils/printerModels';
@@ -63,6 +65,14 @@ function renderOptionsFor(
   };
 }
 
+/** A held printer connection (station). `lost` tears it down and reports the drop once. */
+interface HeldSession {
+  id: number;
+  printer: StarPrinter;
+  closed: boolean;
+  lost: (error: unknown) => void;
+}
+
 /** Runs a cleanup step and swallows its error (close/dispose must never mask the real result). */
 async function quietly(step: () => Promise<void>): Promise<void> {
   try {
@@ -81,10 +91,16 @@ async function quietly(step: () => Promise<void>): Promise<void> {
  * - Connections are short-lived (open → work → close → dispose), like the Swift app's
  *   getPort/releasePort pattern. This is the most robust choice when several tablets share
  *   printers at a trade show (LAN printers accept one host at a time).
+ * - Exception (v2.2): a station's printer is held open by `openSession` so its cash drawer signal
+ *   and USB scanner (input device) can be monitored. While a session is open, every operation on
+ *   that printer (print, drawer, status) reuses the held connection.
  * - Operations on the same printer are serialised with a per-printer lock.
  */
 export class PrinterService {
   private readonly locks = new Map<string, Promise<unknown>>();
+  /** Held connections (stations), keyed by `descriptorKey`. */
+  private readonly sessions = new Map<string, HeldSession>();
+  private sessionCounter = 0;
   /** Incremented for every discovery request and every stop; stale runs compare against it. */
   private discoveryGeneration = 0;
   private activeDiscovery: StarDeviceDiscoveryManager | null = null;
@@ -274,6 +290,131 @@ export class PrinterService {
     });
   }
 
+  /**
+   * Opens and holds a printer connection (a station). Delegates are attached before `open()` so the
+   * printer reports drawer and input-device (USB scanner) events. Opening a session for a printer
+   * that already has one replaces it.
+   *
+   * @returns The printer status at open time (initial drawer state).
+   */
+  async openSession(
+    descriptor: PrinterDescriptor,
+    events: PrinterSessionEvents,
+    options: { inputDevice: boolean; stopDiscovery?: boolean },
+  ): Promise<PrinterResult<PrinterSessionInfo>> {
+    if (!(await ensurePrinterPermissions([descriptor.interfaceType]))) {
+      return fail(PERMISSION_DENIED);
+    }
+    // A user-started connect stops a running search (it competes for the radio / LAN); background
+    // reconnects don't, so they never cut a printer search short.
+    if (options.stopDiscovery ?? true) {
+      await this.stopDiscovery();
+    }
+    const key = descriptorKey(descriptor);
+    return this.runExclusive(key, async () => {
+      // Replace an existing session inside the lock, so two opens can never overlap.
+      await this.teardown(key, this.sessions.get(key));
+
+      const settings = new StarConnectionSettings();
+      settings.interfaceType = toSdkInterface(descriptor.interfaceType);
+      settings.identifier = descriptor.identifier;
+      const printer = new StarPrinter(settings);
+      printer.openTimeout = appConfig.printer.openTimeoutMs;
+      const session: HeldSession = {
+        id: ++this.sessionCounter,
+        printer,
+        closed: false,
+        lost: () => undefined,
+      };
+
+      session.lost = (error: unknown): void => {
+        if (session.closed) {
+          return;
+        }
+        session.closed = true;
+        if (this.sessions.get(key) === session) {
+          this.sessions.delete(key);
+        }
+        // Release the native printer behind any job that is still running on it.
+        this.runExclusive(key, () => this.teardown(key, session)).catch(() => undefined);
+        events.onConnectionLost(mapError(error));
+      };
+      printer.printerDelegate.onCommunicationError = session.lost;
+      printer.printerDelegate.onReady = () => undefined; // Activates the printer delegate.
+      printer.drawerDelegate.onCommunicationError = session.lost;
+      printer.drawerDelegate.onOpenCloseSignalSwitched = open => {
+        if (!session.closed) {
+          events.onDrawerSignal(open);
+        }
+      };
+      if (options.inputDevice) {
+        printer.inputDeviceDelegate.onCommunicationError = session.lost;
+        printer.inputDeviceDelegate.onConnected = () => {
+          if (!session.closed) {
+            events.onInputDeviceConnected();
+          }
+        };
+        printer.inputDeviceDelegate.onDisconnected = () => {
+          if (!session.closed) {
+            events.onInputDeviceDisconnected();
+          }
+        };
+        printer.inputDeviceDelegate.onDataReceived = data => {
+          if (!session.closed) {
+            events.onInputData(data);
+          }
+        };
+      }
+      try {
+        await printer.open();
+        const status = mapStatus(await printer.getStatus());
+        if (session.closed) {
+          // Dropped while opening (communication error already reported).
+          return fail<PrinterSessionInfo>({ code: 'communication', detail: 'Connection lost while opening' });
+        }
+        this.sessions.set(key, session);
+        return ok({ sessionId: session.id, status });
+      } catch (error) {
+        session.closed = true;
+        await quietly(() => printer.close());
+        await quietly(() => printer.dispose());
+        return fail<PrinterSessionInfo>(mapError(error));
+      }
+    });
+  }
+
+  /**
+   * Closes a held connection. With `sessionId`, only that session is closed (a newer one for the
+   * same printer is left alone). Queued behind any running job or open on that printer.
+   */
+  async closeSession(descriptor: PrinterDescriptor, sessionId?: number): Promise<void> {
+    const key = descriptorKey(descriptor);
+    await this.runExclusive(key, async () => {
+      const session = this.sessions.get(key);
+      if (session && (sessionId === undefined || session.id === sessionId)) {
+        await this.teardown(key, session);
+      }
+    });
+  }
+
+  /** Closes and disposes a session (call inside the printer's lock). */
+  private async teardown(key: string, session: HeldSession | undefined): Promise<void> {
+    if (!session) {
+      return;
+    }
+    if (this.sessions.get(key) === session) {
+      this.sessions.delete(key);
+    }
+    session.closed = true;
+    await quietly(() => session.printer.close());
+    await quietly(() => session.printer.dispose());
+  }
+
+  /** True while a held connection is open for this printer. */
+  hasSession(descriptor: PrinterDescriptor): boolean {
+    return this.sessions.has(descriptorKey(descriptor));
+  }
+
   /** Version of react-native-star-io10 bundled in the app (replaces `SMPort.starIOVersion()`). */
   getSdkVersion(): string {
     return sdkPackage.version;
@@ -281,18 +422,35 @@ export class PrinterService {
 
   /**
    * Opens a short-lived connection, runs `operation`, and always closes/disposes the printer.
+   * When the printer has a held session (station), the operation runs on it instead.
    * Serialised per printer so overlapping requests (e.g. status poll + drawer trigger) queue up.
    */
   private async withPrinter<T>(
     descriptor: PrinterDescriptor,
     operation: (printer: StarPrinter) => Promise<T>,
   ): Promise<PrinterResult<T>> {
-    if (!(await ensurePrinterPermissions([descriptor.interfaceType]))) {
-      return fail(PERMISSION_DENIED);
+    const key = descriptorKey(descriptor);
+    if (!this.sessions.has(key)) {
+      if (!(await ensurePrinterPermissions([descriptor.interfaceType]))) {
+        return fail(PERMISSION_DENIED);
+      }
+      // A running discovery competes for the Bluetooth/LAN stack; stop it before connecting.
+      await this.stopDiscovery();
     }
-    // A running discovery competes for the Bluetooth/LAN stack; stop it before connecting.
-    await this.stopDiscovery();
-    return this.runExclusive(descriptorKey(descriptor), async () => {
+    return this.runExclusive(key, async () => {
+      // Checked inside the lock: a session may have opened while this job was queued.
+      const session = this.sessions.get(key);
+      if (session && !session.closed) {
+        try {
+          return ok(await operation(session.printer));
+        } catch (error) {
+          const mapped = mapError(error);
+          if (mapped.code === 'communication' || mapped.code === 'notFound') {
+            session.lost(error); // The held link is gone: the station reconnects.
+          }
+          return fail<T>(mapped);
+        }
+      }
       const settings = new StarConnectionSettings();
       settings.interfaceType = toSdkInterface(descriptor.interfaceType);
       settings.identifier = descriptor.identifier;

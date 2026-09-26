@@ -147,6 +147,11 @@ export function matchesCatalogItem(model: PrinterModelId, catalogItem: string): 
   return CATALOG_MATCHES[model]?.includes(catalogItem) ?? false;
 }
 
+/** Printer models a catalog item can be (e.g. "TSP143III" → the four TSP100III variants). */
+export function modelsForCatalogItem(catalogItem: string): PrinterModelId[] {
+  return MODEL_IDS.filter(model => matchesCatalogItem(model, catalogItem));
+}
+
 /** True for printers that need the 2-inch receipt layout. */
 export function isTwoInchModel(model: PrinterModelId): boolean {
   return TWO_INCH_MODELS.has(model);

@@ -1,15 +1,15 @@
 import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Dropdown, type DropdownOption } from '../components/Dropdown';
 import { EmptyState } from '../components/EmptyState';
 import { HeaderButton } from '../components/HeaderButton';
 import { ProductCard } from '../components/ProductCard';
-import { CATEGORY_ORDER, getProductsByCategory } from '../data/catalog';
+import { CATEGORY_ORDER, getProductsByCategory, searchProducts } from '../data/catalog';
 import { useGridItemWidth } from '../hooks/useGridItemWidth';
 import { strings } from '../i18n/strings';
 import type { RootStackScreenProps } from '../navigation/types';
 import type { CatalogEntry, CategoryKey } from '../types/catalog';
-import { colors, fontSize, fontWeight, spacing } from '../theme/theme';
+import { colors, fontSize, fontWeight, radius, sizes, spacing } from '../theme/theme';
 
 type Props = RootStackScreenProps<'Catalog'>;
 
@@ -21,10 +21,18 @@ const CATEGORY_OPTIONS: readonly DropdownOption<CategoryKey>[] = CATEGORY_ORDER.
   label: strings.catalog.categoryMenu[category],
 }));
 
-/** Product catalog: category dropdown + product grid (Swift `ViewController`, "Products" tab). */
+/**
+ * Product catalog: category dropdown + product grid (Swift `ViewController`, "Products" tab), plus a
+ * typed search box (name, tagline, part number, model).
+ */
 export function CatalogScreen({ navigation }: Props): React.JSX.Element {
   const [category, setCategory] = useState<CategoryKey>('printers');
-  const products = useMemo(() => getProductsByCategory(category), [category]);
+  const [query, setQuery] = useState('');
+  const isSearching = query.trim().length > 0;
+  const products = useMemo(
+    () => (isSearching ? searchProducts(query) : getProductsByCategory(category)),
+    [category, isSearching, query],
+  );
   const { columns, itemWidth } = useGridItemWidth(GRID_PADDING, GRID_GAP);
 
   useLayoutEffect(() => {
@@ -44,8 +52,33 @@ export function CatalogScreen({ navigation }: Props): React.JSX.Element {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">
-          {strings.catalog.categoryHeader[category]}
+          {isSearching
+            ? strings.catalog.searchResults(products.length)
+            : strings.catalog.categoryHeader[category]}
         </Text>
+        <View style={styles.search}>
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={strings.catalog.searchPlaceholder}
+            placeholderTextColor={colors.textMuted}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            accessibilityLabel={strings.catalog.searchLabel}
+            style={styles.searchInput}
+          />
+          {isSearching ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={strings.catalog.clearSearch}
+              onPress={() => setQuery('')}
+              hitSlop={spacing.xs}
+            >
+              <Text style={styles.clear}>{strings.catalog.clearSearch}</Text>
+            </Pressable>
+          ) : null}
+        </View>
         <Dropdown
           value={category}
           options={CATEGORY_OPTIONS}
@@ -63,7 +96,10 @@ export function CatalogScreen({ navigation }: Props): React.JSX.Element {
         )}
         columnWrapperStyle={styles.gridRow}
         contentContainerStyle={styles.grid}
-        ListEmptyComponent={<EmptyState title={strings.catalog.empty} />}
+        ListEmptyComponent={
+          <EmptyState title={isSearching ? strings.catalog.noResults : strings.catalog.empty} />
+        }
+        keyboardShouldPersistTaps="handled"
       />
     </View>
   );
@@ -80,6 +116,26 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xs,
   },
   title: { color: colors.white, fontSize: fontSize.title1, fontWeight: fontWeight.semibold },
+  search: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: sizes.scannerFieldWidth,
+    marginHorizontal: spacing.lg,
+    gap: spacing.sm,
+  },
+  searchInput: {
+    flex: 1,
+    borderWidth: 2,
+    borderColor: colors.white,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    fontSize: fontSize.lg,
+    color: colors.textPrimary,
+    backgroundColor: colors.white,
+  },
+  clear: { color: colors.white, fontSize: fontSize.md, fontWeight: fontWeight.semibold },
   grid: { paddingHorizontal: GRID_PADDING, paddingVertical: spacing.lg, gap: spacing.sm },
   gridRow: { gap: GRID_GAP },
 });

@@ -278,6 +278,8 @@ describe('scale trade-show rows', () => {
     printer: null,
     scale: null,
     scaleAutoConnect: false,
+    scanner: null,
+    scannerAutoConnect: false,
   };
 
   it('unpaired: Connect enabled, Scale Output disabled, no v2 note', () => {
@@ -348,10 +350,5 @@ describe('scale trade-show rows', () => {
     expect(view.showConnectButton).toBe(false);
     expect(view.showScaleOutputButton).toBe(false);
     expect(view.note).toBe('Scales need Android 9 or later');
-  });
-
-  it('scanners keep the deferred note', () => {
-    const view = getTradeShowRowPresentation({ ...scaleItem, kind: 'scanner' }, 'ios');
-    expect(view.showDeferredNote).toBe(true);
   });
 });

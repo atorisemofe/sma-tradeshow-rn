@@ -118,6 +118,71 @@ StarIO10 sends some diagnostic information to Star Micronics during certain API 
 - **Updating the SDKs:** iOS — replace `ios/StarMgsIO/StarMgsIO.xcframework`, bump `s.version`, `pod install`.
   Android — bump the Maven version in `app/build.gradle`.
 
+### Barcode scanners (v2.1, StarSCAN) — ✅ configured
+
+| Platform | What | Where |
+| --- | --- | --- |
+| iOS | StarSCAN.framework 1.0.1 (static, **arm64 device-only**) + RN bridge, one local pod | `ios/ScannerModule/` (`Frameworks/StarSCAN.framework`, `ScannerModule.swift`, `ScannerModule.m`) |
+| iOS | Pod in the Podfile → **run `cd ios && pod install` after pulling v2.1** | `ios/Podfile` |
+| Android | smsdk V1.0.3 + serial-port, vendored as source Gradle modules | `android/starscan/` (`settings.gradle`, `app/build.gradle`) |
+| Android | RN bridge (Java) registered manually | `android/app/src/main/java/.../scanner/`, `MainApplication.kt` (`add(ScannerPackage())`) |
+| Android | Star vendor ID 1305 (scanner PIDs aren't published) | `res/xml/device_filter.xml` |
+
+- Both native modules register as `NativeModules.StarScannerModule` and emit `ScannerBarcodeReceived`,
+  `ScannerConnectionChange`, `ScannerError` and `ScannerDeviceFound` with identical payloads
+  (`src/native/ScannerNativeModule.ts`; SDK comparison in `docs/phase3c0-scanner-sdk-analysis.md`).
+- **Supported models:** iOS — BSH-32B over Bluetooth LE. Android — every Star USB scanner (BSH-20U, BSD-40U, BSH-32U, and
+  the BSH-32B through its USB cradle). On iPad, USB-only scanner rows say "Connects to Android tablets over USB".
+- **Pairing (iOS):** Connect first offers any scanner already paired with this iPad (one tap, no codes). Otherwise:
+  step 1 shows Star's **BLE-mode setup code** (bundled at `src/assets/images/scanner/starscan-ble-mode.png`, from the
+  StarSCAN iOS SDK README) — BSH-32B scanners ship in Bluetooth keyboard (HID) mode, and the SDK only receives scans in
+  BLE mode; step 2 shows the SDK's iPad pairing code (2D Data Matrix or 1D Code 128). The SDK then reconnects by itself.
+  If scans only appear when a text field has the cursor, the scanner is still in keyboard mode: scan the step 1 code.
+- **Pairing (Android):** Connect lists the plugged-in Star USB scanners; tap one and allow USB access.
+- **Scanner mode:** the USB scanner must be in **USB COM (CDC)** or **USB HID-POS** mode — not keyboard (HID-KBW) mode — to
+  talk to the SDK. The BSH-32B must be in BLE mode for the iOS SDK (step 1 of the iPad pairing screen switches it).
+- **One Star USB device at a time** on Android is safest: identical scanners share an id, and the SDK is limited to
+  the chosen device only by its USB device name.
+- **Where scans go:** the Scanner Output screen shows one text box; every scan appears on its own line (no tapping, no
+  on-screen keyboard), with a scan count and Clear. The connection is app-wide and stays up when you leave the screen.
+  (`useScannerField` / `ScannerProvider` can route scans to a focused field elsewhere if ever needed; nothing uses it now.)
+- **Simulator / emulator:** the framework has no simulator slice, so it is linked for device builds only and the app uses
+  the mock scanner. Force the mock with `appConfig.scanner.useMock = true`; set `appConfig.scanner.showDevScanButton`
+  to `__DEV__` for a floating **Scan** button that injects a sample scan (long-press: simulate a drop / reconnect).
+- **Vendored Android SDK patches:** three small fixes marked `[SMA patch]` (see `android/starscan/README.md`): explicit
+  PendingIntent (Android 14 crash), open only the chosen device, and stop a leaked timer thread on close.
+
+### Stations (v2.2) — printer + cash drawer + scanner
+
+A **station** groups the devices on one counter: a **printer** (required), a **cash drawer** cabled to the printer's
+**DK port 1** (optional; the mPOP's built-in drawer is used automatically) and a **scanner** (optional). While the
+station is connected the app **holds the printer connection open**, so:
+
+- the drawer's **Open / Closed** state updates live, and **Open Drawer** opens it without printing;
+- a USB scanner **plugged into the printer** sends its scans to **Scanner Output** (StarXpand input device) — on
+  mC-Print2, mC-Print3, mPOP, mC-Label2, mC-Label3, TSP100IV and TSP100IV SK, over LAN, Bluetooth or USB, on iPad and
+  Android (this is also how a USB scanner works with an iPad);
+- Test Print, Status and Open Drawer use the held connection, so they're enabled **only while the station is
+  connected** (no "printer in use" clashes with another tablet).
+
+A station scanner can also use its **own connection** ("Direct": BLE on iPad, USB on Android). DK-port printers:
+mC-Print2/3, mC-Label2/3, TSP100III/IV (+SK), TSP650II, TSP700II, TSP800II, SP700. Mobile printers and kiosks have no
+DK port.
+
+**Using it:** **+** → **New Station** → name it, then fill each slot in one step: **Choose** lists the **catalog**
+(adds a new product that belongs to this station) and, when you have them, standalone rows **from your list** (moves
+that row, with its pairing, into the station) → Save. A station's products belong to it: a product swapped out of a
+slot, or a deleted station, removes those products. The same product can be in several stations and as standalone
+rows at the same time — each copy has its own pairing. Pairing a printer, scale or scanner that another row or
+station already uses shows a warning (only one of them can be connected at a time). A new station connects as soon as its printer is paired: right away if it
+already is, otherwise **Pair Printer** / **Connect** runs the printer search and the station connects when you pick
+the printer. The connection is then held; it reconnects automatically (2 / 4 / 8 s) and when Trade Show opens. **Disconnect**
+keeps the printer pairing. **Edit Station** changes slots, renames, forgets the printer pairing or deletes the station
+(together with its products). Stations and rows reorder together with the ≡ drag handle.
+
+Code: `services/stations/StationConnectionManager.ts` (held links), `PrinterService.openSession/closeSession`,
+`utils/stations.ts` (capabilities, list order), `components/StationCard.tsx`, `screens/StationEditorScreen.tsx`.
+
 ## 4. Project structure
 
 ```
@@ -165,7 +230,7 @@ docs/ADR-001-architecture.md
 | Catalog | ViewController (Products tab) | Category dropdown, 3/2-column grid |
 | Product Info | ProductInfoViewController | Features from `features.json` |
 | Part Numbers | PartNumbersViewController | Full-screen modal |
-| Trade Show | TradeShowMainViewController | Drag handles **and** Edit mode (↑/↓/Remove), Clear, Exit |
+| Trade Show | TradeShowMainViewController | Drag handles; swipe right-to-left → Delete, left-to-right → Edit (stations); Clear, Exit |
 | Trade Show Category | TradeShowProductSelectionViewController | |
 | Add Products | TradeShowAddProductViewController | Add/Remove toggles apply immediately |
 | Devices (printer search) | SearchViewController | Progressive discovery on LAN/BT/BLE/USB, model check, "Success!" receipt |
@@ -204,7 +269,8 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 - [ ] mPOP: "Trigger External Device 1" opens the drawer. mC-Print3 with a drawer on port 2: Device 2 enabled.
 - [ ] mC-Label3: confirm the **raw `detectedPaperWidth` value** for each media width (note A3). The app assumes millimetres; if it reports something else, adjust `utils/paperWidth.ts` (layout thresholds: ≥72 → 3", ≥50 → 2", ≥30 → 39 mm, else 1").
 - [ ] Two tablets printing to the same LAN printer: the second shows "in use", retry works.
-- [ ] Trade-show list survives app restart; Exit clears it; drag + Edit-mode reorder both persist.
+- [ ] Trade-show list survives app restart; Exit clears it; drag reorder persists.
+- [ ] Swipe a row / station right-to-left → red Delete (tap → confirm → removed; a full swipe never deletes). Swipe a station left-to-right → Edit opens the editor. Only one swiped row stays open. VoiceOver offers Delete / Edit as actions.
 - [ ] Rotation between landscape-left/right; no portrait.
 
 **Scales (v2)**
@@ -221,6 +287,39 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 - [ ] Android: MG-S over USB (confirm the 1200 baud default) and no repeated USB permission prompts; Android 8 device shows the "Android 9 or later" note.
 - [ ] Two scale rows paired to two scales; each Scale Output shows its own scale.
 
+**Barcode scanners (v2.1)**
+
+- [ ] iPad + BSH-32B (factory/keyboard mode): Connect → step 1 BLE-mode code → Next → step 2 pairing code; scanning it pairs within a few seconds and opens Scanner Output (try the 1D code too). Leaving the pairing screen stops the pairing scan.
+- [ ] Scanner Output: each scan (e.g. a product's S/N barcode) appears on a new line, the box scrolls to the newest scan, and the count goes up. No stray characters (CR/LF) at the end. Clear empties it.
+- [ ] Power the BSH-32B off/on → row shows Connecting then Connected again without re-pairing. Restart the app → it reconnects by itself.
+- [ ] Disconnect → Scanner Output disabled, scans ignored; Connect → reconnects **without** showing the pairing code (confirms the soft disconnect keeps the SDK pairing).
+- [ ] Add the BSH-32B product as a new row while the scanner is already paired and on → Connect shows "Already paired with this iPad" → tap it → Scanner Output, no codes.
+- [ ] Watch for any SDK-owned alert on iPad (e.g. a "multi-device" alert) and note its text.
+- [ ] Bluetooth off / denied → explanation with Open Settings.
+- [ ] Android + BSH-20U, BSD-40U, BSH-32U and BSH-32B in its USB cradle (USB COM and USB POS mode): Connect lists the scanner; Allow → Connected; Deny → "USB permission denied" with the replug recovery steps.
+- [ ] Unplug while connected → Connecting; plug back in → Connected again (a permission prompt may appear once).
+- [ ] With an MG-S scale or a USB printer also plugged in, the scanner still opens and the other device keeps working.
+- [ ] Barcodes with non-ASCII data (e.g. a UTF-8 QR code) decode correctly.
+
+**Stations (v2.2)**
+
+- [ ] **+ → New Station**: mC-Print3 + CD3 + BSD-40U (via printer). Connect → card shows Connected, drawer Closed.
+- [ ] Open Drawer pops the drawer without printing; opening/closing it by hand flips Open / Closed within a second.
+- [ ] Plug the BSD-40U / BSH-20U into the mC-Print3's USB port → Scanner Output fills one line per scan. Unplug → "Plug the scanner into the printer"; plug back in → scans resume. Repeat on TSP100IV, mC-Label3, mPOP, mC-Print2, mC-Label2, TSP100IV SK.
+- [ ] Same station on iPad and on Android, over LAN, Bluetooth and USB to the printer.
+- [ ] New station with an unpaired printer → Pair Printer → pick the printer → back on the card it's already Connected.
+- [ ] While Disconnected, Test Print / Status / Open Drawer are greyed out and the printer scanner reads "Connect the station"; after Connect they work (no "printer in use").
+- [ ] Power the printer off while connected → Reconnecting…, then Connected when it's back (or Disconnected after ~15 s).
+- [ ] Leave Trade Show and come back → connected stations reconnect; a disconnected station stays disconnected.
+- [ ] Direct scanner in a station (BSH-32B on iPad): Connect also connects the scanner; Disconnect releases both.
+- [ ] mPOP station shows the built-in drawer; SM-L200 station has no drawer slot and no "Via printer".
+- [ ] Edit a connected station (switch scanner Via printer ↔ Direct) → takes effect without reconnecting by hand.
+- [ ] New Station with an empty list: Choose → pick mC-Print3 from the catalog → the slot fills immediately (no extra Choose).
+- [ ] Two stations each with an mC-Print3, plus a standalone mC-Print3 row (Add Products shows "3 in list").
+- [ ] Pair a second mC-Print3 copy to the printer another copy uses → "Already Paired" warning; Cancel keeps things as they were.
+- [ ] A standalone paired row shows under "From your list"; picking it moves it (still paired) into the station.
+- [ ] Delete a station → its products are removed too; swapping a slot's product removes the old one.
+
 ## 7. Known follow-ups
 
 - Graphic-only printers (TSP100III series): text is rendered to images with a bundled 12×24 bitmap font (`services/printer/receipts/raster/`, regenerate with `python3 scripts/generate-bitmap-font.py`). Barcodes/QR codes are skipped on these printers; add an in-app barcode/QR renderer if they're needed.
@@ -230,7 +329,11 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 - Printable area for the 39 mm label on non-label printers (`appConfig.printer.label39mmPrintableAreaMm`) needs tuning on hardware.
 - Scale output-condition settings (Android-only in the SDK) — deferred from v2.
 - Scale native modules use the legacy bridge through React Native's interop layer (ADR decision 14); migrate to a Turbo Native Module when interop is removed — only `src/native/` and the native files change.
-- BLE scanner (HID keyboard mode), per Phase 1 analysis.
+- Stations: two copies paired to the same physical printer can't both hold a connection (the app warns when pairing).
+- Scanners: AIM symbology prefix (symbology is `UNKNOWN` for now); BSH-20B in the catalog; scanners in HID keyboard mode
+  are not handled by the SDK path.
+- iOS scanner Disconnect is "soft" (scans stop, the SDK keeps its pairing so Connect works without re-pairing). If the
+  scanner should also drop its Bluetooth link, add a "Forget scanner" action that calls `clearConnect`.
 - The WooCommerce API key/secret hard-coded in the Swift repo (`ViewController.testNetworkManager`) was **not** ported — **rotate it**; it is in the Swift repo's git history.
 
 ## Bundle IDs

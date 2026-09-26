@@ -4,6 +4,7 @@ import { selectItem, useTradeShowStore } from '../store/tradeShowStore';
 import type { PrinterDescriptor } from '../types/printer';
 import type { TradeShowItem } from '../types/tradeShow';
 import { confirmAlert, showInfoAlert } from '../utils/alerts';
+import { confirmDeviceNotInUse } from '../utils/deviceUsage';
 import { getPrinterErrorMessage } from '../utils/printerErrors';
 import { getModelDisplayName, matchesCatalogItem } from '../utils/printerModels';
 import { usePrinter } from './usePrinter';
@@ -45,6 +46,15 @@ export function usePrinterConnectionFlow(itemId: string): PrinterConnectionFlow 
       }
       if (!matchesCatalogItem(printer.model, item.name)) {
         showInfoAlert(strings.printerSearch.mismatchTitle, strings.printerSearch.mismatchMessage);
+        return false;
+      }
+      const { items, stations } = useTradeShowStore.getState();
+      if (
+        !(await confirmDeviceNotInUse(items, stations, item.id, {
+          kind: 'printer',
+          identifier: printer.identifier,
+        }))
+      ) {
         return false;
       }
 

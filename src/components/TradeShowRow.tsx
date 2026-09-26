@@ -12,19 +12,13 @@ import { ProductImage } from './ProductImage';
 export interface TradeShowRowProps {
   item: TradeShowItem;
   presentation: TradeShowRowPresentation;
-  /** Edit mode: shows up/down/remove controls instead of the action buttons. */
-  isEditing: boolean;
-  isFirst: boolean;
-  isLast: boolean;
   onInfo: (item: TradeShowItem) => void;
   onConnectToggle: (item: TradeShowItem) => void;
   onTestPrint: (item: TradeShowItem) => void;
   onOpenDrawer: (item: TradeShowItem) => void;
   onScaleOutput: (item: TradeShowItem) => void;
+  onScannerOutput: (item: TradeShowItem) => void;
   onDeviceStatus: (item: TradeShowItem) => void;
-  onMoveUp: (item: TradeShowItem) => void;
-  onMoveDown: (item: TradeShowItem) => void;
-  onRemove: (item: TradeShowItem) => void;
 }
 
 /**
@@ -34,18 +28,13 @@ export interface TradeShowRowProps {
 export function TradeShowRow({
   item,
   presentation,
-  isEditing,
-  isFirst,
-  isLast,
   onInfo,
   onConnectToggle,
   onTestPrint,
   onOpenDrawer,
   onScaleOutput,
+  onScannerOutput,
   onDeviceStatus,
-  onMoveUp,
-  onMoveDown,
-  onRemove,
 }: TradeShowRowProps): React.JSX.Element {
   const drag = useReorderableDrag();
 
@@ -95,74 +84,57 @@ export function TradeShowRow({
           ) : null}
         </View>
 
-        {isEditing ? (
-          <View style={styles.actions}>
+        <View style={styles.actions}>
+          {presentation.showConnectButton ? (
             <AppButton
-              label={`↑ ${strings.common.moveUp}`}
-              variant="neutral"
-              disabled={isFirst}
-              onPress={() => onMoveUp(item)}
+              label={presentation.connectLabel}
+              variant={presentation.isConnected ? 'danger' : 'primary'}
+              disabled={!presentation.connectEnabled}
+              onPress={() => onConnectToggle(item)}
               style={styles.actionButton}
             />
+          ) : null}
+          {presentation.showPrintButton ? (
             <AppButton
-              label={`↓ ${strings.common.moveDown}`}
-              variant="neutral"
-              disabled={isLast}
-              onPress={() => onMoveDown(item)}
+              label={strings.tradeShow.testPrint}
+              disabled={!presentation.printEnabled}
+              onPress={() => onTestPrint(item)}
               style={styles.actionButton}
             />
+          ) : null}
+          {presentation.showOpenDrawerButton ? (
             <AppButton
-              label={strings.common.remove}
-              variant="danger"
-              onPress={() => onRemove(item)}
+              label={strings.tradeShow.openDrawer}
+              disabled={!presentation.openDrawerEnabled}
+              onPress={() => onOpenDrawer(item)}
               style={styles.actionButton}
             />
-          </View>
-        ) : (
-          <View style={styles.actions}>
-            {presentation.showConnectButton ? (
-              <AppButton
-                label={presentation.connectLabel}
-                variant={presentation.isConnected ? 'danger' : 'primary'}
-                disabled={!presentation.connectEnabled}
-                onPress={() => onConnectToggle(item)}
-                style={styles.actionButton}
-              />
-            ) : null}
-            {presentation.showPrintButton ? (
-              <AppButton
-                label={strings.tradeShow.testPrint}
-                disabled={!presentation.printEnabled}
-                onPress={() => onTestPrint(item)}
-                style={styles.actionButton}
-              />
-            ) : null}
-            {presentation.showOpenDrawerButton ? (
-              <AppButton
-                label={strings.tradeShow.openDrawer}
-                disabled={!presentation.openDrawerEnabled}
-                onPress={() => onOpenDrawer(item)}
-                style={styles.actionButton}
-              />
-            ) : null}
-            {presentation.showScaleOutputButton ? (
-              <AppButton
-                label={strings.tradeShow.scaleOutput}
-                disabled={!presentation.scaleOutputEnabled}
-                onPress={() => onScaleOutput(item)}
-                style={styles.actionButton}
-              />
-            ) : null}
-            {presentation.showStatusButton ? (
-              <AppButton
-                label={strings.tradeShow.deviceStatus}
-                disabled={!presentation.statusEnabled}
-                onPress={() => onDeviceStatus(item)}
-                style={styles.actionButton}
-              />
-            ) : null}
-          </View>
-        )}
+          ) : null}
+          {presentation.showScaleOutputButton ? (
+            <AppButton
+              label={strings.tradeShow.scaleOutput}
+              disabled={!presentation.scaleOutputEnabled}
+              onPress={() => onScaleOutput(item)}
+              style={styles.actionButton}
+            />
+          ) : null}
+          {presentation.showScannerOutputButton ? (
+            <AppButton
+              label={strings.tradeShow.scannerOutput}
+              disabled={!presentation.scannerOutputEnabled}
+              onPress={() => onScannerOutput(item)}
+              style={styles.actionButton}
+            />
+          ) : null}
+          {presentation.showStatusButton ? (
+            <AppButton
+              label={strings.tradeShow.deviceStatus}
+              disabled={!presentation.statusEnabled}
+              onPress={() => onDeviceStatus(item)}
+              style={styles.actionButton}
+            />
+          ) : null}
+        </View>
       </View>
 
       <Pressable

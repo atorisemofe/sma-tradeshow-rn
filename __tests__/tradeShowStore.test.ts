@@ -17,13 +17,19 @@ const SCALE = product('scales/mG-S322 Precision POS Scale');
 describe('tradeShowStore', () => {
   beforeEach(() => useTradeShowStore.getState().clearAll());
 
-  it('adds each product once and toggles it off', () => {
+  it('adds a product several times, each row with its own id (v2.2)', () => {
     const store = useTradeShowStore.getState();
-    store.addProduct(MCP3);
-    store.addProduct(MCP3);
-    expect(useTradeShowStore.getState().items).toHaveLength(1);
-    store.toggleProduct(MCP3);
-    expect(useTradeShowStore.getState().items).toHaveLength(0);
+    const first = store.addProduct(MCP3);
+    const second = store.addProduct(MCP3);
+    expect(first).toBe(MCP3.id); // The first copy keeps the product id (older saved lists).
+    expect(second).toBe(`${MCP3.id}#2`);
+    expect(useTradeShowStore.getState().items.map(item => item.productId)).toEqual([
+      MCP3.id,
+      MCP3.id,
+    ]);
+    store.removeItem(first);
+    expect(store.addProduct(MCP3)).toBe(MCP3.id); // A freed id is reused.
+    expect(useTradeShowStore.getState().items).toHaveLength(2);
   });
 
   it('reorders with drag (moveItem) and edit mode (up/down)', () => {

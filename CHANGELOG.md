@@ -4,6 +4,50 @@ All notable changes to the Star Marketing trade-show app. Versions follow [SemVe
 the same version is set in `package.json`, `android/app/build.gradle` (`versionName`) and the Xcode project
 (`MARKETING_VERSION`).
 
+## 2.2.0 — 2026-09-25
+
+### Added
+- **Stations**: group a printer, a cash drawer (DK port 1, or the mPOP's built-in drawer) and a scanner on one card.
+  Connect holds the printer connection open: live drawer Open / Closed, **Open Drawer** without printing, and Test
+  Print / Status over the held link. Auto-reconnect (2 / 4 / 8 s) and reconnect when Trade Show opens.
+- **Scanner via printer**: a USB scanner plugged into an mC-Print2/3, mPOP, mC-Label2/3, TSP100IV or TSP100IV SK sends
+  scans to Scanner Output (StarXpand input device), on iPad and Android. Station scanners can also connect directly.
+- Station editor (name, slots, forget printer pairing, delete); **+** now offers Add Product / New Station.
+- One-step station slots: **Choose** picks from the catalog (a new product for that station) or moves a standalone
+  row from your list into the station. A station's products belong to it (removed with the station / when swapped).
+- A product can be in the list several times — standalone rows and in any number of stations, each with its own
+  pairing. Add Products shows "N in list" and always adds another. Pairing a device already used by another row or
+  station asks first ("Already Paired").
+- **Swipe actions** replace the Edit button: swipe right-to-left on a row or station for a red Delete (tap to delete,
+  with confirmation), left-to-right on a station for Edit. Reordering stays on the ≡ drag handle.
+- New stations connect as soon as their printer is paired (Pair Printer included). Test Print, Status and Open Drawer
+  in a station work only while it is connected.
+
+### Changed
+- Trade-show storage schema v3 (adds `stations`); existing lists upgrade automatically.
+- Removed the temporary scanner debug logging.
+
+## 2.1.0 — 2026-09-24
+
+### Added
+- **Star barcode scanners** (StarSCAN SDK: iOS framework 1.0.1, Android smsdk V1.0.3) through app-local native modules
+  (`ios/ScannerModule`, `android/.../scanner`) with identical events on both platforms. iOS: BSH-32B over Bluetooth LE,
+  paired by scanning an on-screen code. Android: any Star USB scanner (BSH-20U, BSD-40U, BSH-32U, BSH-32B via its USB
+  cradle), with the app handling USB permission.
+- iOS pairing screen: offers a scanner already paired with the iPad (no codes); otherwise step 1 shows Star's BLE-mode
+  setup code (bundled) and step 2 the SDK pairing code.
+- Trade Show scanner rows: Connect (pairing), Disconnect (pairing kept) and a **Scanner Output** screen (one text box, each
+  scan on a new line, like the Swift app), enabled only while connected. The scanner connection is app-wide and reconnects on start.
+- **Catalog search** (typed: name, tagline, part number or model).
+- Focus-aware scan routing (`useScannerField`, `ScannerProvider`), mock scanner for simulators, optional debug Scan
+  button (off by default).
+
+### Changed
+- Trade-show items gain `scanner` / `scannerAutoConnect` (existing lists upgrade automatically).
+- Bluetooth usage text mentions barcode scanners. Rows without connectivity say "Connectivity coming soon".
+- Vendored StarSCAN Android SDK carries three small `[SMA patch]` fixes (Android 14 PendingIntent crash, open only the
+  chosen device, timer-thread leak).
+
 ## 2.0.0 — 2026-09-23
 
 ### Added

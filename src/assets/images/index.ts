@@ -67,6 +67,15 @@ export const brandImages = {
   logoBackground: require('./brand/star-logo-bg.png') as ImageSourcePropType,
 } as const;
 
+/**
+ * StarSCAN setup codes. `bleMode` is Star's "first time barcode reader setup" code from the StarSCAN iOS
+ * SDK README (github.com/star-micronics/starlabs-starscan-sdk-ios): it switches a BSH-20B / BSH-32B
+ * from Bluetooth keyboard (HID) mode to the BLE mode the SDK needs. Bundled so it works offline.
+ */
+export const scannerImages = {
+  bleMode: require('./scanner/starscan-ble-mode.png') as ImageSourcePropType,
+} as const;
+
 export const iconImages = {
   catalog: require('./icons/catalog-icon.png') as ImageSourcePropType,
   tradeShow: require('./icons/trade-show-icon.png') as ImageSourcePropType,

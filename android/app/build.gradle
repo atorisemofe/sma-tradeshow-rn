@@ -86,8 +86,8 @@ android {
         applicationId "com.starmicronics.tradeshowsoftware_oreo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "2.0.0"
+        versionCode 4
+        versionName "2.2.0"
     }
     signingConfigs {
         debug {
@@ -117,6 +117,9 @@ dependencies {
 
     // v2: Star MG-S / MG-T scales (StarMgsIO Android SDK, Maven Central). Used by scale/ScaleModule.java.
     implementation("com.starmicronics:starmgsio:1.5.1")
+
+    // v2: StarSCAN USB barcode scanners (vendored SDK). Used by scanner/ScannerModule.java.
+    implementation project(":starscan-smsdk")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

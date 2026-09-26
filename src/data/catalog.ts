@@ -112,3 +112,28 @@ export function getPartNumbers(entry: CatalogEntry): PartNumberRow[] {
 export function isReceiptPrinterType(type: string): boolean {
   return ['thermal', 'impact', 'portable', 'kiosk'].includes(type.toLowerCase());
 }
+
+function normalise(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/** Every product, in category order. */
+export function getAllProducts(): readonly CatalogEntry[] {
+  return CATEGORY_ORDER.flatMap(category => entriesByCategory[category]);
+}
+
+/**
+ * Products whose name, tagline, part number or model name contain `query` (case-insensitive).
+ * Empty query → [].
+ */
+export function searchProducts(query: string): CatalogEntry[] {
+  const needle = normalise(query);
+  if (needle.length === 0) {
+    return [];
+  }
+  return getAllProducts().filter(product =>
+    [product.item, product.tagline, ...product.model.modelNumber, ...product.model.modelName].some(
+      field => normalise(field).includes(needle),
+    ),
+  );
+}

@@ -9,7 +9,10 @@ import { PrinterSearchScreen } from '../screens/PrinterSearchScreen';
 import { ProductInfoScreen } from '../screens/ProductInfoScreen';
 import { ScaleOutputScreen } from '../screens/ScaleOutputScreen';
 import { ScaleSearchScreen } from '../screens/ScaleSearchScreen';
+import { ScannerOutputScreen } from '../screens/ScannerOutputScreen';
+import { ScannerPairScreen } from '../screens/ScannerPairScreen';
 import { SplashScreen } from '../screens/SplashScreen';
+import { StationEditorScreen } from '../screens/StationEditorScreen';
 import { TradeShowAddProductScreen } from '../screens/TradeShowAddProductScreen';
 import { TradeShowCategoryScreen } from '../screens/TradeShowCategoryScreen';
 import { TradeShowMainScreen } from '../screens/TradeShowMainScreen';
@@ -85,6 +88,21 @@ export function RootNavigator(): React.JSX.Element {
         name="ScaleOutput"
         component={ScaleOutputScreen}
         options={{ title: strings.scaleOutput.title }}
+      />
+      <Stack.Screen
+        name="ScannerPair"
+        component={ScannerPairScreen}
+        options={{ title: strings.scannerPair.title }}
+      />
+      <Stack.Screen
+        name="ScannerOutput"
+        component={ScannerOutputScreen}
+        options={{ title: strings.scannerOutput.title }}
+      />
+      <Stack.Screen
+        name="StationEditor"
+        component={StationEditorScreen}
+        options={{ title: strings.stations.newTitle }}
       />
     </Stack.Navigator>
   );

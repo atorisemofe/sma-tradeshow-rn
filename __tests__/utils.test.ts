@@ -114,6 +114,8 @@ describe('trade show row presentation', () => {
     printer: null,
     scale: null,
     scaleAutoConnect: false,
+    scanner: null,
+    scannerAutoConnect: false,
   };
 
   it('disconnected printer: connect enabled, print/status disabled', () => {
@@ -144,13 +146,10 @@ describe('trade show row presentation', () => {
     expect(view.printEnabled).toBe(true);
   });
 
-  it('scanners show the deferred note and no actions', () => {
-    const view = getTradeShowRowPresentation(
-      { ...printerItem, kind: 'scanner', type: 'Scanner' },
-      'ios',
-    );
-    expect(view.showDeferredNote).toBe(true);
+  it('stands show product info only', () => {
+    const view = getTradeShowRowPresentation({ ...printerItem, kind: 'stand', type: 'Stand' }, 'ios');
     expect(view.showConnectButton).toBe(false);
+    expect(view.showPrintButton).toBe(false);
   });
 
   it('kiosk printers keep a disabled Connect button (Swift parity)', () => {
@@ -173,6 +172,8 @@ describe('trade show row presentation', () => {
     printer: null,
     scale: null,
     scaleAutoConnect: false,
+    scanner: null,
+    scannerAutoConnect: false,
   };
 
   it('CD5 on Android: Connect enabled, Open Drawer disabled until connected, no print/status', () => {

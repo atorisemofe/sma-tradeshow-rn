@@ -120,6 +120,14 @@ export const sizes = {
   deviceStatusButtonWidth: 350,
   partNumberColumn: 160,
   modelColumn: 220,
+  /** StarSCAN pairing codes (Data Matrix / Code 128) on the Pair Scanner screen. */
+  pairingDataMatrix: 260,
+  bleModeCode: 260,
+  stationLineImage: 64,
+  slotPickerWidth: 620,
+  swipeActionWidth: 128,
+  pairingCode128: { width: 640, height: 170 },
+  scannerFieldWidth: 420,
 } as const;
 
 export const lineHeight = {

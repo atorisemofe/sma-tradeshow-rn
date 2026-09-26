@@ -34,9 +34,15 @@
 		<true/>
 	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Use Bluetooth to communicate with Star printers and scales.</string>
+	<string>Use Bluetooth to communicate with Star printers, scales and barcode scanners.</string>
+	<!-- Required by StarSCAN.framework: its CBCentralManager uses state restoration, which iOS only allows with
+	     this background mode (it crashes on Connect otherwise). The app still stops scanning in the background. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Use Bluetooth to communicate with Star printers and scales.</string>
+	<string>Use Bluetooth to communicate with Star printers, scales and barcode scanners.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Use Local Network for communication with the printer or to discover printers.</string>
 	<key>RCTNewArchEnabled</key>

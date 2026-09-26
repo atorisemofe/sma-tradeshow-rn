@@ -1,7 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { strings } from '../i18n/strings';
 import { scaleConnections } from '../services/scales/ScaleConnectionManager';
 import { ScaleService } from '../services/scales/ScaleService';
+import { ScannerService } from '../services/scanners/ScannerService';
+import { stationConnections } from '../services/stations/StationConnectionManager';
+import type { Station, StationLinkState, TradeShowEntry } from '../types/station';
+import { buildEntries } from '../utils/stations';
+import type { ConnectionStatus } from '../types/scanner';
 import type { ScaleLinkStatus } from '../types/scale';
 import { useTradeShowStore } from '../store/tradeShowStore';
 import type { ReceiptType } from '../types/printer';
@@ -9,16 +14,36 @@ import type { TradeShowItem } from '../types/tradeShow';
 import { confirmAlert, showInfoAlert } from '../utils/alerts';
 import { getPrinterErrorMessage } from '../utils/printerErrors';
 import { getScaleErrorMessage } from '../utils/scale';
+import { getScannerErrorMessage } from '../utils/scanner';
 import { usePrinter } from './usePrinter';
 import { useScaleLinkStatuses } from './useScaleOutput';
+import { useScannerState } from './useScanner';
+import { useStationStates } from './useStations';
 
 export interface TradeShowActions {
   items: TradeShowItem[];
+  stations: Station[];
+  /** List entries in display order: product rows and station cards. */
+  entries: TradeShowEntry[];
+  /** Held-connection state of each station. */
+  stationStates: ReadonlyMap<string, StationLinkState>;
+  /**
+   * Connects a station (printer held open, direct scanner connected). Resolves `'needsPrinter'`
+   * when the station printer isn't paired yet (the caller opens the printer search).
+   */
+  connectStation: (station: Station) => Promise<'needsPrinter' | void>;
+  /** Confirms and disconnects a station; the printer pairing is kept. */
+  disconnectStation: (station: Station) => Promise<void>;
+  /** Confirms and deletes a station with its products (swipe → Delete). */
+  deleteStation: (station: Station) => Promise<void>;
+  /** Opens the station's cash drawer (DK port 1 / mPOP built-in) without printing. */
+  openStationDrawer: (station: Station) => Promise<void>;
+  moveEntry: (from: number, to: number) => void;
+  moveEntryUp: (key: string) => void;
+  moveEntryDown: (key: string) => void;
   hasHydrated: boolean;
   /** Whether StarMgsIO scales work on this device (Android 9+ / iOS). */
   scalesSupported: boolean;
-  isEditing: boolean;
-  toggleEditing: () => void;
   isPrinting: boolean;
   /** Item whose "Test Print" sheet is open, or `null`. */
   receiptSheetItem: TradeShowItem | null;
@@ -39,13 +64,17 @@ export interface TradeShowActions {
   scaleStatuses: ReadonlyMap<string, ScaleLinkStatus>;
   /** Connects an item's paired scale (no search) and keeps it connected. */
   connectScale: (item: TradeShowItem) => Promise<void>;
+  /** Status of an item's paired scanner (DISCONNECTED unless it is the active scanner). */
+  scannerStatusFor: (item: TradeShowItem) => ConnectionStatus;
+  /** Connects an item's paired scanner (no pairing) and keeps it connected. */
+  connectScanner: (item: TradeShowItem) => Promise<void>;
+  /** Confirms and disconnects an item's scanner; the pairing is kept. */
+  disconnectScanner: (item: TradeShowItem) => Promise<void>;
   /** Confirms and disconnects an item's scale; the pairing is kept. */
   disconnectScale: (item: TradeShowItem) => Promise<void>;
   /** Confirms and forgets an item's printer connection. */
   disconnect: (item: TradeShowItem) => Promise<void>;
   moveItem: (from: number, to: number) => void;
-  moveUp: (item: TradeShowItem) => void;
-  moveDown: (item: TradeShowItem) => void;
 }
 
 /**
@@ -60,15 +89,20 @@ export function useTradeShowActions(): TradeShowActions {
   const disconnectPrinter = useTradeShowStore(state => state.disconnectPrinter);
   const setScaleAutoConnect = useTradeShowStore(state => state.setScaleAutoConnect);
   const scaleStatuses = useScaleLinkStatuses();
+  const scanner = useScannerState();
+  const setScannerAutoConnect = useTradeShowStore(state => state.setScannerAutoConnect);
   const moveItem = useTradeShowStore(state => state.moveItem);
-  const moveItemUp = useTradeShowStore(state => state.moveItemUp);
-  const moveItemDown = useTradeShowStore(state => state.moveItemDown);
+  const stations = useTradeShowStore(state => state.stations);
+  const setStationAutoConnect = useTradeShowStore(state => state.setStationAutoConnect);
+  const moveEntry = useTradeShowStore(state => state.moveEntry);
+  const moveEntryUp = useTradeShowStore(state => state.moveEntryUp);
+  const moveEntryDown = useTradeShowStore(state => state.moveEntryDown);
+  const stationStates = useStationStates();
+  const entries = useMemo(() => buildEntries(items, stations), [items, stations]);
   const { print, openDrawer: openDrawerOn, busyAction } = usePrinter();
 
-  const [isEditing, setIsEditing] = useState(false);
   const [receiptSheetItem, setReceiptSheetItem] = useState<TradeShowItem | null>(null);
 
-  const toggleEditing = useCallback(() => setIsEditing(editing => !editing), []);
   const openReceiptSheet = useCallback((item: TradeShowItem) => setReceiptSheetItem(item), []);
   const closeReceiptSheet = useCallback(() => setReceiptSheetItem(null), []);
 
@@ -113,6 +147,9 @@ export function useTradeShowActions(): TradeShowActions {
         if (item.scale) {
           scaleConnections.forget(item.scale.id).catch(() => undefined);
         }
+        if (item.scanner && ScannerService.getState().device?.id === item.scanner.id) {
+          ScannerService.disconnect().catch(() => undefined);
+        }
         removeFromStore(item.id);
       }
     },
@@ -133,8 +170,9 @@ export function useTradeShowActions(): TradeShowActions {
     });
     if (confirmed) {
       scaleConnections.disconnectAll().catch(() => undefined);
+      stationConnections.disconnectAll().catch(() => undefined);
+      ScannerService.disconnect().catch(() => undefined);
       clearStore();
-      setIsEditing(false);
     }
   }, [clearStore, items.length]);
 
@@ -147,6 +185,8 @@ export function useTradeShowActions(): TradeShowActions {
     });
     if (confirmed) {
       scaleConnections.disconnectAll().catch(() => undefined);
+      stationConnections.disconnectAll().catch(() => undefined);
+      ScannerService.disconnect().catch(() => undefined);
       clearStore();
     }
     return confirmed;
@@ -187,8 +227,107 @@ export function useTradeShowActions(): TradeShowActions {
   useEffect(
     () => () => {
       scaleConnections.disconnectAll().catch(() => undefined);
+      stationConnections.disconnectAll().catch(() => undefined);
     },
     [],
+  );
+
+  // Stations: reconnect the ones marked auto-connect when the list is loaded (silently).
+  useEffect(() => {
+    if (!hasHydrated) {
+      return;
+    }
+    const { stations: saved, items: savedItems } = useTradeShowStore.getState();
+    saved
+      .filter(station => station.autoConnect)
+      .forEach(station => {
+        const printer = savedItems.find(item => item.id === station.printerItemId)?.printer;
+        if (printer) {
+          stationConnections
+            .connect(station.id, printer, {
+              inputDevice: station.scannerMode === 'printer' && station.scannerItemId !== null,
+            })
+            .catch(() => undefined);
+        }
+      });
+  }, [hasHydrated]);
+
+  // Keep held connections in step with the list:
+  // - a station whose printer pairing was forgotten or changed releases the old connection;
+  // - a station waiting for its printer (Connect → printer search) connects once it is paired.
+  const pairedPrinters = useRef(new Map<string, string | null>());
+  useEffect(() => {
+    if (!hasHydrated) {
+      return;
+    }
+    stations.forEach(station => {
+      const printer = items.find(item => item.id === station.printerItemId)?.printer ?? null;
+      const target = stationConnections.getTarget(station.id);
+      if (target && (!printer || printer.identifier !== target.identifier)) {
+        stationConnections.disconnect(station.id).catch(() => undefined);
+      }
+      const before = pairedPrinters.current.get(station.id);
+      if (before === null && printer && station.autoConnect && !target) {
+        stationConnections
+          .connect(station.id, printer, {
+            inputDevice: station.scannerMode === 'printer' && station.scannerItemId !== null,
+          })
+          .catch(() => undefined);
+      }
+      pairedPrinters.current.set(station.id, printer?.identifier ?? null);
+    });
+  }, [hasHydrated, items, stations]);
+
+  // Stations deleted (editor, product removed): release their printer connection.
+  useEffect(() => {
+    const ids = new Set(stations.map(station => station.id));
+    [...stationConnections.getStates().keys()]
+      .filter(id => !ids.has(id))
+      .forEach(id => {
+        stationConnections.forget(id).catch(() => undefined);
+      });
+  }, [stations]);
+
+  const scannerStatusFor = useCallback(
+    (item: TradeShowItem): ConnectionStatus =>
+      item.scanner && scanner.device?.id === item.scanner.id ? scanner.status : 'DISCONNECTED',
+    [scanner.device?.id, scanner.status],
+  );
+
+  const connectScanner = useCallback(
+    async (item: TradeShowItem) => {
+      if (!item.scanner) {
+        return;
+      }
+      setScannerAutoConnect(item.id, true);
+      const result = await ScannerService.connect(item.scanner);
+      if (!result.ok) {
+        showInfoAlert(strings.alerts.connectionFailedTitle, getScannerErrorMessage(result.error));
+      }
+    },
+    [setScannerAutoConnect],
+  );
+
+  const disconnectScanner = useCallback(
+    async (item: TradeShowItem) => {
+      if (!item.scanner) {
+        return;
+      }
+      const confirmed = await confirmAlert({
+        title: strings.alerts.disconnectTitle,
+        message: strings.alerts.disconnectScannerMessage,
+        confirmLabel: strings.alerts.disconnectConfirm,
+        cancelLabel: strings.alerts.disconnectKeep,
+        destructive: true,
+      });
+      if (confirmed) {
+        setScannerAutoConnect(item.id, false);
+        if (ScannerService.getState().device?.id === item.scanner.id) {
+          await ScannerService.disconnect();
+        }
+      }
+    },
+    [setScannerAutoConnect],
   );
 
   const connectScale = useCallback(
@@ -225,15 +364,112 @@ export function useTradeShowActions(): TradeShowActions {
     [setScaleAutoConnect],
   );
 
-  const moveUp = useCallback((item: TradeShowItem) => moveItemUp(item.id), [moveItemUp]);
-  const moveDown = useCallback((item: TradeShowItem) => moveItemDown(item.id), [moveItemDown]);
+  const connectStation = useCallback(
+    async (station: Station): Promise<'needsPrinter' | void> => {
+      const current = useTradeShowStore.getState();
+      const printer = current.items.find(item => item.id === station.printerItemId)?.printer;
+      setStationAutoConnect(station.id, true);
+      if (!printer) {
+        return 'needsPrinter'; // Connects automatically once the printer search pairs it.
+      }
+      const scannerItem = current.items.find(item => item.id === station.scannerItemId);
+      if (station.scannerMode === 'direct' && scannerItem?.scanner) {
+        setScannerAutoConnect(scannerItem.id, true);
+        ScannerService.connect(scannerItem.scanner).catch(() => undefined);
+      }
+      const result = await stationConnections.connect(station.id, printer, {
+        inputDevice: station.scannerMode === 'printer' && station.scannerItemId !== null,
+      });
+      if (!result.ok) {
+        showInfoAlert(strings.stations.connectFailedTitle, getPrinterErrorMessage(result.error));
+      }
+    },
+    [setScannerAutoConnect, setStationAutoConnect],
+  );
+
+  const disconnectStation = useCallback(
+    async (station: Station) => {
+      const confirmed = await confirmAlert({
+        title: strings.alerts.disconnectTitle,
+        message: strings.stations.disconnectMessage,
+        confirmLabel: strings.alerts.disconnectConfirm,
+        cancelLabel: strings.alerts.disconnectKeep,
+        destructive: true,
+      });
+      if (!confirmed) {
+        return;
+      }
+      setStationAutoConnect(station.id, false);
+      const scannerItem = useTradeShowStore
+        .getState()
+        .items.find(item => item.id === station.scannerItemId);
+      if (station.scannerMode === 'direct' && scannerItem?.scanner) {
+        setScannerAutoConnect(scannerItem.id, false);
+        if (ScannerService.getState().device?.id === scannerItem.scanner.id) {
+          await ScannerService.disconnect();
+        }
+      }
+      await stationConnections.disconnect(station.id);
+    },
+    [setScannerAutoConnect, setStationAutoConnect],
+  );
+
+  const deleteStationFromStore = useTradeShowStore(state => state.deleteStation);
+  const deleteStation = useCallback(
+    async (station: Station) => {
+      const confirmed = await confirmAlert({
+        title: strings.stations.deleteTitle,
+        message: strings.stations.deleteMessage(station.name),
+        confirmLabel: strings.common.delete,
+        destructive: true,
+      });
+      if (!confirmed) {
+        return;
+      }
+      stationConnections.forget(station.id).catch(() => undefined);
+      const stationScanner = useTradeShowStore
+        .getState()
+        .items.find(item => item.id === station.scannerItemId)?.scanner;
+      if (stationScanner && ScannerService.getState().device?.id === stationScanner.id) {
+        ScannerService.disconnect().catch(() => undefined);
+      }
+      deleteStationFromStore(station.id);
+    },
+    [deleteStationFromStore],
+  );
+
+  const openStationDrawer = useCallback(
+    async (station: Station) => {
+      const printer = useTradeShowStore
+        .getState()
+        .items.find(item => item.id === station.printerItemId)?.printer;
+      if (!printer) {
+        return;
+      }
+      // DK port 1 (and the mPOP's built-in drawer) is drawer channel 1.
+      const result = await openDrawerOn(printer, 1);
+      if (!result.ok) {
+        showInfoAlert(strings.alerts.drawerOpenFailedTitle, getPrinterErrorMessage(result.error));
+      }
+    },
+    [openDrawerOn],
+  );
+
 
   return {
     items,
+    stations,
+    entries,
+    stationStates,
+    connectStation,
+    disconnectStation,
+    openStationDrawer,
+    deleteStation,
+    moveEntry,
+    moveEntryUp,
+    moveEntryDown,
     hasHydrated,
     scalesSupported: ScaleService.isSupported(),
-    isEditing,
-    toggleEditing,
     isPrinting: busyAction === 'print',
     receiptSheetItem,
     openReceiptSheet,
@@ -246,10 +482,11 @@ export function useTradeShowActions(): TradeShowActions {
     confirmExit,
     disconnect,
     scaleStatuses,
+    scannerStatusFor,
+    connectScanner,
+    disconnectScanner,
     connectScale,
     disconnectScale,
     moveItem,
-    moveUp,
-    moveDown,
   };
 }

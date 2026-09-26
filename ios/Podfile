@@ -27,6 +27,9 @@ target 'StarTradeShow' do
   pod 'StarMgsIO', :path => './StarMgsIO'
   pod 'ScaleModule', :path => './ScaleModule'
 
+  # v2.1: StarSCAN barcode scanners. The framework is vendored in ScannerModule/Frameworks (device-only).
+  pod 'ScannerModule', :path => './ScannerModule'
+
   post_install do |installer|
     react_native_post_install(
       installer,

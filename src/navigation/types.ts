@@ -19,6 +19,10 @@ export type RootStackParamList = {
   DeviceStatus: { itemId: string };
   ScaleSearch: { itemId: string };
   ScaleOutput: { itemId: string };
+  ScannerPair: { itemId: string };
+  ScannerOutput: { itemId: string };
+  /** New station when `stationId` is omitted. */
+  StationEditor: { stationId?: string };
 };
 
 export type RootStackScreenProps<RouteName extends keyof RootStackParamList> =

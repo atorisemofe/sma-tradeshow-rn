@@ -14,4 +14,9 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
 }
 rootProject.name = 'StarTradeShow'
 include ':app'
+
+// v2: StarSCAN USB scanner SDK (vendored source, see starscan/README.md).
+include ':starscan-smsdk', ':starscan-serial-port'
+project(':starscan-smsdk').projectDir = new File(settingsDir, 'starscan/smsdk')
+project(':starscan-serial-port').projectDir = new File(settingsDir, 'starscan/serial-port')
 includeBuild('../node_modules/@react-native/gradle-plugin')

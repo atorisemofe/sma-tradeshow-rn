@@ -119,6 +119,30 @@ export type PrintJob = { kind: 'sampleReceipt'; receipt: ReceiptType } | { kind:
 /** External device / cash drawer port on the printer. */
 export type DrawerChannel = 1 | 2;
 
+/** Result of opening a held printer connection. */
+export interface PrinterSessionInfo {
+  /** Identifies this session, so a stale opener can close only its own session. */
+  sessionId: number;
+  /** Printer status at open time (initial drawer state). */
+  status: PrinterStatusSnapshot;
+}
+
+/**
+ * Events of a held printer connection (stations, v2.2). Called from SDK callbacks; handlers must not
+ * throw.
+ */
+export interface PrinterSessionEvents {
+  /** The connection dropped (the session is already closed when this is called). */
+  onConnectionLost: (error: PrinterError) => void;
+  /** Cash drawer open/close signal changed (`true` = open, as reported by the printer). */
+  onDrawerSignal: (open: boolean) => void;
+  /** A USB input device (scanner) was plugged into / unplugged from the printer. */
+  onInputDeviceConnected: () => void;
+  onInputDeviceDisconnected: () => void;
+  /** Raw bytes sent by the input device (a scan, possibly split over several calls). */
+  onInputData: (data: number[]) => void;
+}
+
 export interface DiscoveryOptions {
   interfaces: PrinterInterface[];
   timeoutMs: number;

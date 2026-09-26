@@ -1,0 +1,28 @@
+// Serial-port helper used by StarSCAN's UART stream (not used by the app, which talks USB, but the SDK
+// references it). Vendored from StarSCANForAndroid_V1.0.2; obsolete mips/armeabi binaries were dropped.
+apply plugin: "com.android.library"
+
+android {
+    namespace "com.aill.androidserialport"
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ["src/main/jniLibs"]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}

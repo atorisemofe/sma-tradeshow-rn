@@ -7,6 +7,7 @@ import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.starmicronics.tradeshowsoftware_oreo.scale.ScalePackage
+import com.starmicronics.tradeshowsoftware_oreo.scanner.ScannerPackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -17,6 +18,8 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           // v2: StarMgsIO scale bridge (app-local module, not autolinked).
           add(ScalePackage())
+          // v2.1: StarSCAN barcode scanner bridge (app-local module, not autolinked).
+          add(ScannerPackage())
         },
     )
   }

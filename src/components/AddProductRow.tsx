@@ -8,12 +8,16 @@ import { ProductImage } from './ProductImage';
 
 export interface AddProductRowProps {
   product: CatalogEntry;
-  added: boolean;
-  onToggle: (product: CatalogEntry) => void;
+  /** How many rows of this product the Trade Show list already has. */
+  count: number;
+  onAdd: (product: CatalogEntry) => void;
 }
 
-/** Row on the Add Products screen with an Add/Remove toggle (ProductAddTableViewCell). */
-export function AddProductRow({ product, added, onToggle }: AddProductRowProps): React.JSX.Element {
+/**
+ * Row on the Add Products screen (ProductAddTableViewCell). Each tap adds another row of the
+ * product (v2.2: a product can be in the list several times); rows are removed from the list itself.
+ */
+export function AddProductRow({ product, count, onAdd }: AddProductRowProps): React.JSX.Element {
   return (
     <View style={styles.row}>
       <ProductImage imageKey={product.image} productName={product.item} style={styles.image} />
@@ -23,15 +27,17 @@ export function AddProductRow({ product, added, onToggle }: AddProductRowProps):
         </Text>
         <Text style={styles.type}>{product.type}</Text>
       </View>
+      {count > 0 ? (
+        <Text style={styles.count} accessibilityLiveRegion="polite">
+          {strings.addProduct.inList(count)}
+        </Text>
+      ) : null}
       <AppButton
-        label={added ? strings.addProduct.remove : strings.addProduct.add}
-        variant={added ? 'danger' : 'primary'}
+        label={strings.addProduct.add}
         pill
-        onPress={() => onToggle(product)}
+        onPress={() => onAdd(product)}
         style={styles.button}
-        accessibilityLabel={`${added ? strings.addProduct.remove : strings.addProduct.add} ${
-          product.item
-        }`}
+        accessibilityLabel={`${strings.addProduct.add} ${product.item}`}
       />
     </View>
   );
@@ -49,5 +55,11 @@ const styles = StyleSheet.create({
   text: { flex: 1, marginHorizontal: spacing.xl },
   name: { color: colors.black, fontSize: fontSize.title1, fontWeight: fontWeight.semibold },
   type: { color: colors.textSecondary, fontSize: fontSize.md, marginTop: spacing.xxs },
+  count: {
+    color: colors.successDark,
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    marginRight: spacing.lg,
+  },
   button: { width: sizes.addButtonWidth, height: sizes.addButtonHeight, marginRight: spacing.lg },
 });

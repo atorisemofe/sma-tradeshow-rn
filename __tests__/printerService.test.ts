@@ -15,6 +15,13 @@ const mockState = {
   statusDetail: {} as Record<string, unknown>,
   printCalls: 0,
   statusCalls: 0,
+  closeCalls: 0,
+  /** Delegates of the most recently created printer (held sessions). */
+  lastDelegates: null as null | {
+    printer: Record<string, unknown>;
+    drawer: Record<string, unknown>;
+    input: Record<string, unknown>;
+  },
 };
 
 class MockManager {
@@ -55,8 +62,16 @@ jest.mock('react-native-star-io10', () => {
   class StarPrinter {
     openTimeout = 0;
     connectionSettings: StarConnectionSettings;
+    printerDelegate: Record<string, unknown> = {};
+    drawerDelegate: Record<string, unknown> = {};
+    inputDeviceDelegate: Record<string, unknown> = {};
     constructor(settings: StarConnectionSettings) {
       this.connectionSettings = settings;
+      mockState.lastDelegates = {
+        printer: this.printerDelegate,
+        drawer: this.drawerDelegate,
+        input: this.inputDeviceDelegate,
+      };
     }
     async open(): Promise<void> {
       mockState.openCalls += 1;
@@ -84,6 +99,7 @@ jest.mock('react-native-star-io10', () => {
       mockState.printCalls += 1;
     }
     async close(): Promise<void> {
+      mockState.closeCalls += 1;
       mockState.concurrentOpen = Math.max(0, mockState.concurrentOpen - 1);
     }
     async dispose(): Promise<void> {}
@@ -147,6 +163,76 @@ beforeEach(() => {
   mockState.maxConcurrentOpen = 0;
   mockState.nextOpenError = null;
   mockState.statusDetail = {};
+  mockState.printCalls = 0;
+  mockState.closeCalls = 0;
+  mockState.lastDelegates = null;
+});
+
+describe('PrinterService held sessions (stations)', () => {
+  const events = () => ({
+    onConnectionLost: jest.fn(),
+    onDrawerSignal: jest.fn(),
+    onInputDeviceConnected: jest.fn(),
+    onInputDeviceDisconnected: jest.fn(),
+    onInputData: jest.fn(),
+  });
+
+  it('holds the printer open and runs jobs on the held connection', async () => {
+    const service = new PrinterService();
+    const handlers = events();
+    const opened = await service.openSession(PRINTER, handlers, { inputDevice: true });
+    expect(opened.ok).toBe(true);
+    expect(service.hasSession(PRINTER)).toBe(true);
+    expect(mockState.openCalls).toBe(1);
+
+    await service.openDrawer(PRINTER, 1);
+    await service.getStatus(PRINTER);
+    expect(mockState.openCalls).toBe(1); // No new connection per job.
+    expect(mockState.closeCalls).toBe(0);
+
+    await service.closeSession(PRINTER);
+    expect(service.hasSession(PRINTER)).toBe(false);
+    expect(mockState.closeCalls).toBe(1);
+  });
+
+  it('forwards drawer and input-device events, and reports a lost connection once', async () => {
+    const service = new PrinterService();
+    const handlers = events();
+    await service.openSession(PRINTER, handlers, { inputDevice: true });
+    const delegates = mockState.lastDelegates;
+    (delegates?.drawer.onOpenCloseSignalSwitched as (open: boolean) => void)(true);
+    (delegates?.input.onConnected as () => void)();
+    (delegates?.input.onDataReceived as (data: number[]) => void)([0x41, 0x0d]);
+    expect(handlers.onDrawerSignal).toHaveBeenCalledWith(true);
+    expect(handlers.onInputDeviceConnected).toHaveBeenCalled();
+    expect(handlers.onInputData).toHaveBeenCalledWith([0x41, 0x0d]);
+
+    const lost = delegates?.printer.onCommunicationError as (error: Error) => void;
+    lost(new Error('link down'));
+    lost(new Error('again'));
+    expect(handlers.onConnectionLost).toHaveBeenCalledTimes(1);
+    expect(service.hasSession(PRINTER)).toBe(false);
+  });
+
+  it('a second open replaces the first session inside the lock; stale ids close nothing', async () => {
+    const service = new PrinterService();
+    const first = await service.openSession(PRINTER, events(), { inputDevice: false });
+    const second = await service.openSession(PRINTER, events(), { inputDevice: false });
+    expect(mockState.closeCalls).toBe(1); // First session closed before the second opened.
+    expect(first.ok && second.ok && first.value.sessionId !== second.value.sessionId).toBe(true);
+    if (first.ok) {
+      await service.closeSession(PRINTER, first.value.sessionId); // Stale: leaves the new one.
+    }
+    expect(service.hasSession(PRINTER)).toBe(true);
+    await service.closeSession(PRINTER);
+    expect(service.hasSession(PRINTER)).toBe(false);
+  });
+
+  it('does not listen for input devices unless asked', async () => {
+    const service = new PrinterService();
+    await service.openSession(PRINTER, events(), { inputDevice: false });
+    expect(mockState.lastDelegates?.input.onDataReceived).toBeUndefined();
+  });
 });
 
 describe('PrinterService', () => {

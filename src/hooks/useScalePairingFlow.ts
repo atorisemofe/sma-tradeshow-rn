@@ -4,6 +4,7 @@ import { selectItem, useTradeShowStore } from '../store/tradeShowStore';
 import type { ScaleDescriptor } from '../types/scale';
 import type { TradeShowItem } from '../types/tradeShow';
 import { confirmAlert, showInfoAlert } from '../utils/alerts';
+import { confirmDeviceNotInUse } from '../utils/deviceUsage';
 import { getScaleErrorMessage, scaleMatchesCatalogItem } from '../utils/scale';
 import type { ScaleDiscoveryState } from './useScaleDiscovery';
 
@@ -36,6 +37,10 @@ export function useScalePairingFlow(itemId: string): ScalePairingFlow {
       }
       if (!scaleMatchesCatalogItem(scale, item.name)) {
         showInfoAlert(strings.scaleSearch.mismatchTitle, strings.scaleSearch.mismatchMessage);
+        return false;
+      }
+      const { items, stations } = useTradeShowStore.getState();
+      if (!(await confirmDeviceNotInUse(items, stations, item.id, { kind: 'scale', id: scale.id }))) {
         return false;
       }
       assignScale(item.id, scale);

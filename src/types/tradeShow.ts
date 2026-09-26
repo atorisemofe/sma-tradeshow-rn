@@ -1,6 +1,7 @@
 import type { CategoryKey, DeviceKind } from './catalog';
 import type { PrinterDescriptor } from './printer';
 import type { ScaleDescriptor } from './scale';
+import type { ScannerDevice } from './scanner';
 
 /** One product added to the trade-show list. Replaces the four parallel UserDefaults arrays of the Swift app. */
 export interface TradeShowItem {
@@ -22,4 +23,8 @@ export interface TradeShowItem {
    * Disconnect button; the pairing itself is kept.
    */
   scaleAutoConnect: boolean;
+  /** Barcode scanner paired with this item (v2); `null` when not paired or not a scanner. */
+  scanner: ScannerDevice | null;
+  /** Keep the paired scanner connected / reconnect it on app start. Cleared by Disconnect. */
+  scannerAutoConnect: boolean;
 }

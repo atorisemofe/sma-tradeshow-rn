@@ -12,15 +12,20 @@ import { spacing } from '../theme/theme';
 type Props = RootStackScreenProps<'TradeShowAddProduct'>;
 
 /**
- * Add/remove products of one category to the trade-show list (TradeShowAddProductViewController).
+ * Adds products of one category to the trade-show list (TradeShowAddProductViewController).
+ * Each Add creates another row (v2.2); rows are removed on the Trade Show list (Edit → Remove).
  * Changes apply immediately, as in the Swift app; Done returns to the Trade Show list.
  */
 export function TradeShowAddProductScreen({ navigation, route }: Props): React.JSX.Element {
   const { category } = route.params;
   const products = useMemo(() => getProductsByCategory(category), [category]);
   const items = useTradeShowStore(state => state.items);
-  const toggleProduct = useTradeShowStore(state => state.toggleProduct);
-  const addedIds = useMemo(() => new Set(items.map(item => item.id)), [items]);
+  const addProduct = useTradeShowStore(state => state.addProduct);
+  const counts = useMemo(() => {
+    const byProduct = new Map<string, number>();
+    items.forEach(item => byProduct.set(item.productId, (byProduct.get(item.productId) ?? 0) + 1));
+    return byProduct;
+  }, [items]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -42,7 +47,13 @@ export function TradeShowAddProductScreen({ navigation, route }: Props): React.J
         data={products}
         keyExtractor={product => product.id}
         renderItem={({ item }) => (
-          <AddProductRow product={item} added={addedIds.has(item.id)} onToggle={toggleProduct} />
+          <AddProductRow
+            product={item}
+            count={counts.get(item.id) ?? 0}
+            onAdd={product => {
+              addProduct(product);
+            }}
+          />
         )}
         ItemSeparatorComponent={Separator}
         contentContainerStyle={styles.list}
