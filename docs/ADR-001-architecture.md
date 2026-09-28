@@ -184,6 +184,35 @@ new service or store shape was needed. Which drawers support this lives in one s
 - **Capabilities** are tables in `utils/stations.ts` (DK-port printers, input-device printers, mPOP built-in drawer),
   resolved from the paired model or, before pairing, every model the catalog item maps to.
 
+### 17. Second cash drawer (v2.3): channel 2 on the same DK port
+- **Model:** `Station.drawer2ItemId` next to `drawerItemId` (channel 1), each optional and independent so a slot
+  matches how its drawer is cabled (dual-drawer Y cable). Persist schema v4; `merge` fills `null` for older stations
+  and still lets each product belong to one slot only. `stationMemberIds` includes it, so list grouping, delete,
+  "already paired" and removal work unchanged.
+- **Capability:** every DK-port printer drives channels 1 and 2 (confirmed by Star, including mC-Label2/3), so the
+  channel 2 slot follows the existing DK-port table; mPOP / mobile / kiosk have none.
+- **Opening:** the card passes the line's channel to `openStationDrawer` → `PrinterService.openDrawer(channel)` →
+  `Drawer.OpenParameter.setChannel(No1 | No2)` over the held connection.
+- **State:** channel 1 keeps using `onOpenCloseSignalSwitched` (the drawer sensor every DK printer reports). Channel 2
+  comes only from `DrawerDelegate.onStatusChanged` / the open-time `StarPrinterStatusDetail.drawer2OpenCloseSignal`,
+  which only some models report; the SDK hands the native plain object to JS, so `mapDrawerDetail` reads the keys
+  defensively and treats non-booleans as "not reported". Without it the card shows no channel 2 state rather than a
+  guess.
+
+### 18. mC-Connect Drawer (v2.3): a held link per row, ports from the detailed drawer status
+- **Catalog / kind:** listed under Cash Drawers, but `deriveDeviceKind` gives it its own kind (`drawerController`) so
+  it never passes as a DK-port drawer (station slots, CD5 rules) and gets its own row presentation. It pairs through
+  the printer search (all interfaces) with `connectDrawer` (open/close, no print); the model id is the SDK's
+  `mC_Connect_Drawer`.
+- **Connection:** a second `StationConnectionManager` instance (`drawerControllerConnections`) keyed by item id, so it
+  reuses the held session, generations and 2/4/8 s reconnect. Auto-connect is persisted per item
+  (`drawerAutoConnect`: on when paired or connected, off after Disconnect).
+- **Ports:** `StationLinkState.drawerPorts` (channels 1–4: connected + open) merges every reported value from the
+  open-time status, `DrawerDelegate.onStatusChanged` and an optional status poll (`statusPollMs`, 3 s for
+  controllers) — the poll guarantees hot-plugged drawers show up even if the device sends no event. Unreported values
+  keep their last value; if no port reports "connected" the row lists all four rather than none.
+- **Opening:** `PrinterService.openDrawer(channel)` with `Drawer.Channel.No1…No4`; `DrawerChannel` is now `1 | 2 | 3 | 4`.
+
 ## Consequences
 - Hardware behaviour must be validated on devices (README section 6). Automated tests cover logic, the service
   with a fake SDK, and screen rendering.

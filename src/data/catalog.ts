@@ -37,7 +37,8 @@ export function deriveDeviceKind(category: CategoryKey, item: string, type: stri
     case 'printers':
       return type.toLowerCase() === 'kiosk' ? 'kioskPrinter' : 'printer';
     case 'cashdrawers':
-      return 'cashDrawer';
+      // The mC-Connect Drawer is a controller the app connects to (up to four drawers), not a drawer.
+      return item.toLowerCase().includes('mc-connect') ? 'drawerController' : 'cashDrawer';
     case 'scales':
       return 'scale';
     case 'stands':

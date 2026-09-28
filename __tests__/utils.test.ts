@@ -19,10 +19,14 @@ const BASE_STATUS: PrinterStatusSnapshot = {
   paperPresent: undefined,
   drawer1OpenCloseSignal: undefined,
   drawer2OpenCloseSignal: undefined,
+  drawer3OpenCloseSignal: undefined,
+  drawer4OpenCloseSignal: undefined,
   drawer1OpenedMethod: undefined,
   drawer2OpenedMethod: undefined,
   externalDevice1Connected: undefined,
   externalDevice2Connected: undefined,
+  externalDevice3Connected: undefined,
+  externalDevice4Connected: undefined,
   detectedPaperWidth: undefined,
 };
 
@@ -116,6 +120,7 @@ describe('trade show row presentation', () => {
     scaleAutoConnect: false,
     scanner: null,
     scannerAutoConnect: false,
+    drawerAutoConnect: false,
   };
 
   it('disconnected printer: connect enabled, print/status disabled', () => {
@@ -174,6 +179,7 @@ describe('trade show row presentation', () => {
     scaleAutoConnect: false,
     scanner: null,
     scannerAutoConnect: false,
+    drawerAutoConnect: false,
   };
 
   it('CD5 on Android: Connect enabled, Open Drawer disabled until connected, no print/status', () => {

@@ -1,7 +1,9 @@
 import { isReceiptPrinterType } from '../data/catalog';
 import { strings } from '../i18n/strings';
 import type { ScaleLinkStatus } from '../types/scale';
+import type { DrawerChannel } from '../types/printer';
 import type { ConnectionStatus } from '../types/scanner';
+import type { StationLinkState, StationLinkStatus } from '../types/station';
 import type { TradeShowItem } from '../types/tradeShow';
 import { hasDirectDrawerSupport, supportsDirectDrawerConnection } from './printerModels';
 import { scannerPlatformNote, supportsScannerConnection } from './scannerModels';
@@ -39,7 +41,22 @@ export interface TradeShowRowPresentation {
   scannerOutputEnabled: boolean;
   /** Extra line under the name, e.g. how to open a CD5 on iPad; `null` for none. */
   note: string | null;
+  /** mC-Connect Drawer rows: one line per plugged-in drawer, each with its own Open Drawer. */
+  drawerLines: DrawerPortLine[];
 }
+
+/** One drawer of an mC-Connect Drawer row. */
+export interface DrawerPortLine {
+  channel: DrawerChannel;
+  /** "Drawer 3". */
+  name: string;
+  /** "Channel 3 · Closed"; the state part only when reported. */
+  detail: string;
+  tone: 'connected' | 'pending' | 'neutral';
+  openEnabled: boolean;
+}
+
+const CHANNELS: readonly DrawerChannel[] = [1, 2, 3, 4];
 
 /**
  * Derives row UI state. Mirrors `TradeShowMainTableViewCell.configureCell`:
@@ -54,6 +71,7 @@ export interface TradeShowRowPresentation {
  * @param scalesSupported Whether StarMgsIO works on this device (`ScaleService.isSupported()`).
  * @param scaleStatus Connection status of the item's paired scale (`ScaleConnectionManager`).
  * @param scannerStatus Status of the item's paired scanner (DISCONNECTED unless it is the active one).
+ * @param controllerState Held-connection state of an mC-Connect Drawer row.
  */
 export function getTradeShowRowPresentation(
   item: TradeShowItem,
@@ -61,7 +79,11 @@ export function getTradeShowRowPresentation(
   scalesSupported = true,
   scaleStatus: ScaleLinkStatus = 'idle',
   scannerStatus: ConnectionStatus = 'DISCONNECTED',
+  controllerState?: StationLinkState,
 ): TradeShowRowPresentation {
+  if (item.kind === 'drawerController') {
+    return getDrawerControllerRowPresentation(item, controllerState);
+  }
   if (item.kind === 'scale') {
     return getScaleRowPresentation(item, scalesSupported, scaleStatus);
   }
@@ -109,6 +131,7 @@ export function getTradeShowRowPresentation(
       item.kind === 'cashDrawer' && !isDirectDrawer && hasDirectDrawerSupport(item.name)
         ? strings.tradeShow.drawerViaPrinterNote
         : null,
+    drawerLines: [],
   };
 }
 
@@ -159,6 +182,7 @@ function getScaleRowPresentation(
     showScannerOutputButton: false,
     scannerOutputEnabled: false,
     note: scalesSupported ? null : strings.tradeShow.scalesNeedAndroid9,
+    drawerLines: [],
   };
 }
 
@@ -207,5 +231,88 @@ function getScannerRowPresentation(
     showScannerOutputButton: supported,
     scannerOutputEnabled: isPaired && status === 'CONNECTED',
     note: scannerPlatformNote(item.name, platform),
+    drawerLines: [],
+  };
+}
+
+const LINK_STATUS_LABELS: Record<StationLinkStatus, string> = {
+  idle: strings.tradeShow.disconnected,
+  connecting: strings.tradeShow.connecting,
+  connected: strings.tradeShow.connected,
+  reconnecting: strings.tradeShow.reconnecting,
+  disconnected: strings.tradeShow.disconnected,
+  failed: strings.tradeShow.disconnected,
+};
+
+/**
+ * mC-Connect Drawer rows (v2.3). Unpaired: Connect opens the device search. Paired: Connect /
+ * Disconnect toggles the held connection (the pairing is kept). While connected the row lists the
+ * drawers plugged into it — only the ports that report a drawer, or all four when the device
+ * doesn't report which ports are in use — each with its own Open Drawer (channels 1–4).
+ */
+function getDrawerControllerRowPresentation(
+  item: TradeShowItem,
+  state: StationLinkState | undefined,
+): TradeShowRowPresentation {
+  const printer = item.printer;
+  const status = state?.status ?? 'idle';
+  const isPaired = printer !== null;
+  const isActive =
+    isPaired && (status === 'connected' || status === 'connecting' || status === 'reconnecting');
+  const connected = isPaired && status === 'connected';
+  const ports = state?.drawerPorts ?? [];
+  const reportsPorts = ports.some(port => port.connected !== null);
+  const drawerLines: DrawerPortLine[] = connected
+    ? CHANNELS.filter((_, index) => !reportsPorts || ports[index]?.connected === true).map(
+        channel => {
+          const open = ports[channel - 1]?.open ?? null;
+          const stateLabel =
+            open === null
+              ? null
+              : open
+              ? strings.stations.drawerOpen
+              : strings.stations.drawerClosed;
+          return {
+            channel,
+            name: strings.tradeShow.drawerPortName(channel),
+            detail: [strings.tradeShow.drawerPortChannel(channel), stateLabel]
+              .filter(Boolean)
+              .join(' · '),
+            tone: open === null ? 'neutral' : open ? 'pending' : 'connected',
+            openEnabled: true,
+          };
+        },
+      )
+    : [];
+  let note: string | null = null;
+  if (connected && drawerLines.length === 0) {
+    note = strings.tradeShow.noDrawersPlugged;
+  } else if (isPaired && !isActive) {
+    note = strings.tradeShow.drawerPortsNote;
+  }
+  return {
+    typeLabel: strings.tradeShow.drawerControllerType,
+    isConnected: isActive,
+    connectionLabel: isPaired ? LINK_STATUS_LABELS[status] : strings.tradeShow.notPaired,
+    connectionTone: connected ? 'connected' : isActive ? 'pending' : 'disconnected',
+    macLabel: printer?.macAddress ? strings.tradeShow.mac(printer.macAddress) : null,
+    showBluetoothBadge: connected && printer?.interfaceType === 'bluetoothLE',
+    showConnectButton: true,
+    connectEnabled: true,
+    connectLabel: isActive ? strings.tradeShow.disconnect : strings.tradeShow.connect,
+    showPrintButton: false,
+    printEnabled: false,
+    showStatusButton: false,
+    statusEnabled: false,
+    showDeferredNote: false,
+    showConnectionInfo: true,
+    showOpenDrawerButton: false,
+    openDrawerEnabled: false,
+    showScaleOutputButton: false,
+    scaleOutputEnabled: false,
+    showScannerOutputButton: false,
+    scannerOutputEnabled: false,
+    note,
+    drawerLines,
   };
 }

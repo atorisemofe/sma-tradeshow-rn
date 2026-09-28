@@ -172,6 +172,7 @@ describe('PrinterService held sessions (stations)', () => {
   const events = () => ({
     onConnectionLost: jest.fn(),
     onDrawerSignal: jest.fn(),
+    onDrawerDetail: jest.fn(),
     onInputDeviceConnected: jest.fn(),
     onInputDeviceDisconnected: jest.fn(),
     onInputData: jest.fn(),
@@ -204,6 +205,23 @@ describe('PrinterService held sessions (stations)', () => {
     (delegates?.input.onConnected as () => void)();
     (delegates?.input.onDataReceived as (data: number[]) => void)([0x41, 0x0d]);
     expect(handlers.onDrawerSignal).toHaveBeenCalledWith(true);
+    // Detailed drawer status arrives as the native plain object; unsupported fields are null.
+    (delegates?.drawer.onStatusChanged as (detail: unknown) => void)({
+      drawer1OpenCloseSignal: false,
+      drawer2OpenCloseSignal: true,
+    });
+    (delegates?.drawer.onStatusChanged as (detail: unknown) => void)({
+      drawer1OpenCloseSignal: true,
+      drawer2OpenCloseSignal: null,
+    });
+    expect(handlers.onDrawerDetail).toHaveBeenNthCalledWith(1, {
+      open: [false, true, undefined, undefined],
+      connected: [undefined, undefined, undefined, undefined],
+    });
+    expect(handlers.onDrawerDetail).toHaveBeenNthCalledWith(2, {
+      open: [true, undefined, undefined, undefined],
+      connected: [undefined, undefined, undefined, undefined],
+    });
     expect(handlers.onInputDeviceConnected).toHaveBeenCalled();
     expect(handlers.onInputData).toHaveBeenCalledWith([0x41, 0x0d]);
 

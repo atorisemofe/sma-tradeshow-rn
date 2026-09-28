@@ -3,7 +3,10 @@
  * manager (drawer signal, scanner-via-printer scans, auto-reconnect) and the card presentation.
  */
 import { getProductById } from '../src/data/catalog';
-import { StationConnectionManager } from '../src/services/stations/StationConnectionManager';
+import {
+  IDLE_STATION,
+  StationConnectionManager,
+} from '../src/services/stations/StationConnectionManager';
 import { createTradeShowItem, useTradeShowStore } from '../src/store/tradeShowStore';
 import type {
   PrinterDescriptor,
@@ -60,6 +63,7 @@ function item(id: string, overrides: Partial<TradeShowItem> = {}): TradeShowItem
     scaleAutoConnect: false,
     scanner: null,
     scannerAutoConnect: false,
+    drawerAutoConnect: false,
     ...overrides,
   };
 }
@@ -78,12 +82,15 @@ function station(overrides: Partial<Station> = {}): Station {
     name: 'Front counter',
     printerItemId: MCP3,
     drawerItemId: CD3,
+    drawer2ItemId: null,
     scannerItemId: BSD40U,
     scannerMode: 'printer',
     autoConnect: false,
     ...overrides,
   };
 }
+
+const NO_PORTS = IDLE_STATION.drawerPorts;
 
 const STATUS: PrinterStatusSnapshot = {
   hasError: false,
@@ -94,10 +101,14 @@ const STATUS: PrinterStatusSnapshot = {
   paperPresent: undefined,
   drawer1OpenCloseSignal: false,
   drawer2OpenCloseSignal: undefined,
+  drawer3OpenCloseSignal: undefined,
+  drawer4OpenCloseSignal: undefined,
   drawer1OpenedMethod: undefined,
   drawer2OpenedMethod: undefined,
   externalDevice1Connected: undefined,
   externalDevice2Connected: undefined,
+  externalDevice3Connected: undefined,
+  externalDevice4Connected: undefined,
   detectedPaperWidth: undefined,
 };
 
@@ -246,6 +257,54 @@ describe('store: stations', () => {
     expect(useTradeShowStore.getState().stations).toHaveLength(0);
   });
 
+  it('keeps a second drawer (channel 2) with the station (v2.3)', () => {
+    const product = getProductById(CD3);
+    const taken = new Set(useTradeShowStore.getState().items.map(entry => entry.id));
+    const secondDrawer = product ? createTradeShowItem(product, taken) : null;
+    if (!secondDrawer) {
+      throw new Error('missing CD3');
+    }
+    expect(secondDrawer.id).toBe(`${CD3}#2`);
+    useTradeShowStore
+      .getState()
+      .saveStation(station({ drawer2ItemId: secondDrawer.id }), { newItems: [secondDrawer] });
+    const { items, stations } = useTradeShowStore.getState();
+    expect(stations[0]).toMatchObject({ drawerItemId: CD3, drawer2ItemId: secondDrawer.id });
+    expect(items.map(entry => entry.id)).toEqual([MCP3, CD3, secondDrawer.id, BSD40U, SCALE]);
+    expect(buildEntries(items, stations).map(entry => entry.key)).toEqual(['station-1', SCALE]);
+
+    // Removing the channel 2 drawer's row clears only that slot.
+    useTradeShowStore.getState().removeItem(secondDrawer.id);
+    expect(useTradeShowStore.getState().stations[0]).toMatchObject({
+      drawerItemId: CD3,
+      drawer2ItemId: null,
+    });
+  });
+
+  it('a channel 2 drawer can be used without a channel 1 drawer; deleting removes it', () => {
+    useTradeShowStore.getState().saveStation(station({ drawerItemId: null, drawer2ItemId: CD3 }));
+    expect(useTradeShowStore.getState().stations[0]).toMatchObject({
+      drawerItemId: null,
+      drawer2ItemId: CD3,
+    });
+    useTradeShowStore.getState().deleteStation('station-1');
+    expect(useTradeShowStore.getState().items.map(entry => entry.id)).toEqual([SCALE]);
+  });
+
+  it('upgrades v3 stations (no drawer2ItemId) and drops a duplicate channel 2 drawer', () => {
+    const merge = useTradeShowStore.persist.getOptions().merge;
+    const { items } = useTradeShowStore.getState();
+    const legacy = { ...station(), drawer2ItemId: undefined };
+    const merged = merge?.({ items, stations: [legacy] }, useTradeShowStore.getState());
+    expect(merged?.stations[0]?.drawer2ItemId).toBeNull();
+    // The same product in both drawer slots: channel 1 keeps it.
+    const duplicate = merge?.(
+      { items, stations: [station({ drawer2ItemId: CD3 })] },
+      useTradeShowStore.getState(),
+    );
+    expect(duplicate?.stations[0]).toMatchObject({ drawerItemId: CD3, drawer2ItemId: null });
+  });
+
   it('reorders entries (station cards move as one)', () => {
     useTradeShowStore.getState().saveStation(station());
     useTradeShowStore.getState().moveEntryDown('station-1');
@@ -366,7 +425,14 @@ describe('station card presentation', () => {
     const presentation = getStationCardPresentation(
       station(),
       items,
-      { status: 'connected', drawerOpen: false, inputDeviceConnected: true, errorCode: null },
+      {
+        status: 'connected',
+        drawerOpen: false,
+        drawer2Open: null,
+        drawerPorts: NO_PORTS,
+        inputDeviceConnected: true,
+        errorCode: null,
+      },
       'DISCONNECTED',
       'ios',
     );
@@ -376,7 +442,13 @@ describe('station card presentation', () => {
       connectLabel: 'Disconnect',
     });
     expect(presentation.printer?.detail).toContain('LAN');
-    expect(presentation.drawer).toMatchObject({ detail: 'DK port 1 · Closed', openEnabled: true });
+    expect(presentation.drawers).toEqual([
+      expect.objectContaining({
+        channel: 1,
+        detail: 'DK port · Channel 1 · Closed',
+        openEnabled: true,
+      }),
+    ]);
     expect(presentation.scanner).toMatchObject({ viaPrinter: true, outputEnabled: true });
   });
 
@@ -384,13 +456,20 @@ describe('station card presentation', () => {
     const presentation = getStationCardPresentation(
       station(),
       items,
-      { status: 'idle', drawerOpen: null, inputDeviceConnected: null, errorCode: null },
+      {
+        status: 'idle',
+        drawerOpen: null,
+        drawer2Open: null,
+        drawerPorts: NO_PORTS,
+        inputDeviceConnected: null,
+        errorCode: null,
+      },
       'DISCONNECTED',
       'ios',
     );
     expect(presentation).toMatchObject({ statusLabel: 'Disconnected', connectLabel: 'Connect' });
     expect(presentation.printer?.actionsEnabled).toBe(false);
-    expect(presentation.drawer?.openEnabled).toBe(false);
+    expect(presentation.drawers[0]?.openEnabled).toBe(false);
     expect(presentation.scanner).toMatchObject({
       detail: 'Via printer · Connect the station',
       tone: 'neutral',
@@ -405,12 +484,19 @@ describe('station card presentation', () => {
         scannerItemId: 'scanners/BSH-32B Wireless 1D/2D Bluetooth Barcode Scanner',
       }),
       [item(MCP3), item(CD3), item('scanners/BSH-32B Wireless 1D/2D Bluetooth Barcode Scanner')],
-      { status: 'idle', drawerOpen: null, inputDeviceConnected: null, errorCode: null },
+      {
+        status: 'idle',
+        drawerOpen: null,
+        drawer2Open: null,
+        drawerPorts: NO_PORTS,
+        inputDeviceConnected: null,
+        errorCode: null,
+      },
       'DISCONNECTED',
       'ios',
     );
     expect(presentation.statusLabel).toBe('Printer not paired');
-    expect(presentation.drawer?.openEnabled).toBe(false);
+    expect(presentation.drawers[0]?.openEnabled).toBe(false);
     expect(presentation.scanner).toMatchObject({ needsPairing: true, outputEnabled: false });
   });
 
@@ -418,11 +504,20 @@ describe('station card presentation', () => {
     const presentation = getStationCardPresentation(
       station({ printerItemId: MPOP, drawerItemId: null, scannerItemId: null }),
       [item(MPOP, { printer: { ...PRINTER, model: 'mPOP' } })],
-      { status: 'connected', drawerOpen: true, inputDeviceConnected: null, errorCode: null },
+      {
+        status: 'connected',
+        drawerOpen: true,
+        drawer2Open: null,
+        drawerPorts: NO_PORTS,
+        inputDeviceConnected: null,
+        errorCode: null,
+      },
       'DISCONNECTED',
       'android',
     );
-    expect(presentation.drawer).toMatchObject({ item: null, detail: 'Built-in · Open' });
+    expect(presentation.drawers).toEqual([
+      expect.objectContaining({ item: null, channel: 1, detail: 'Built-in · Open' }),
+    ]);
   });
 });
 
@@ -447,5 +542,110 @@ describe('same device paired twice', () => {
       }),
     ).toBe('the mC-Print3 row');
     expect(findOtherDeviceUser(items, [], SCALE, { kind: 'scale', id: 'S1' })).toBeNull();
+  });
+});
+
+describe('second cash drawer (channel 2, v2.3)', () => {
+  const items = [item(MCP3, { printer: PRINTER }), item(CD3), { ...item(CD3), id: `${CD3}#2` }];
+  const twoDrawers = station({ drawer2ItemId: `${CD3}#2`, scannerItemId: null });
+
+  it('shows one line per drawer, labelled by channel', () => {
+    const presentation = getStationCardPresentation(
+      twoDrawers,
+      items,
+      {
+        status: 'connected',
+        drawerOpen: true,
+        drawer2Open: null,
+        drawerPorts: NO_PORTS,
+        inputDeviceConnected: null,
+        errorCode: null,
+      },
+      'DISCONNECTED',
+      'ios',
+    );
+    expect(presentation.drawers).toEqual([
+      expect.objectContaining({
+        channel: 1,
+        detail: 'DK port · Channel 1 · Open',
+        tone: 'pending',
+      }),
+      // The printer doesn't report channel 2: no state, Open still works.
+      expect.objectContaining({
+        channel: 2,
+        detail: 'DK port · Channel 2',
+        tone: 'neutral',
+        openEnabled: true,
+      }),
+    ]);
+  });
+
+  it('shows the channel 2 state when the printer reports it', () => {
+    const presentation = getStationCardPresentation(
+      twoDrawers,
+      items,
+      {
+        status: 'connected',
+        drawerOpen: false,
+        drawer2Open: false,
+        drawerPorts: NO_PORTS,
+        inputDeviceConnected: null,
+        errorCode: null,
+      },
+      'DISCONNECTED',
+      'ios',
+    );
+    expect(presentation.drawers[1]).toMatchObject({
+      detail: 'DK port · Channel 2 · Closed',
+      tone: 'connected',
+    });
+  });
+
+  it('drops both drawers on printers without a DK port', () => {
+    const normalised = normaliseStation(twoDrawers, item(SML200));
+    expect(normalised).toMatchObject({ drawerItemId: null, drawer2ItemId: null });
+    expect(normaliseStation(twoDrawers, item(MPOP))).toMatchObject({ drawer2ItemId: null });
+    expect(normaliseStation(twoDrawers, item(TSP143III))).toMatchObject({
+      drawer2ItemId: `${CD3}#2`,
+    });
+  });
+
+  it('tracks the channel 2 signal from the detailed drawer status', async () => {
+    let events: PrinterSessionEvents | null = null;
+    const printers = {
+      openSession: jest.fn(
+        async (
+          _descriptor: PrinterDescriptor,
+          handlers: PrinterSessionEvents,
+        ): Promise<PrinterResult<PrinterSessionInfo>> => {
+          events = handlers;
+          return {
+            ok: true,
+            value: { sessionId: 1, status: { ...STATUS, drawer2OpenCloseSignal: false } },
+          };
+        },
+      ),
+      closeSession: jest.fn(async () => undefined),
+    };
+    const manager = new StationConnectionManager(printers, {
+      reconnectDelaysMs: [],
+      scanFlushMs: 100,
+      onScan: () => undefined,
+    });
+    await manager.connect('s1', PRINTER, { inputDevice: false });
+    expect(manager.getLink('s1')).toMatchObject({ drawerOpen: false, drawer2Open: false });
+
+    const handlers = events as PrinterSessionEvents | null;
+    handlers?.onDrawerDetail({
+      open: [true, true, undefined, undefined],
+      connected: [undefined, undefined, undefined, undefined],
+    });
+    // Channel 1 keeps following the drawer sensor event, not the detail.
+    expect(manager.getLink('s1')).toMatchObject({ drawerOpen: false, drawer2Open: true });
+    handlers?.onDrawerDetail({
+      open: [undefined, undefined, undefined, undefined],
+      connected: [undefined, undefined, undefined, undefined],
+    });
+    expect(manager.getLink('s1').drawer2Open).toBe(true);
   });
 });

@@ -1,5 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { stationConnections, IDLE_STATION } from '../services/stations/StationConnectionManager';
+import {
+  drawerControllerConnections,
+  stationConnections,
+  IDLE_STATION,
+} from '../services/stations/StationConnectionManager';
 import { useTradeShowStore } from '../store/tradeShowStore';
 import type { ConnectionStatus } from '../types/scanner';
 import type { Station, StationLinkState } from '../types/station';
@@ -12,6 +16,15 @@ export function useStationStates(): ReadonlyMap<string, StationLinkState> {
     stationConnections.subscribe,
     stationConnections.getStates,
     stationConnections.getStates,
+  );
+}
+
+/** Held-connection state of every mC-Connect Drawer row, keyed by item id (v2.3). */
+export function useDrawerControllerStates(): ReadonlyMap<string, StationLinkState> {
+  return useSyncExternalStore(
+    drawerControllerConnections.subscribe,
+    drawerControllerConnections.getStates,
+    drawerControllerConnections.getStates,
   );
 }
 

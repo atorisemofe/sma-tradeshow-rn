@@ -98,6 +98,20 @@ export function TradeShowMainScreen({ navigation }: Props): React.JSX.Element {
         } else {
           actions.connectScale(item).catch(() => undefined);
         }
+      } else if (item.kind === 'drawerController') {
+        const status = actions.drawerControllerStates.get(item.id)?.status ?? 'idle';
+        if (status === 'connected' || status === 'connecting' || status === 'reconnecting') {
+          actions.disconnectDrawerController(item).catch(() => undefined);
+        } else {
+          actions
+            .connectDrawerController(item)
+            .then(outcome => {
+              if (outcome === 'needsPairing') {
+                navigation.navigate('PrinterSearch', { itemId: item.id });
+              }
+            })
+            .catch(() => undefined);
+        }
       } else if (item.printer) {
         actions.disconnect(item).catch(() => undefined);
       } else {
@@ -164,8 +178,8 @@ export function TradeShowMainScreen({ navigation }: Props): React.JSX.Element {
             onPairPrinter={() => handleStationConnect(station)}
             onTestPrint={actions.openReceiptSheet}
             onDeviceStatus={entry => navigation.navigate('DeviceStatus', { itemId: entry.id })}
-            onOpenDrawer={entry => {
-              actions.openStationDrawer(entry).catch(() => undefined);
+            onOpenDrawer={(entry, channel) => {
+              actions.openStationDrawer(entry, channel).catch(() => undefined);
             }}
             onPairScanner={entry => navigation.navigate('ScannerPair', { itemId: entry.id })}
             onScannerOutput={entry => navigation.navigate('ScannerOutput', { itemId: entry.id })}
@@ -193,14 +207,15 @@ export function TradeShowMainScreen({ navigation }: Props): React.JSX.Element {
             scalesSupported,
             item.scale ? actions.scaleStatuses.get(item.scale.id) : undefined,
             actions.scannerStatusFor(item),
+            actions.drawerControllerStates.get(item.id),
           )}
           onInfo={entry => navigation.navigate('ProductInfo', { productId: entry.productId })}
           onConnectToggle={handleConnectToggle}
           onTestPrint={actions.openReceiptSheet}
           onScaleOutput={entry => navigation.navigate('ScaleOutput', { itemId: entry.id })}
           onScannerOutput={entry => navigation.navigate('ScannerOutput', { itemId: entry.id })}
-          onOpenDrawer={entry => {
-            actions.openDrawer(entry).catch(() => undefined);
+          onOpenDrawer={(entry, channel) => {
+            actions.openDrawer(entry, channel).catch(() => undefined);
           }}
           onDeviceStatus={entry => navigation.navigate('DeviceStatus', { itemId: entry.id })}
         />

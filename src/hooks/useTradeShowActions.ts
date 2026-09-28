@@ -3,13 +3,16 @@ import { strings } from '../i18n/strings';
 import { scaleConnections } from '../services/scales/ScaleConnectionManager';
 import { ScaleService } from '../services/scales/ScaleService';
 import { ScannerService } from '../services/scanners/ScannerService';
-import { stationConnections } from '../services/stations/StationConnectionManager';
+import {
+  drawerControllerConnections,
+  stationConnections,
+} from '../services/stations/StationConnectionManager';
 import type { Station, StationLinkState, TradeShowEntry } from '../types/station';
 import { buildEntries } from '../utils/stations';
 import type { ConnectionStatus } from '../types/scanner';
 import type { ScaleLinkStatus } from '../types/scale';
 import { useTradeShowStore } from '../store/tradeShowStore';
-import type { ReceiptType } from '../types/printer';
+import type { DrawerChannel, ReceiptType } from '../types/printer';
 import type { TradeShowItem } from '../types/tradeShow';
 import { confirmAlert, showInfoAlert } from '../utils/alerts';
 import { getPrinterErrorMessage } from '../utils/printerErrors';
@@ -18,7 +21,7 @@ import { getScannerErrorMessage } from '../utils/scanner';
 import { usePrinter } from './usePrinter';
 import { useScaleLinkStatuses } from './useScaleOutput';
 import { useScannerState } from './useScanner';
-import { useStationStates } from './useStations';
+import { useDrawerControllerStates, useStationStates } from './useStations';
 
 export interface TradeShowActions {
   items: TradeShowItem[];
@@ -36,8 +39,8 @@ export interface TradeShowActions {
   disconnectStation: (station: Station) => Promise<void>;
   /** Confirms and deletes a station with its products (swipe → Delete). */
   deleteStation: (station: Station) => Promise<void>;
-  /** Opens the station's cash drawer (DK port 1 / mPOP built-in) without printing. */
-  openStationDrawer: (station: Station) => Promise<void>;
+  /** Opens a station drawer: channel 1 (or the mPOP's built-in drawer) or channel 2. */
+  openStationDrawer: (station: Station, channel: DrawerChannel) => Promise<void>;
   moveEntry: (from: number, to: number) => void;
   moveEntryUp: (key: string) => void;
   moveEntryDown: (key: string) => void;
@@ -52,8 +55,20 @@ export interface TradeShowActions {
   printReceipt: (receipt: ReceiptType) => Promise<void>;
   /** True while a standalone cash drawer (CD5) is being opened. */
   isOpeningDrawer: boolean;
-  /** Opens a directly connected cash drawer (CD5 over USB, Android). Shows an alert on failure. */
-  openDrawer: (item: TradeShowItem) => Promise<void>;
+  /**
+   * Opens a directly connected drawer: a CD5 over USB (Android, channel 1) or one of an mC-Connect
+   * Drawer's four channels. Shows an alert on failure.
+   */
+  openDrawer: (item: TradeShowItem, channel: DrawerChannel) => Promise<void>;
+  /** Held-connection state of each mC-Connect Drawer row, keyed by item id. */
+  drawerControllerStates: ReadonlyMap<string, StationLinkState>;
+  /**
+   * Connects an mC-Connect Drawer row and keeps it connected. Resolves `'needsPairing'` when it
+   * isn't paired yet (the caller opens the device search; it connects once paired).
+   */
+  connectDrawerController: (item: TradeShowItem) => Promise<'needsPairing' | void>;
+  /** Confirms and disconnects an mC-Connect Drawer row; the pairing is kept. */
+  disconnectDrawerController: (item: TradeShowItem) => Promise<void>;
   /** Confirms and removes one item. */
   removeItem: (item: TradeShowItem) => Promise<void>;
   /** Confirms and removes all items (or explains that the list is empty). */
@@ -98,6 +113,8 @@ export function useTradeShowActions(): TradeShowActions {
   const moveEntryUp = useTradeShowStore(state => state.moveEntryUp);
   const moveEntryDown = useTradeShowStore(state => state.moveEntryDown);
   const stationStates = useStationStates();
+  const drawerControllerStates = useDrawerControllerStates();
+  const setDrawerAutoConnect = useTradeShowStore(state => state.setDrawerAutoConnect);
   const entries = useMemo(() => buildEntries(items, stations), [items, stations]);
   const { print, openDrawer: openDrawerOn, busyAction } = usePrinter();
 
@@ -122,12 +139,13 @@ export function useTradeShowActions(): TradeShowActions {
   );
 
   const openDrawer = useCallback(
-    async (item: TradeShowItem) => {
+    async (item: TradeShowItem, channel: DrawerChannel) => {
       if (!item.printer) {
         return;
       }
-      // The CD5 has one drawer; channel 1 is the drawer itself.
-      const result = await openDrawerOn(item.printer, 1);
+      // The CD5 has one drawer (channel 1); an mC-Connect Drawer has channels 1–4 and runs the
+      // command over its held connection.
+      const result = await openDrawerOn(item.printer, channel);
       if (!result.ok) {
         showInfoAlert(strings.alerts.drawerOpenFailedTitle, getPrinterErrorMessage(result.error));
       }
@@ -150,6 +168,9 @@ export function useTradeShowActions(): TradeShowActions {
         if (item.scanner && ScannerService.getState().device?.id === item.scanner.id) {
           ScannerService.disconnect().catch(() => undefined);
         }
+        if (item.kind === 'drawerController') {
+          drawerControllerConnections.forget(item.id).catch(() => undefined);
+        }
         removeFromStore(item.id);
       }
     },
@@ -171,6 +192,7 @@ export function useTradeShowActions(): TradeShowActions {
     if (confirmed) {
       scaleConnections.disconnectAll().catch(() => undefined);
       stationConnections.disconnectAll().catch(() => undefined);
+      drawerControllerConnections.disconnectAll().catch(() => undefined);
       ScannerService.disconnect().catch(() => undefined);
       clearStore();
     }
@@ -186,6 +208,7 @@ export function useTradeShowActions(): TradeShowActions {
     if (confirmed) {
       scaleConnections.disconnectAll().catch(() => undefined);
       stationConnections.disconnectAll().catch(() => undefined);
+      drawerControllerConnections.disconnectAll().catch(() => undefined);
       ScannerService.disconnect().catch(() => undefined);
       clearStore();
     }
@@ -228,6 +251,7 @@ export function useTradeShowActions(): TradeShowActions {
     () => () => {
       scaleConnections.disconnectAll().catch(() => undefined);
       stationConnections.disconnectAll().catch(() => undefined);
+      drawerControllerConnections.disconnectAll().catch(() => undefined);
     },
     [],
   );
@@ -287,6 +311,71 @@ export function useTradeShowActions(): TradeShowActions {
         stationConnections.forget(id).catch(() => undefined);
       });
   }, [stations]);
+
+  // mC-Connect Drawer rows: reconnect the ones marked auto-connect when the list is loaded, release
+  // a link whose pairing was forgotten or changed, connect one right after it is paired, and forget
+  // links of removed rows.
+  const pairedControllers = useRef(new Map<string, string | null>());
+  useEffect(() => {
+    if (!hasHydrated) {
+      return;
+    }
+    const controllers = items.filter(item => item.kind === 'drawerController');
+    controllers.forEach(item => {
+      const target = drawerControllerConnections.getTarget(item.id);
+      if (target && (!item.printer || item.printer.identifier !== target.identifier)) {
+        drawerControllerConnections.disconnect(item.id).catch(() => undefined);
+      }
+      const before = pairedControllers.current.get(item.id);
+      const changed = before !== (item.printer?.identifier ?? null);
+      if (item.printer && item.drawerAutoConnect && (changed || before === undefined)) {
+        drawerControllerConnections
+          .connect(item.id, item.printer, { inputDevice: false })
+          .catch(() => undefined);
+      }
+      pairedControllers.current.set(item.id, item.printer?.identifier ?? null);
+    });
+    const ids = new Set(controllers.map(item => item.id));
+    [...drawerControllerConnections.getStates().keys()]
+      .filter(id => !ids.has(id))
+      .forEach(id => {
+        pairedControllers.current.delete(id);
+        drawerControllerConnections.forget(id).catch(() => undefined);
+      });
+  }, [hasHydrated, items]);
+
+  const connectDrawerController = useCallback(
+    async (item: TradeShowItem): Promise<'needsPairing' | void> => {
+      if (!item.printer) {
+        return 'needsPairing'; // Pairing turns auto-connect on; it connects once paired.
+      }
+      setDrawerAutoConnect(item.id, true);
+      const result = await drawerControllerConnections.connect(item.id, item.printer, {
+        inputDevice: false,
+      });
+      if (!result.ok) {
+        showInfoAlert(strings.alerts.connectionFailedTitle, getPrinterErrorMessage(result.error));
+      }
+    },
+    [setDrawerAutoConnect],
+  );
+
+  const disconnectDrawerController = useCallback(
+    async (item: TradeShowItem) => {
+      const confirmed = await confirmAlert({
+        title: strings.alerts.disconnectTitle,
+        message: strings.alerts.disconnectDrawerControllerMessage,
+        confirmLabel: strings.alerts.disconnectConfirm,
+        cancelLabel: strings.alerts.disconnectKeep,
+        destructive: true,
+      });
+      if (confirmed) {
+        setDrawerAutoConnect(item.id, false);
+        await drawerControllerConnections.disconnect(item.id);
+      }
+    },
+    [setDrawerAutoConnect],
+  );
 
   const scannerStatusFor = useCallback(
     (item: TradeShowItem): ConnectionStatus =>
@@ -439,22 +528,21 @@ export function useTradeShowActions(): TradeShowActions {
   );
 
   const openStationDrawer = useCallback(
-    async (station: Station) => {
+    async (station: Station, channel: DrawerChannel) => {
       const printer = useTradeShowStore
         .getState()
         .items.find(item => item.id === station.printerItemId)?.printer;
       if (!printer) {
         return;
       }
-      // DK port 1 (and the mPOP's built-in drawer) is drawer channel 1.
-      const result = await openDrawerOn(printer, 1);
+      // Both drawers hang off the DK port: channel 1 (also the mPOP's built-in drawer) or channel 2.
+      const result = await openDrawerOn(printer, channel);
       if (!result.ok) {
         showInfoAlert(strings.alerts.drawerOpenFailedTitle, getPrinterErrorMessage(result.error));
       }
     },
     [openDrawerOn],
   );
-
 
   return {
     items,
@@ -477,6 +565,9 @@ export function useTradeShowActions(): TradeShowActions {
     printReceipt,
     isOpeningDrawer: busyAction === 'drawer',
     openDrawer,
+    drawerControllerStates,
+    connectDrawerController,
+    disconnectDrawerController,
     removeItem,
     clearAll,
     confirmExit,

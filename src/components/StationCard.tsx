@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useReorderableDrag } from 'react-native-reorderable-list';
 import { strings } from '../i18n/strings';
+import type { DrawerChannel } from '../types/printer';
 import type { Station } from '../types/station';
 import type { TradeShowItem } from '../types/tradeShow';
 import type { StationCardPresentation, Tone } from '../utils/stationCard';
@@ -18,13 +19,14 @@ export interface StationCardProps {
   onPairPrinter: (item: TradeShowItem) => void;
   onTestPrint: (item: TradeShowItem) => void;
   onDeviceStatus: (item: TradeShowItem) => void;
-  onOpenDrawer: (station: Station) => void;
+  /** Opens the station drawer on `channel` (1 or 2). */
+  onOpenDrawer: (station: Station, channel: DrawerChannel) => void;
   onPairScanner: (item: TradeShowItem) => void;
   onScannerOutput: (item: TradeShowItem) => void;
 }
 
 /**
- * A station on the Trade Show screen: one printer with its cash drawer and scanner, connected
+ * A station on the Trade Show screen: one printer with its cash drawers and scanner, connected
  * together. Must be rendered inside a `ReorderableList` – the ≡ handle starts a drag.
  */
 export function StationCard({
@@ -41,7 +43,7 @@ export function StationCard({
   onScannerOutput,
 }: StationCardProps): React.JSX.Element {
   const drag = useReorderableDrag();
-  const { printer, drawer, scanner } = presentation;
+  const { printer, drawers, scanner } = presentation;
 
   return (
     <View style={styles.card}>
@@ -113,8 +115,9 @@ export function StationCard({
         </MemberLine>
       ) : null}
 
-      {drawer ? (
+      {drawers.map(drawer => (
         <MemberLine
+          key={`drawer-${drawer.channel}`}
           item={drawer.item}
           name={drawer.name}
           detail={drawer.detail}
@@ -123,12 +126,13 @@ export function StationCard({
         >
           <AppButton
             label={strings.tradeShow.openDrawer}
+            accessibilityLabel={`${strings.tradeShow.openDrawer} ${drawer.name}, ${drawer.detail}`}
             disabled={!drawer.openEnabled}
-            onPress={() => onOpenDrawer(station)}
+            onPress={() => onOpenDrawer(station, drawer.channel)}
             style={styles.lineButton}
           />
         </MemberLine>
-      ) : null}
+      ))}
 
       {scanner ? (
         <MemberLine

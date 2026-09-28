@@ -1,14 +1,21 @@
-import type { PrinterDescriptor, PrinterError, PrinterResult } from '../../types/printer';
+import type {
+  DrawerDetailSignals,
+  PrinterDescriptor,
+  PrinterError,
+  PrinterResult,
+} from '../../types/printer';
 import type { StationLinkState } from '../../types/station';
 import { decodeBytes, splitScans } from '../../utils/bytes';
+import { NO_PORTS, drawerDetailFromStatus, mergeDrawerPorts } from '../../utils/drawerPorts';
 import { printerService, type PrinterService } from '../printer/PrinterService';
 import { ScannerService } from '../scanners/ScannerService';
 
 /**
  * Holds station printer connections for the Trade Show session (v2.2).
  *
- * A connected station keeps its printer open (`PrinterService.openSession`), so the cash drawer's
- * open/close signal and a USB scanner plugged into the printer (input device) are reported live.
+ * A connected station keeps its printer open (`PrinterService.openSession`), so the cash drawers'
+ * open/close signals (channel 2 only on models with detailed drawer status) and a USB scanner
+ * plugged into the printer (input device) are reported live.
  * Print and drawer jobs for that printer run over the held connection. Unexpected drops are retried
  * automatically (2 / 4 / 8 s, like scales); while retrying the status is `reconnecting`.
  *
@@ -26,11 +33,18 @@ export interface StationConnectionManagerOptions {
   onScan: (data: string) => void;
   /** How long an unterminated scan waits for more bytes before it is emitted anyway. */
   scanFlushMs: number;
+  /**
+   * While connected, re-read the status this often (ms) to pick up drawer ports plugged in / out
+   * even if the device doesn't send a drawer status event. Omit to rely on events only.
+   */
+  statusPollMs?: number;
 }
 
 export const IDLE_STATION: StationLinkState = {
   status: 'idle',
   drawerOpen: null,
+  drawer2Open: null,
+  drawerPorts: NO_PORTS,
   inputDeviceConnected: null,
   errorCode: null,
 };
@@ -45,6 +59,7 @@ interface Link {
   generation: number;
   scanBuffer: string;
   flushTimer: ReturnType<typeof setTimeout> | null;
+  pollTimer: ReturnType<typeof setInterval> | null;
 }
 
 export class StationConnectionManager {
@@ -53,7 +68,8 @@ export class StationConnectionManager {
   private snapshot: ReadonlyMap<string, StationLinkState> = new Map();
 
   constructor(
-    private readonly printers: Pick<PrinterService, 'openSession' | 'closeSession'>,
+    private readonly printers: Pick<PrinterService, 'openSession' | 'closeSession'> &
+      Partial<Pick<PrinterService, 'getStatus'>>,
     private readonly options: StationConnectionManagerOptions,
   ) {}
 
@@ -107,6 +123,7 @@ export class StationConnectionManager {
       generation: 0,
       scanBuffer: '',
       flushTimer: null,
+      pollTimer: null,
     };
     link.printer = printer;
     link.options = options;
@@ -164,6 +181,13 @@ export class StationConnectionManager {
             this.update(link, { ...link.state, drawerOpen: open });
           }
         },
+        onDrawerDetail: detail => {
+          // Channel 1 keeps following the drawer sensor (`onDrawerSignal`), which every DK-port
+          // printer reports; the detail adds channels 2–4 and which ports have a drawer.
+          if (generation === link.generation) {
+            this.applyDrawerDetail(link, detail);
+          }
+        },
         onInputDeviceConnected: () => {
           if (generation === link.generation) {
             this.update(link, { ...link.state, inputDeviceConnected: true });
@@ -197,9 +221,12 @@ export class StationConnectionManager {
       this.update(link, {
         status: 'connected',
         drawerOpen: opened.drawer1OpenCloseSignal ?? opened.drawerOpenCloseSignal,
+        drawer2Open: opened.drawer2OpenCloseSignal ?? null,
+        drawerPorts: mergeDrawerPorts(NO_PORTS, drawerDetailFromStatus(opened)),
         inputDeviceConnected: link.state.inputDeviceConnected,
         errorCode: null,
       });
+      this.startPolling(link, generation);
       return { ok: true, value: undefined };
     }
     if (status === 'reconnecting') {
@@ -209,6 +236,38 @@ export class StationConnectionManager {
       this.update(link, { ...IDLE_STATION, status: 'failed', errorCode: result.error.code });
     }
     return result;
+  }
+
+  private applyDrawerDetail(link: Link, detail: DrawerDetailSignals): void {
+    this.update(link, {
+      ...link.state,
+      drawer2Open: detail.open[1] ?? link.state.drawer2Open,
+      drawerPorts: mergeDrawerPorts(link.state.drawerPorts, detail),
+    });
+  }
+
+  /** Re-reads the status while connected (see `statusPollMs`). */
+  private startPolling(link: Link, generation: number): void {
+    const { statusPollMs } = this.options;
+    const getStatus = this.printers.getStatus?.bind(this.printers);
+    if (!statusPollMs || !getStatus) {
+      return;
+    }
+    if (link.pollTimer) {
+      clearInterval(link.pollTimer);
+    }
+    link.pollTimer = setInterval(() => {
+      if (generation !== link.generation || link.state.status !== 'connected') {
+        return;
+      }
+      getStatus(link.printer)
+        .then(result => {
+          if (result.ok && generation === link.generation && link.state.status === 'connected') {
+            this.applyDrawerDetail(link, drawerDetailFromStatus(result.value));
+          }
+        })
+        .catch(() => undefined);
+    }, statusPollMs);
   }
 
   private scheduleReconnect(stationId: string, link: Link, error: PrinterError): void {
@@ -270,6 +329,10 @@ export class StationConnectionManager {
       clearTimeout(link.flushTimer);
       link.flushTimer = null;
     }
+    if (link.pollTimer) {
+      clearInterval(link.pollTimer);
+      link.pollTimer = null;
+    }
   }
 
   private update(link: Link, state: StationLinkState): void {
@@ -292,4 +355,15 @@ export const stationConnections = new StationConnectionManager(printerService, {
   reconnectDelaysMs: [2_000, 4_000, 8_000],
   scanFlushMs: 150,
   onScan: data => ScannerService.emitExternalScan(data),
+});
+
+/**
+ * App-wide mC-Connect Drawer connections (v2.3), keyed by trade-show item id. Same held link as a
+ * station (drawer events, auto-reconnect), plus a status poll so drawers plugged in later show up.
+ */
+export const drawerControllerConnections = new StationConnectionManager(printerService, {
+  reconnectDelaysMs: [2_000, 4_000, 8_000],
+  scanFlushMs: 150,
+  onScan: () => undefined,
+  statusPollMs: 3_000,
 });

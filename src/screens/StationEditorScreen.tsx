@@ -29,11 +29,12 @@ import {
 
 type Props = RootStackScreenProps<'StationEditor'>;
 
-type Slot = 'printer' | 'drawer' | 'scanner';
+type Slot = 'printer' | 'drawer' | 'drawer2' | 'scanner';
 
 const SLOT_CATEGORY: Record<Slot, CategoryKey> = {
   printer: 'printers',
   drawer: 'cashdrawers',
+  drawer2: 'cashdrawers',
   scanner: 'scanners',
 };
 
@@ -45,6 +46,7 @@ function isSlotCandidate(slot: Slot, item: TradeShowItem): boolean {
     case 'printer':
       return isStationPrinterCandidate(item);
     case 'drawer':
+    case 'drawer2':
       // A drawer paired over its own USB connection (CD5 on Android) keeps its own row.
       return item.kind === 'cashDrawer' && item.printer === null && !isMpop(item.name);
     case 'scanner':
@@ -59,6 +61,7 @@ function slotProducts(slot: Slot): CatalogEntry[] {
       case 'printer':
         return product.kind === 'printer';
       case 'drawer':
+      case 'drawer2':
         return product.kind === 'cashDrawer' && !isMpop(product.item);
       case 'scanner':
         return product.kind === 'scanner';
@@ -67,8 +70,8 @@ function slotProducts(slot: Slot): CatalogEntry[] {
 }
 
 /**
- * Creates or edits a station: name, printer (required), cash drawer on the printer's DK port 1, and
- * a scanner that is either plugged into the printer or uses its own connection.
+ * Creates or edits a station: name, printer (required), up to two cash drawers on the printer's DK
+ * port (drawer channels 1 and 2, each slot optional and labelled by channel), and a scanner that is either plugged into the printer or uses its own connection.
  * A slot is filled in one step: a product from the catalog (a new one that belongs to this station,
  * created on Save) or a standalone row already in the list (moved into the station, keeping its
  * pairing). Products a station stops using are removed with it.
@@ -88,6 +91,7 @@ export function StationEditorScreen({ navigation, route }: Props): React.JSX.Ele
         name: nextStationName(stations, strings.stations.defaultName),
         printerItemId: '',
         drawerItemId: null,
+        drawer2ItemId: null,
         scannerItemId: null,
         scannerMode: 'printer',
         // New stations connect as soon as their printer is paired (now, or after the printer search).
@@ -104,10 +108,16 @@ export function StationEditorScreen({ navigation, route }: Props): React.JSX.Ele
   );
   const printerItem = byId.get(draft.printerItemId);
   const drawerItem = draft.drawerItemId ? byId.get(draft.drawerItemId) : undefined;
+  const drawer2Item = draft.drawer2ItemId ? byId.get(draft.drawer2ItemId) : undefined;
   const scannerItem = draft.scannerItemId ? byId.get(draft.scannerItemId) : undefined;
   const builtInDrawer = printerItem ? hasBuiltInStationDrawer(printerItem) : false;
   const dkDrawer = printerItem ? supportsDkDrawer(printerItem) : false;
   const viaPrinterSupported = printerItem ? supportsPrinterScanner(printerItem) : false;
+  const drawerDisabledNote = !printerItem
+    ? strings.stations.choosePrinterFirst
+    : !dkDrawer
+    ? strings.stations.noDkPort
+    : null;
   const scannerMode: StationScannerMode =
     draft.scannerMode === 'printer' && printerItem && !viaPrinterSupported
       ? 'direct'
@@ -203,6 +213,8 @@ export function StationEditorScreen({ navigation, route }: Props): React.JSX.Ele
         }
         case 'drawer':
           return { ...current, drawerItemId: id };
+        case 'drawer2':
+          return { ...current, drawer2ItemId: id };
         case 'scanner':
           return { ...current, scannerItemId: id };
       }
@@ -288,21 +300,26 @@ export function StationEditorScreen({ navigation, route }: Props): React.JSX.Ele
           <Text style={styles.note}>{strings.stations.builtInNote}</Text>
         </View>
       ) : (
-        <SlotSection
-          title={strings.stations.drawerSlot}
-          hint={strings.stations.optional}
-          item={drawerItem}
-          disabledNote={
-            !printerItem
-              ? strings.stations.choosePrinterFirst
-              : !dkDrawer
-              ? strings.stations.noDkPort
-              : null
-          }
-          onChoose={() => setPickerSlot('drawer')}
-        >
-          {drawerItem ? <Text style={styles.note}>{strings.stations.dkPortNote}</Text> : null}
-        </SlotSection>
+        <>
+          <SlotSection
+            title={strings.stations.drawerChannelSlot(1)}
+            hint={strings.stations.optional}
+            item={drawerItem}
+            disabledNote={drawerDisabledNote}
+            onChoose={() => setPickerSlot('drawer')}
+          >
+            {drawerItem ? <Text style={styles.note}>{strings.stations.dkPortNote}</Text> : null}
+          </SlotSection>
+          <SlotSection
+            title={strings.stations.drawerChannelSlot(2)}
+            hint={strings.stations.optional}
+            item={drawer2Item}
+            disabledNote={drawerDisabledNote}
+            onChoose={() => setPickerSlot('drawer2')}
+          >
+            {drawer2Item ? <Text style={styles.note}>{strings.stations.dkPort2Note}</Text> : null}
+          </SlotSection>
+        </>
       )}
 
       <SlotSection

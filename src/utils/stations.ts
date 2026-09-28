@@ -4,7 +4,10 @@ import type { Station, StationLinkState, TradeShowEntry } from '../types/station
 import type { TradeShowItem } from '../types/tradeShow';
 import { hasBuiltInDrawer, modelsForCatalogItem } from './printerModels';
 
-/** Printers with a DK (cash drawer) port. The mPOP has a built-in drawer instead. */
+/**
+ * Printers with a DK (cash drawer) port. Every one drives two drawers (channels 1 and 2, the second
+ * over a Y-splitter cable). The mPOP has a built-in drawer instead.
+ */
 const DK_PORT_MODELS: ReadonlySet<PrinterModelId> = new Set<PrinterModelId>([
   'mC_Print2',
   'mC_Print3',
@@ -45,7 +48,7 @@ function stationPrinterModels(printerItem: TradeShowItem): PrinterModelId[] {
   return printerItem.printer ? [printerItem.printer.model] : modelsForCatalogItem(printerItem.name);
 }
 
-/** The station printer has a DK port for a cash drawer. */
+/** The station printer has a DK port for cash drawers (channels 1 and 2). */
 export function supportsDkDrawer(printerItem: TradeShowItem): boolean {
   return stationPrinterModels(printerItem).some(model => DK_PORT_MODELS.has(model));
 }
@@ -67,9 +70,12 @@ export function isStationPrinterCandidate(item: TradeShowItem): boolean {
 
 /** Item ids that belong to a station. */
 export function stationMemberIds(station: Station): string[] {
-  return [station.printerItemId, station.drawerItemId, station.scannerItemId].filter(
-    (id): id is string => id !== null,
-  );
+  return [
+    station.printerItemId,
+    station.drawerItemId,
+    station.drawer2ItemId,
+    station.scannerItemId,
+  ].filter((id): id is string => id !== null);
 }
 
 /** The station an item belongs to, if any. */
@@ -105,7 +111,7 @@ export function buildEntries(
 }
 
 /**
- * The item order produced by `entries`: each station expands to its members (printer, drawer,
+ * The item order produced by `entries`: each station expands to its members (printer, drawers,
  * scanner), so members stay together.
  */
 export function flattenEntries(
@@ -140,6 +146,7 @@ function emptyStation(): Station {
     name: '',
     printerItemId: '',
     drawerItemId: null,
+    drawer2ItemId: null,
     scannerItemId: null,
     scannerMode: 'direct',
     autoConnect: false,
@@ -157,7 +164,7 @@ export function nextStationName(stations: readonly Station[], prefix: string): s
 }
 
 /**
- * Makes a station consistent with its printer: no drawer on printers without a DK port, and the
+ * Makes a station consistent with its printer: no drawers on printers without a DK port, and the
  * scanner falls back to "direct" when the printer can't pass scans through.
  */
 export function normaliseStation(
@@ -167,9 +174,11 @@ export function normaliseStation(
   if (!printerItem) {
     return station;
   }
+  const dk = supportsDkDrawer(printerItem);
   return {
     ...station,
-    drawerItemId: supportsDkDrawer(printerItem) ? station.drawerItemId : null,
+    drawerItemId: dk ? station.drawerItemId : null,
+    drawer2ItemId: dk ? station.drawer2ItemId : null,
     scannerMode:
       station.scannerMode === 'printer' && !supportsPrinterScanner(printerItem)
         ? 'direct'

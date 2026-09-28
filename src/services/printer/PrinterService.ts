@@ -31,6 +31,7 @@ import { selectReceiptLayout } from './receipts/layoutSelector';
 import { PRINTABLE_DOTS } from './receipts/textLayout';
 import type { ReceiptLayout } from '../../types/printer';
 import { buildConnectionTestReceipt, buildSampleReceipt } from './receipts/sampleReceipts';
+import { mapDrawerDetail } from '../../utils/drawerPorts';
 import { mapStatus } from './statusMapper';
 
 function ok<T>(value: T): PrinterResult<T> {
@@ -345,6 +346,12 @@ export class PrinterService {
       printer.drawerDelegate.onOpenCloseSignalSwitched = open => {
         if (!session.closed) {
           events.onDrawerSignal(open);
+        }
+      };
+      // Per-channel signals (channel 2 drawer) on models with detailed drawer status.
+      printer.drawerDelegate.onStatusChanged = detail => {
+        if (!session.closed) {
+          events.onDrawerDetail(mapDrawerDetail(detail));
         }
       };
       if (options.inputDevice) {

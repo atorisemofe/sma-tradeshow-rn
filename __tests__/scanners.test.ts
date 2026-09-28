@@ -218,6 +218,7 @@ describe('scanner trade-show rows', () => {
     scaleAutoConnect: false,
     scanner: null,
     scannerAutoConnect: false,
+    drawerAutoConnect: false,
   };
   const ble = { id: 'UUID-1', name: 'BSH-32B', connectionType: 'BLE' as const };
 

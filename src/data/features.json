@@ -374,6 +374,19 @@
       ]
     },
     {
+      "name": "mC-Connect Drawer",
+      "features": [
+        "USB, Ethernet, Wireless LAN and Bluetooth LE 5.0",
+        "Direct cash drawer control from POS, tablets and mobile devices",
+        "Works with standard RJ-12 cash drawer connections",
+        "Controls up to four cash drawers (shared tills, multi-lane)",
+        "Intelligent power management prevents failed drawer opens",
+        "Monitors drive voltage for reliable operation",
+        "Magnetic mounting for a compact install",
+        "Supported by the StarXpand SDK"
+      ]
+    },
+    {
       "name": "mG-T Series POS Scales",
       "features": [
         "Legal for Trade",

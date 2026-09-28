@@ -27,4 +27,9 @@ export interface TradeShowItem {
   scanner: ScannerDevice | null;
   /** Keep the paired scanner connected / reconnect it on app start. Cleared by Disconnect. */
   scannerAutoConnect: boolean;
+  /**
+   * mC-Connect Drawer rows (v2.3): keep the paired controller connected (reconnect when Trade Show
+   * opens). Set when it is paired or connected, cleared by Disconnect; the pairing is kept.
+   */
+  drawerAutoConnect: boolean;
 }

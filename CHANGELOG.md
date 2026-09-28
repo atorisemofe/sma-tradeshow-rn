@@ -4,6 +4,28 @@ All notable changes to the Star Marketing trade-show app. Versions follow [SemVe
 the same version is set in `package.json`, `android/app/build.gradle` (`versionName`) and the Xcode project
 (`MARKETING_VERSION`).
 
+## 2.3.0 — 2026-09-26
+
+### Added
+- **Second cash drawer in a station**: two optional drawer slots, labelled by channel — **Cash drawer · Channel 1**
+  and **Cash drawer · Channel 2** (same DK port, dual-drawer Y cable). Each is filled independently; the card shows a
+  line and an **Open Drawer** button per drawer, and channel 2 opens with the StarXpand drawer channel No.2 command.
+- Channel 2 shows Open / Closed when the printer reports detailed drawer status (`DrawerDelegate.onStatusChanged`);
+  otherwise its line shows just the channel and Open Drawer still works. Channel 1 keeps following the drawer sensor.
+- Offered on every DK-port printer (mC-Print2/3, mC-Label2/3, TSP100 family, TSP650II, TSP700II, TSP800II, SP700,
+  TUP500). mPOP (built-in drawer), mobile printers and kiosks have no second drawer.
+
+- **mC-Connect Drawer** (MCD10UEWB, part 39700000) in the Cash Drawers catalog (photo, part numbers, features). In
+  Trade Show it's its own row: **Connect** searches LAN / Bluetooth LE / USB, pairs without a test print (it can't
+  print), and holds the connection (auto-reconnect 2 / 4 / 8 s, reconnects when Trade Show opens; Disconnect keeps the
+  pairing). While connected the row lists each drawer plugged into it (channels 1–4) with Open / Closed and its own
+  **Open Drawer**; drawers plugged in or out later appear / disappear (drawer status events plus a 3 s status poll).
+  Uses react-native-star-io10's `mC_Connect_Drawer` model and drawer channels No.1–No.4.
+
+### Changed
+- Trade-show storage schema v4 (adds a station's `drawer2ItemId` and items' `drawerAutoConnect`); existing stations
+  keep their drawer as channel 1.
+
 ## 2.2.0 — 2026-09-25
 
 ### Added

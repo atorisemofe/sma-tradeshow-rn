@@ -25,6 +25,7 @@ import { TradeShowCategoryScreen } from '../src/screens/TradeShowCategoryScreen'
 import { TradeShowMainScreen } from '../src/screens/TradeShowMainScreen';
 import { StationEditorScreen } from '../src/screens/StationEditorScreen';
 import { StationCard } from '../src/components/StationCard';
+import { TradeShowRow } from '../src/components/TradeShowRow';
 import { StationSlotPicker } from '../src/components/StationSlotPicker';
 import { getProductById } from '../src/data/catalog';
 import { useTradeShowStore } from '../src/store/tradeShowStore';
@@ -358,6 +359,29 @@ describe('screen smoke tests', () => {
     expect(allText(main.renderer)).toContain('Scale Output');
   });
 
+  it('Trade show shows an mC-Connect Drawer row (Connect, no Test Print)', async () => {
+    const product = getProductById('cashdrawers/mC-Connect Drawer');
+    let id = '';
+    await ReactTestRenderer.act(async () => {
+      if (product) {
+        id = useTradeShowStore.getState().addProduct(product);
+      }
+    });
+    const main = await render(TradeShowMainScreen);
+    const row = main.renderer.root
+      .findAllByType(TradeShowRow)
+      .find(node => node.props.item.id === id);
+    expect(row?.props.presentation).toMatchObject({
+      typeLabel: 'Cash Drawer Controller',
+      connectionLabel: 'Not paired',
+      showPrintButton: false,
+    });
+    await ReactTestRenderer.act(async () => {
+      main.renderer.unmount();
+      useTradeShowStore.getState().removeItem(id);
+    });
+  });
+
   it('Trade show rows swipe to Delete (no Edit button in the header)', async () => {
     const main = await render(TradeShowMainScreen);
     const text = allText(main.renderer);
@@ -407,6 +431,24 @@ describe('screen smoke tests', () => {
     const pickedText = allText(editor.renderer);
     expect(pickedText).toContain('TSP143IV');
     expect(pickedText).not.toContain('Choose a printer first');
+    // Two optional drawer slots, labelled by channel.
+    expect(pickedText).toContain('CASH DRAWER · CHANNEL 1');
+    expect(pickedText).toContain('CASH DRAWER · CHANNEL 2');
+    await ReactTestRenderer.act(async () => {
+      editor.renderer.root
+        .findAllByType(AppButton)
+        .filter(button => button.props.label === 'Choose…')[1]
+        ?.props.onPress();
+    });
+    expect(editor.renderer.root.findByType(StationSlotPicker).props.title).toBe(
+      'Choose the cash drawer (channel 2)',
+    );
+    await ReactTestRenderer.act(async () => {
+      if (drawer) {
+        editor.renderer.root.findByType(StationSlotPicker).props.onPickProduct(drawer);
+      }
+    });
+    expect(allText(editor.renderer)).toContain('Opens with drawer channel 2');
     await ReactTestRenderer.act(async () => editor.renderer.unmount());
 
     await ReactTestRenderer.act(async () => {
@@ -415,6 +457,7 @@ describe('screen smoke tests', () => {
         name: 'Front counter',
         printerItemId: 'printers/mC-Print3',
         drawerItemId: 'cashdrawers/Value Series Cash Drawer - CD3',
+        drawer2ItemId: null,
         scannerItemId: 'scanners/BSD-40U Desktop 1D/2D Barcode Scanner',
         scannerMode: 'printer',
         autoConnect: false,

@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useReorderableDrag } from 'react-native-reorderable-list';
 import { iconImages } from '../assets/images';
 import { strings } from '../i18n/strings';
+import type { DrawerChannel } from '../types/printer';
 import type { TradeShowItem } from '../types/tradeShow';
 import type { TradeShowRowPresentation } from '../utils/tradeShowRow';
 import { colors, fontSize, fontWeight, radius, sizes, spacing } from '../theme/theme';
@@ -15,7 +16,8 @@ export interface TradeShowRowProps {
   onInfo: (item: TradeShowItem) => void;
   onConnectToggle: (item: TradeShowItem) => void;
   onTestPrint: (item: TradeShowItem) => void;
-  onOpenDrawer: (item: TradeShowItem) => void;
+  /** Opens a drawer: the CD5 itself (channel 1) or one of an mC-Connect Drawer's channels. */
+  onOpenDrawer: (item: TradeShowItem, channel: DrawerChannel) => void;
   onScaleOutput: (item: TradeShowItem) => void;
   onScannerOutput: (item: TradeShowItem) => void;
   onDeviceStatus: (item: TradeShowItem) => void;
@@ -106,7 +108,7 @@ export function TradeShowRow({
             <AppButton
               label={strings.tradeShow.openDrawer}
               disabled={!presentation.openDrawerEnabled}
-              onPress={() => onOpenDrawer(item)}
+              onPress={() => onOpenDrawer(item, 1)}
               style={styles.actionButton}
             />
           ) : null}
@@ -135,6 +137,22 @@ export function TradeShowRow({
             />
           ) : null}
         </View>
+
+        {presentation.drawerLines.map(line => (
+          <View key={line.channel} style={styles.drawerLine}>
+            <View style={styles.drawerText}>
+              <Text style={styles.drawerName}>{line.name}</Text>
+              <Text style={[styles.drawerDetail, drawerToneStyles[line.tone]]}>{line.detail}</Text>
+            </View>
+            <AppButton
+              label={strings.tradeShow.openDrawer}
+              accessibilityLabel={`${strings.tradeShow.openDrawer}: ${line.name}`}
+              disabled={!line.openEnabled}
+              onPress={() => onOpenDrawer(item, line.channel)}
+              style={styles.actionButton}
+            />
+          </View>
+        ))}
       </View>
 
       <Pressable
@@ -156,6 +174,15 @@ const toneStyles = StyleSheet.create<
   connected: { color: colors.success },
   pending: { color: colors.textSecondary },
   disconnected: { color: colors.danger },
+});
+
+const drawerToneStyles = StyleSheet.create<
+  Record<TradeShowRowPresentation['drawerLines'][number]['tone'], { color: string }>
+>({
+  // Same colours as a station's drawer lines.
+  connected: { color: colors.successDark },
+  pending: { color: colors.textSecondary },
+  neutral: { color: colors.textSecondary },
 });
 
 const styles = StyleSheet.create({
@@ -197,6 +224,17 @@ const styles = StyleSheet.create({
   },
   actions: { flexDirection: 'row', marginTop: spacing.xl, gap: spacing.lg },
   actionButton: { minWidth: sizes.actionButtonWidth },
+  drawerLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: spacing.md,
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.separator,
+  },
+  drawerText: { flex: 1 },
+  drawerName: { color: colors.textPrimary, fontSize: fontSize.lg, fontWeight: fontWeight.medium },
+  drawerDetail: { fontSize: fontSize.sm, marginTop: spacing.xxs },
   handle: { paddingHorizontal: spacing.sm, alignSelf: 'stretch', justifyContent: 'center' },
   handleGlyph: { color: colors.disabled, fontSize: sizes.dragHandle },
 });

@@ -1,4 +1,5 @@
 import { strings } from '../i18n/strings';
+import type { DrawerChannel } from '../types/printer';
 import type { ConnectionStatus } from '../types/scanner';
 import type { Station, StationLinkState, StationLinkStatus } from '../types/station';
 import type { TradeShowItem } from '../types/tradeShow';
@@ -20,8 +21,13 @@ export interface StationPrinterLine {
 export interface StationDrawerLine {
   /** The drawer product, or `null` for the mPOP's built-in drawer. */
   item: TradeShowItem | null;
+  /** Drawer channel its Open button fires. */
+  channel: DrawerChannel;
   name: string;
-  /** "DK port 1 · Closed", "Built-in · Open", …; the state part only while connected. */
+  /**
+   * "DK port · Channel 1 · Closed", "Built-in · Open", …; the state part only while connected and
+   * reported by the printer (channel 2 needs detailed drawer status).
+   */
   detail: string;
   tone: Tone;
   openEnabled: boolean;
@@ -46,7 +52,8 @@ export interface StationCardPresentation {
   isActive: boolean;
   connectLabel: string;
   printer: StationPrinterLine | null;
-  drawer: StationDrawerLine | null;
+  /** Cash drawers in channel order (0–2 lines). */
+  drawers: StationDrawerLine[];
   scanner: StationScannerLine | null;
 }
 
@@ -116,29 +123,40 @@ export function getStationCardPresentation(
       }
     : null;
 
-  const drawerState =
-    connected && state.drawerOpen !== null
-      ? state.drawerOpen
+  const drawerStateLabel = (open: boolean | null): string | null =>
+    connected && open !== null
+      ? open
         ? strings.stations.drawerOpen
         : strings.stations.drawerClosed
       : null;
+  const drawerLine = (
+    item: TradeShowItem | null,
+    channel: DrawerChannel,
+    open: boolean | null,
+    builtIn: boolean,
+  ): StationDrawerLine => {
+    const stateLabel = drawerStateLabel(open);
+    return {
+      item,
+      channel,
+      name: item?.name ?? strings.stations.builtInDrawer,
+      detail: [builtIn ? strings.stations.builtIn : strings.stations.dkChannel(channel), stateLabel]
+        .filter(Boolean)
+        .join(' · '),
+      tone: stateLabel === null ? 'neutral' : open ? 'pending' : 'connected',
+      openEnabled: connected,
+    };
+  };
   const builtIn = printerItem !== null && hasBuiltInStationDrawer(printerItem);
   const drawerItem = station.drawerItemId ? byId.get(station.drawerItemId) ?? null : null;
-  const drawer: StationDrawerLine | null =
-    drawerItem || builtIn
-      ? {
-          item: drawerItem,
-          name: drawerItem?.name ?? strings.stations.builtInDrawer,
-          detail: [
-            builtIn && !drawerItem ? strings.stations.builtIn : strings.stations.dkPort1,
-            drawerState,
-          ]
-            .filter(Boolean)
-            .join(' · '),
-          tone: drawerState === null ? 'neutral' : state.drawerOpen ? 'pending' : 'connected',
-          openEnabled: connected,
-        }
-      : null;
+  const drawer2Item = station.drawer2ItemId ? byId.get(station.drawer2ItemId) ?? null : null;
+  const drawers: StationDrawerLine[] = [];
+  if (drawerItem || builtIn) {
+    drawers.push(drawerLine(drawerItem, 1, state.drawerOpen, builtIn && !drawerItem));
+  }
+  if (drawer2Item) {
+    drawers.push(drawerLine(drawer2Item, 2, state.drawer2Open, false));
+  }
 
   const scannerItem = station.scannerItemId ? byId.get(station.scannerItemId) ?? null : null;
   let scanner: StationScannerLine | null = null;
@@ -183,7 +201,7 @@ export function getStationCardPresentation(
     isActive,
     connectLabel: isActive ? strings.tradeShow.disconnect : strings.tradeShow.connect,
     printer,
-    drawer,
+    drawers,
     scanner,
   };
 }

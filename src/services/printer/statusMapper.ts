@@ -33,10 +33,14 @@ export function mapStatus(status: StarPrinterStatus): PrinterStatusSnapshot {
     paperPresent: detail.paperPresent ?? undefined,
     drawer1OpenCloseSignal: detail.drawer1OpenCloseSignal ?? undefined,
     drawer2OpenCloseSignal: detail.drawer2OpenCloseSignal ?? undefined,
+    drawer3OpenCloseSignal: detail.drawer3OpenCloseSignal ?? undefined,
+    drawer4OpenCloseSignal: detail.drawer4OpenCloseSignal ?? undefined,
     drawer1OpenedMethod: mapOpenedMethod(detail.drawer1OpenedMethod ?? undefined),
     drawer2OpenedMethod: mapOpenedMethod(detail.drawer2OpenedMethod ?? undefined),
     externalDevice1Connected: detail.externalDevice1Connected ?? undefined,
     externalDevice2Connected: detail.externalDevice2Connected ?? undefined,
+    externalDevice3Connected: detail.externalDevice3Connected ?? undefined,
+    externalDevice4Connected: detail.externalDevice4Connected ?? undefined,
     detectedPaperWidth: detail.detectedPaperWidth ?? undefined,
   };
 }

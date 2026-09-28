@@ -51,6 +51,8 @@ interface TradeShowState {
   forgetScanner: (itemId: string) => void;
   /** Turns auto-connect for an item's paired scanner on/off (Disconnect keeps the pairing). */
   setScannerAutoConnect: (itemId: string, autoConnect: boolean) => void;
+  /** Turns auto-connect for an mC-Connect Drawer row on/off (Disconnect keeps the pairing). */
+  setDrawerAutoConnect: (itemId: string, autoConnect: boolean) => void;
   /**
    * Creates or updates a station. `changes.newItems` (products picked from the catalog in the
    * editor) are added first; `changes.removeItemIds` (products the station no longer uses) are
@@ -80,6 +82,7 @@ function stationsWithoutItem(stations: readonly Station[], itemId: string): Stat
     .map(station => ({
       ...station,
       drawerItemId: station.drawerItemId === itemId ? null : station.drawerItemId,
+      drawer2ItemId: station.drawer2ItemId === itemId ? null : station.drawer2ItemId,
       scannerItemId: station.scannerItemId === itemId ? null : station.scannerItemId,
     }));
 }
@@ -114,6 +117,7 @@ function toItem(product: CatalogEntry, id: string): TradeShowItem {
     scaleAutoConnect: false,
     scanner: null,
     scannerAutoConnect: false,
+    drawerAutoConnect: false,
   };
 }
 
@@ -162,7 +166,17 @@ export const useTradeShowStore = create<TradeShowState>()(
 
       assignPrinter: (itemId, printer) =>
         set(state => ({
-          items: state.items.map(item => (item.id === itemId ? { ...item, printer } : item)),
+          items: state.items.map(item =>
+            item.id === itemId
+              ? {
+                  ...item,
+                  printer,
+                  // A newly paired mC-Connect Drawer connects (and stays connected) right away.
+                  drawerAutoConnect:
+                    item.kind === 'drawerController' ? true : item.drawerAutoConnect,
+                }
+              : item,
+          ),
         })),
 
       disconnectPrinter: itemId =>
@@ -205,6 +219,13 @@ export const useTradeShowStore = create<TradeShowState>()(
         set(state => ({
           items: state.items.map(item =>
             item.id === itemId ? { ...item, scanner: null, scannerAutoConnect: false } : item,
+          ),
+        })),
+
+      setDrawerAutoConnect: (itemId, autoConnect) =>
+        set(state => ({
+          items: state.items.map(item =>
+            item.id === itemId ? { ...item, drawerAutoConnect: autoConnect } : item,
           ),
         })),
 
@@ -291,8 +312,10 @@ export const useTradeShowStore = create<TradeShowState>()(
     }),
     {
       name: appConfig.storage.tradeShowKey,
-      // v2 (app 2.0) added `scale` to items; v3 (2.2) added `stations`. `merge` fills both for old data.
-      version: 3,
+      // v2 (app 2.0) added `scale` to items; v3 (2.2) added `stations`; v4 (2.3) added the stations'
+      // second drawer (`drawer2ItemId`) and items' `drawerAutoConnect` (mC-Connect Drawer). `merge`
+      // fills all of them for old data.
+      version: 4,
       migrate: persisted => persisted as Pick<TradeShowState, 'items' | 'stations'>,
       storage: persistStorage,
       partialize: state => ({ items: state.items, stations: state.stations }),
@@ -325,6 +348,7 @@ export const useTradeShowStore = create<TradeShowState>()(
           stations.push({
             ...station,
             drawerItemId: claim(station.drawerItemId),
+            drawer2ItemId: claim(station.drawer2ItemId),
             scannerItemId: claim(station.scannerItemId),
             scannerMode: station.scannerMode === 'printer' ? 'printer' : 'direct',
             autoConnect: station.autoConnect ?? false,
@@ -341,6 +365,7 @@ export const useTradeShowStore = create<TradeShowState>()(
               scaleAutoConnect: item.scaleAutoConnect ?? (item.scale ?? null) !== null,
               scanner: item.scanner ?? null,
               scannerAutoConnect: item.scannerAutoConnect ?? false,
+              drawerAutoConnect: item.drawerAutoConnect ?? false,
             })),
         };
       },

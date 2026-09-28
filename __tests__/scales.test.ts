@@ -280,6 +280,7 @@ describe('scale trade-show rows', () => {
     scaleAutoConnect: false,
     scanner: null,
     scannerAutoConnect: false,
+    drawerAutoConnect: false,
   };
 
   it('unpaired: Connect enabled, Scale Output disabled, no v2 note', () => {

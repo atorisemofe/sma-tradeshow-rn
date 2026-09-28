@@ -43,7 +43,8 @@ export type PrinterModelId =
   | 'TUP500'
   | 'SK1_2xx'
   | 'SK1_3xx'
-  | 'CD5';
+  | 'CD5'
+  | 'mC_Connect_Drawer';
 
 /**
  * Everything needed to reconnect to a printer later. Persisted in the trade-show store.
@@ -75,10 +76,15 @@ export interface PrinterStatusSnapshot {
   paperPresent: boolean | undefined;
   drawer1OpenCloseSignal: boolean | undefined;
   drawer2OpenCloseSignal: boolean | undefined;
+  /** Channels 3 and 4: mC-Connect Drawer only. */
+  drawer3OpenCloseSignal: boolean | undefined;
+  drawer4OpenCloseSignal: boolean | undefined;
   drawer1OpenedMethod: DrawerOpenedMethod | undefined;
   drawer2OpenedMethod: DrawerOpenedMethod | undefined;
   externalDevice1Connected: boolean | undefined;
   externalDevice2Connected: boolean | undefined;
+  externalDevice3Connected: boolean | undefined;
+  externalDevice4Connected: boolean | undefined;
   /** Raw value reported by the SDK (see `utils/paperWidth.ts`). */
   detectedPaperWidth: number | undefined;
 }
@@ -117,7 +123,8 @@ export type ReceiptLayout = 'threeInch' | 'twoInch' | 'label39mm' | 'label25mm';
 export type PrintJob = { kind: 'sampleReceipt'; receipt: ReceiptType } | { kind: 'connectionTest' };
 
 /** External device / cash drawer port on the printer. */
-export type DrawerChannel = 1 | 2;
+/** Drawer channel: 1–2 on a printer's DK port, 1–4 on an mC-Connect Drawer. */
+export type DrawerChannel = 1 | 2 | 3 | 4;
 
 /** Result of opening a held printer connection. */
 export interface PrinterSessionInfo {
@@ -131,11 +138,37 @@ export interface PrinterSessionInfo {
  * Events of a held printer connection (stations, v2.2). Called from SDK callbacks; handlers must not
  * throw.
  */
+/**
+ * Per-channel drawer signals from the detailed drawer status (index 0 = channel 1). A value is
+ * `undefined` when the device doesn't report it.
+ */
+export interface DrawerDetailSignals {
+  /** Drawer open/close signal per channel. */
+  open: readonly [
+    boolean | undefined,
+    boolean | undefined,
+    boolean | undefined,
+    boolean | undefined,
+  ];
+  /** A drawer is plugged into that channel's port (external device connected). */
+  connected: readonly [
+    boolean | undefined,
+    boolean | undefined,
+    boolean | undefined,
+    boolean | undefined,
+  ];
+}
+
 export interface PrinterSessionEvents {
   /** The connection dropped (the session is already closed when this is called). */
   onConnectionLost: (error: PrinterError) => void;
   /** Cash drawer open/close signal changed (`true` = open, as reported by the printer). */
   onDrawerSignal: (open: boolean) => void;
+  /**
+   * Detailed drawer status changed (models that report it). A signal is `undefined` when the
+   * printer doesn't report that drawer.
+   */
+  onDrawerDetail: (detail: DrawerDetailSignals) => void;
   /** A USB input device (scanner) was plugged into / unplugged from the printer. */
   onInputDeviceConnected: () => void;
   onInputDeviceDisconnected: () => void;

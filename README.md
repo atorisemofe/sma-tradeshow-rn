@@ -152,13 +152,15 @@ StarIO10 sends some diagnostic information to Star Micronics during certain API 
 - **Vendored Android SDK patches:** three small fixes marked `[SMA patch]` (see `android/starscan/README.md`): explicit
   PendingIntent (Android 14 crash), open only the chosen device, and stop a leaked timer thread on close.
 
-### Stations (v2.2) — printer + cash drawer + scanner
+### Stations (v2.2) — printer + cash drawers + scanner
 
-A **station** groups the devices on one counter: a **printer** (required), a **cash drawer** cabled to the printer's
-**DK port 1** (optional; the mPOP's built-in drawer is used automatically) and a **scanner** (optional). While the
+A **station** groups the devices on one counter: a **printer** (required), up to **two cash drawers** on the printer's
+**DK port** — **Channel 1** and **Channel 2** (v2.3; each optional, the second on a dual-drawer Y cable; the mPOP's
+built-in drawer is used automatically) — and a **scanner** (optional). While the
 station is connected the app **holds the printer connection open**, so:
 
-- the drawer's **Open / Closed** state updates live, and **Open Drawer** opens it without printing;
+- the channel 1 drawer's **Open / Closed** state updates live, and each drawer's **Open Drawer** opens it without
+  printing (channel 2 shows its state only on printers that report detailed drawer status);
 - a USB scanner **plugged into the printer** sends its scans to **Scanner Output** (StarXpand input device) — on
   mC-Print2, mC-Print3, mPOP, mC-Label2, mC-Label3, TSP100IV and TSP100IV SK, over LAN, Bluetooth or USB, on iPad and
   Android (this is also how a USB scanner works with an iPad);
@@ -182,6 +184,20 @@ keeps the printer pairing. **Edit Station** changes slots, renames, forgets the 
 
 Code: `services/stations/StationConnectionManager.ts` (held links), `PrinterService.openSession/closeSession`,
 `utils/stations.ts` (capabilities, list order), `components/StationCard.tsx`, `screens/StationEditorScreen.tsx`.
+
+### mC-Connect Drawer (v2.3) — networked controller for up to four drawers
+
+The **mC-Connect Drawer** (Cash Drawers catalog) connects the app directly to cash drawers, without a printer. Its
+Trade Show row: **Connect** runs the device search (LAN / Wireless LAN, Bluetooth LE, USB; the model must be
+`mC_Connect_Drawer`), pairs it without printing, and then **holds the connection** like a station (auto-reconnect,
+reconnect when Trade Show opens; **Disconnect** keeps the pairing, remove the row to forget it). While connected the row
+shows one line per **drawer plugged into it** — Drawer 1–4 = drawer channels 1–4, with Open / Closed when reported —
+each with its own **Open Drawer**. Drawers plugged in or unplugged later show up / disappear (detailed drawer status
+events, plus a status read every 3 s). If the device doesn't report which ports are in use, all four are listed.
+It is a standalone row for now (not a station slot).
+
+Code: `drawerControllerConnections` in `services/stations/StationConnectionManager.ts`, `utils/drawerPorts.ts`,
+`utils/tradeShowRow.ts` (`drawerLines`), `components/TradeShowRow.tsx`.
 
 ## 4. Project structure
 
@@ -319,6 +335,27 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 - [ ] Pair a second mC-Print3 copy to the printer another copy uses → "Already Paired" warning; Cancel keeps things as they were.
 - [ ] A standalone paired row shows under "From your list"; picking it moves it (still paired) into the station.
 - [ ] Delete a station → its products are removed too; swapping a slot's product removes the old one.
+
+**Second cash drawer (v2.3)**
+
+- [ ] Station with CD3 on Channel 1 and a second CD3 on Channel 2 (Y cable on the DK port): each Open Drawer pops the
+  right drawer. Repeat on mC-Print3, TSP100IV, mC-Label3, mC-Label2 and one older model (TSP650II / SP700).
+- [ ] Channel 2 line: Open / Closed appears only if the printer reports it; otherwise "DK port · Channel 2" and Open
+  still works. Opening channel 1 by hand still flips its Open / Closed.
+- [ ] Only Channel 2 filled (Channel 1 empty) → the card shows one drawer line that opens channel 2.
+- [ ] Switch the station printer to an SM-L200 or mPOP → both drawer slots go (mPOP shows the built-in drawer); Save
+  removes the old drawers.
+- [ ] Existing stations from 2.2 open with their drawer on Channel 1 and an empty Channel 2.
+
+**mC-Connect Drawer (v2.3)**
+
+- [ ] Add it from Cash Drawers → Connect → the search lists it over LAN, Bluetooth LE and USB (iPad and Android);
+  picking a printer instead shows "Device Setting Mismatch". Pairing prints nothing and the row shows Connected.
+- [ ] With drawers on some ports, only those drawers are listed; each Open Drawer pops the right drawer (channels 1–4).
+- [ ] Plug a drawer in / unplug one while connected → its line appears / disappears within a few seconds.
+- [ ] Open a drawer by hand → its line flips to Open, then Closed when shut.
+- [ ] Power it off → Reconnecting…, then Connected when it's back; leave and reopen Trade Show → it reconnects;
+  Disconnect → stays disconnected (still paired) until Connect.
 
 ## 7. Known follow-ups
 

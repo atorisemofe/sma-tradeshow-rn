@@ -34,6 +34,7 @@ const MODEL_IDS: readonly PrinterModelId[] = [
   'SK1_2xx',
   'SK1_3xx',
   'CD5',
+  'mC_Connect_Drawer',
 ];
 
 /** Human-readable model names shown in lists and on receipts. */
@@ -71,6 +72,7 @@ const DISPLAY_NAMES: Record<PrinterModelId, string> = {
   SK1_2xx: 'SK1-2xx',
   SK1_3xx: 'SK1-3xx',
   CD5: 'CD5',
+  mC_Connect_Drawer: 'mC-Connect Drawer',
 };
 
 /**
@@ -101,6 +103,7 @@ const CATALOG_MATCHES: Partial<Record<PrinterModelId, readonly string[]>> = {
   SK1_2xx: ['SK1-211', 'SK1-221'],
   SK1_3xx: ['SK1-311', 'SK1-311 SK Linerless Label', 'SK1-321'],
   CD5: ['Max Series Cash Drawers - CD5'],
+  mC_Connect_Drawer: ['mC-Connect Drawer'],
 };
 
 /** Models with a 2-inch (58 mm) print head. mC-Label2 added vs. the Swift list (max width 2"). */

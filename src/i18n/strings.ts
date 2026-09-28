@@ -109,6 +109,12 @@ export const strings = {
     openDrawer: 'Open Drawer',
     openingDrawer: 'Opening drawer…',
     drawerViaPrinterNote: 'On iPad, open this drawer through a connected printer',
+    // mC-Connect Drawer (v2.3)
+    drawerControllerType: 'Cash Drawer Controller',
+    drawerPortName: (channel: number) => `Drawer ${channel}`,
+    drawerPortChannel: (channel: number) => `Channel ${channel}`,
+    noDrawersPlugged: 'Plug a cash drawer into the mC-Connect Drawer',
+    drawerPortsNote: 'Connect to see the drawers plugged into it',
   },
   stations: {
     defaultName: 'Station',
@@ -120,7 +126,7 @@ export const strings = {
     printerNotPaired: 'Printer not paired',
     pairPrinter: 'Pair Printer',
     pair: 'Pair',
-    dkPort1: 'DK port 1',
+    dkChannel: (channel: number) => `DK port · Channel ${channel}`,
     builtIn: 'Built-in',
     builtInDrawer: 'Built-in cash drawer',
     drawerOpen: 'Open',
@@ -139,6 +145,7 @@ export const strings = {
     nameLabel: 'Name',
     printerSlot: 'PRINTER',
     drawerSlot: 'CASH DRAWER',
+    drawerChannelSlot: (channel: number) => `CASH DRAWER · CHANNEL ${channel}`,
     scannerSlot: 'SCANNER',
     required: 'Required',
     optional: 'Optional',
@@ -151,13 +158,16 @@ export const strings = {
     pairedScanner: 'Paired',
     chooseTitle: {
       printer: 'Choose the station printer',
-      drawer: 'Choose the cash drawer',
+      drawer: 'Choose the cash drawer (channel 1)',
+      drawer2: 'Choose the cash drawer (channel 2)',
       scanner: 'Choose the scanner',
     },
     choosePrinterFirst: 'Choose a printer first',
     noDkPort: 'This printer has no cash drawer (DK) port',
     builtInNote: 'The mPOP has a built-in cash drawer — nothing to add.',
-    dkPortNote: 'Cable the drawer to the printer’s DK port (port 1).',
+    dkPortNote: 'Cable the drawer to the printer’s DK port. Opens with drawer channel 1.',
+    dkPort2Note:
+      'Cable it to the same DK port with a dual-drawer (Y) cable. Opens with drawer channel 2.',
     scannerMode: 'Connection',
     modeViaPrinter: 'Via printer',
     modeDirect: 'Direct',
@@ -362,6 +372,8 @@ export const strings = {
       'The scanner will be disconnected but stays paired with this product. Tap Connect to reconnect.',
     disconnectScaleMessage:
       'The scale will be disconnected but stays paired with this product. Tap Connect to reconnect.',
+    disconnectDrawerControllerMessage:
+      'The mC-Connect Drawer will be disconnected but stays paired with this product. Tap Connect to reconnect.',
     disconnectConfirm: 'Disconnect',
     exitTradeShowTitle: 'Exit Tradeshow Mode',
     exitTradeShowMessage:

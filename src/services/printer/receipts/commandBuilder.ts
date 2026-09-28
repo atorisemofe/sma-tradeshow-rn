@@ -113,10 +113,15 @@ function appendBlock(printer: StarXpandCommand.PrinterBuilder, block: ReceiptBlo
   }
 }
 
+const DRAWER_CHANNEL: Record<DrawerChannel, StarXpandCommand.Drawer.Channel> = {
+  1: StarXpandCommand.Drawer.Channel.No1,
+  2: StarXpandCommand.Drawer.Channel.No2,
+  3: StarXpandCommand.Drawer.Channel.No3,
+  4: StarXpandCommand.Drawer.Channel.No4,
+};
+
 function drawerParameter(channel: DrawerChannel): StarXpandCommand.Drawer.OpenParameter {
-  return new StarXpandCommand.Drawer.OpenParameter().setChannel(
-    channel === 1 ? StarXpandCommand.Drawer.Channel.No1 : StarXpandCommand.Drawer.Channel.No2,
-  );
+  return new StarXpandCommand.Drawer.OpenParameter().setChannel(DRAWER_CHANNEL[channel]);
 }
 
 /** How a document should be rendered for the connected printer. */

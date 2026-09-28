@@ -15,7 +15,8 @@ export interface PrinterConnectionFlow {
   /**
    * Full "pick a printer" flow from SearchViewController:
    * confirm model → check it matches the product → connect + print "Success!" → save.
-   * Cash drawer rows (CD5 over USB on Android) are verified without printing or opening the drawer.
+   * Cash drawer rows (CD5 over USB on Android, mC-Connect Drawer) are verified without printing or
+   * opening a drawer.
    * @returns `true` when the printer was connected and saved.
    */
   selectPrinter: (printer: PrinterDescriptor) => Promise<boolean>;
@@ -32,7 +33,8 @@ export function usePrinterConnectionFlow(itemId: string): PrinterConnectionFlow 
       if (!item) {
         return false;
       }
-      const isDrawer = item.kind === 'cashDrawer';
+      // Drawers (CD5 over USB, mC-Connect Drawer) are verified without printing: they can't print.
+      const isDrawer = item.kind === 'cashDrawer' || item.kind === 'drawerController';
       const modelName = getModelDisplayName(printer.model);
       const confirmed = await confirmAlert({
         title: strings.printerSearch.confirmTitle,

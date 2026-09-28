@@ -38,7 +38,15 @@ export interface FeaturesData {
 }
 
 /** High-level device kind derived from a product's category/type. Drives trade-show row actions. */
-export type DeviceKind = 'printer' | 'kioskPrinter' | 'cashDrawer' | 'scale' | 'stand' | 'scanner';
+export type DeviceKind =
+  | 'printer'
+  | 'kioskPrinter'
+  | 'cashDrawer'
+  /** mC-Connect Drawer: a networked controller for up to four cash drawers (v2.3). */
+  | 'drawerController'
+  | 'scale'
+  | 'stand'
+  | 'scanner';
 
 /** A catalog product enriched with its category and a stable id (`<category>/<item>`). */
 export interface CatalogEntry extends CatalogProduct {

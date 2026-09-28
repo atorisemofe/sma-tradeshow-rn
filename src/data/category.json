@@ -1152,6 +1152,24 @@
       "type": "Cash Drawer",
       "tagline": "Extra Reliable for Cash-Heavy Environments",
       "description": "The CD5 Max Series cash drawers deliver secure, high-performance cash management built for businesses handling large transaction volumes. Designed with durable all-steel construction and backed by 5-year warranties, these heavy-duty cash drawers are engineered for demanding retail, grocery, and hospitality environments."
+    },
+    {
+      "image": "cashdrawer-mc-connect-1",
+      "item": "mC-Connect Drawer",
+      "model": {
+        "modelName": [
+          "MCD10UEWB BK"
+        ],
+        "modelNumber": [
+          "39700000"
+        ],
+        "modelDescription": [
+          "mC-Connect Drawer, Black, Cash Drawer Controller, USB-C, Ethernet, WLAN, Bluetooth LE 5.0, Up to 4 Cash Drawers"
+        ]
+      },
+      "type": "Cash Drawer",
+      "tagline": "Direct Cash Drawer Control for Modern POS",
+      "description": "The mC-Connect Drawer adds USB, Ethernet, Wireless LAN and Bluetooth LE 5.0 connectivity to compatible cash drawers with standard RJ-12 connections, so a POS, tablet or mobile device can open them directly, without a printer. It controls up to four drawers for shared tills and multi-lane checkouts, manages power to prevent failed opens, and mounts magnetically."
     }
   ],
   "scales": [
