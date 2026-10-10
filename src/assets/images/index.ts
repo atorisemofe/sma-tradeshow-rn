@@ -24,6 +24,7 @@ const productImages: Readonly<Record<string, ImageSourcePropType>> = {
   'scale-mg-t30-1': require('./products/scale-mg-t30-1.jpg'),
   'scanner-bsd-40u-1': require('./products/scanner-bsd-40u-1.jpg'),
   'scanner-bsd-fr4080-1': require('./products/scanner-bsd-fr4080-1.jpg'),
+  'scanner-bsh-20b-bl-1': require('./products/scanner-bsh-20b-bl-1.jpg'),
   'scanner-bsh-20u-bl-1': require('./products/scanner-bsh-20u-bl-1.jpg'),
   'scanner-bsh-32b-bl-1': require('./products/scanner-bsh-32b-bl-1.jpg'),
   'scanner-bsh-32u-bl-1': require('./products/scanner-bsh-32u-bl-1.jpg'),

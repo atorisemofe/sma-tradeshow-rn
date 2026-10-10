@@ -162,7 +162,7 @@ new service or store shape was needed. Which drawers support this lives in one s
   simulator. Android SDK is vendored as source modules with minimal, marked patches (explicit PendingIntent — the
   original crashes on Android 14 with targetSdk 34+; open only the chosen device; timer leak) plus a
   `ContextWrapper` that removes receivers the SDK leaks when an open fails.
-- **Deferred:** AIM symbology prefix, BSH-20B, HID-keyboard scanners.
+- **Deferred:** AIM symbology prefix, HID-keyboard scanners. (BSH-20B added in 2.4 on iOS; Android USB unconfirmed.)
 
 ### 16. Stations (v2.2): a held printer connection as the hub
 - **Model:** a station references trade-show items (printer required; drawer and scanner optional) and is persisted

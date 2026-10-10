@@ -3,7 +3,7 @@
  * See docs/phase3c0-scanner-sdk-analysis.md.
  */
 
-/** iOS talks to BSH-32B over BLE; Android talks to any Star USB scanner. */
+/** iOS talks to BSH-20B / BSH-32B over BLE; Android talks to any Star USB scanner. */
 export type ScannerConnectionType = 'BLE' | 'USB';
 
 /** A scanner the app can connect to (persisted on the trade-show item it is paired with). */

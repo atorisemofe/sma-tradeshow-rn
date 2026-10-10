@@ -86,8 +86,8 @@ android {
         applicationId "com.starmicronics.tradeshowsoftware_oreo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "2.3.0"
+        versionCode 6
+        versionName "2.4.0"
     }
     signingConfigs {
         debug {

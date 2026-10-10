@@ -3,7 +3,7 @@ import { ScannerAdapterBase } from './ScannerAdapterBase';
 import { ScannerAdapterError, scannerError } from './scannerErrors';
 
 /**
- * iOS (StarSCAN.framework 1.0.1, BLE only — BSH-32B):
+ * iOS (StarSCAN.framework 1.0.1, BLE only — BSH-20B, BSH-32B):
  * - No device list: pairing happens when the scanner reads the pairing barcode shown on screen, so
  *   discovery is a pairing window that resolves with the scanner that connected.
  * - The SDK reconnects known scanners by itself; the native module reports CONNECTING / CONNECTED.

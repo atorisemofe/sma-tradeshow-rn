@@ -1475,6 +1475,27 @@
       "description": "The BSH-20U is a versatile, cost-effective 1D/2D handheld USB barcode scanner equipped with a high-performance CPU. It excels in scanning high-density, high-volume, and distorted barcodes on various surfaces, including paper, uneven media, or digital displays. Designed for durability, it features an IP42-rated construction and drop-resistant housing, ensuring resilience in active business settings. It’s ideal for a range of markets like retail, hospitality, and the healthcare sector and is compatible with any POS system. It supports easy plug-and-play functionality with iOS, Android, and Windows devices. For businesses seeking advanced scanning capabilities, the BSH-20U is the efficient, reliable, and economical choice."
     },
     {
+      "image": "scanner-bsh-20b-bl-1",
+      "item": "BSH-20B Wireless 1D/2D Bluetooth Barcode Scanner",
+      "model": {
+        "modelName": [
+          "BSH-20B BLK",
+          "BSH-20B WHT"
+        ],
+        "modelNumber": [
+          "37950940",
+          "37950950"
+        ],
+        "modelDescription": [
+          "Scanner, Handheld, 1D/2D Imager, Battery Powered, Bluetooth 5.0, Black, Includes Stand and USB Charging Cable",
+          "Scanner, Handheld, 1D/2D Imager, Battery Powered, Bluetooth 5.0, White, Includes Stand and USB Charging Cable"
+        ]
+      },
+      "type": "Scanners",
+      "tagline": "Mobile Barcode Scanning Made Simple",
+      "description": "The BSH-20B is a wireless Bluetooth 1D/2D handheld barcode scanner built for retail, hospitality, inventory management and mobile POS. Staff can scan barcodes and QR codes anywhere on the counter, stockroom or sales floor without being tethered to a workstation. A high-powered CPU captures high-density barcodes on paper, uneven media or screens, and its ergonomic, IP42-rated, 1.2 m drop-resistant design stands up to busy environments. It works with iOS, Android and Windows, plugs and plays with any POS system, and pairs directly with Star's mCollection® products."
+    },
+    {
       "image": "scanner-bsh-32u-bl-1",
       "item": "BSH-32U Handheld 1D/2D USB Barcode Scanner",
       "model": {

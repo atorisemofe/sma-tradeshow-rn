@@ -4,6 +4,18 @@ All notable changes to the Star Marketing trade-show app. Versions follow [SemVe
 the same version is set in `package.json`, `android/app/build.gradle` (`versionName`) and the Xcode project
 (`MARKETING_VERSION`).
 
+## 2.4.0 — 2026-09-29
+
+### Added
+- **BSH-20B** wireless Bluetooth 1D/2D scanner in the Scanners catalog (BSH-20B BLK 37950940, BSH-20B WHT 37950950;
+  photo, features). In Trade Show it connects on iPad over Bluetooth LE like the BSH-32B (StarSCAN iOS SDK: BSH-20B and
+  BSH-32B), with the same BLE-mode + pairing-code steps, Scanner Output and station Direct mode. Android treats it like
+  the other scanners (USB); connecting over its USB charging cable is still to be confirmed on hardware.
+
+### Changed
+- iOS bundle ID is now `com.starmicronics.tradeshowsoftware-reactnative` (the `-oreo` ID belongs to another Apple
+  developer team, so it can't be used for TestFlight). Android's application ID is unchanged.
+
 ## 2.3.0 — 2026-09-26
 
 ### Added

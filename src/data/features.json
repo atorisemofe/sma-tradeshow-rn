@@ -541,6 +541,20 @@
       ]
     },
     {
+      "name": "BSH-20B Wireless 1D/2D Bluetooth Barcode Scanner",
+      "features": [
+        "Wireless Bluetooth 5.0 / Bluetooth Low Energy (BLE) scanning",
+        "High-performance CPU captures high-density 1D and 2D barcodes on paper, uneven media, or screen",
+        "Long battery life: up to 12 hours of continuous use",
+        "6 scanning modes (level, trigger, sense, continuous, pulse, batch)",
+        "Plug and play with iOS, Android, and Windows",
+        "Access to StarSCAN configuration utility for customized functionality",
+        "Ergonomic, IP42-rated design and 1.2m drop resistance",
+        "Compatible with any POS software, including Star's mCollection® products (mC-Print2/3 & mPOP®)",
+        "Scanner stand and USB charging cable included"
+      ]
+    },
+    {
       "name": "BSH-32U Handheld 1D/2D USB Barcode Scanner",
       "features": [
         "High-resolution CMOS captures high-density, high-volume, & distorted barcodes",

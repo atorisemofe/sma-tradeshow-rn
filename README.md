@@ -9,7 +9,7 @@ print Star-branded sample receipts and check live printer status.
 - **Version:** 2.0.0 (v2 adds Star MG-S / MG-T scales). See [CHANGELOG.md](CHANGELOG.md).
 - **Printer SDK:** [`react-native-star-io10`](https://github.com/star-micronics/react-native-star-io10) 1.14.0 (StarXpand SDK)
 - **Scale SDK:** StarMgsIO — iOS 1.5.3 (vendored xcframework), Android 1.5.1 (Maven `com.starmicronics:starmgsio`), bridged by app-local native modules
-- **Bundle IDs:** iOS `com.starmicronics.tradeshowsoftware-oreo` · Android `com.starmicronics.tradeshowsoftware_oreo` (see [Bundle IDs](#bundle-ids))
+- **Bundle IDs:** iOS `com.starmicronics.tradeshowsoftware-reactnative` · Android `com.starmicronics.tradeshowsoftware_oreo` (see [Bundle IDs](#bundle-ids))
 
 ---
 
@@ -131,16 +131,17 @@ StarIO10 sends some diagnostic information to Star Micronics during certain API 
 - Both native modules register as `NativeModules.StarScannerModule` and emit `ScannerBarcodeReceived`,
   `ScannerConnectionChange`, `ScannerError` and `ScannerDeviceFound` with identical payloads
   (`src/native/ScannerNativeModule.ts`; SDK comparison in `docs/phase3c0-scanner-sdk-analysis.md`).
-- **Supported models:** iOS — BSH-32B over Bluetooth LE. Android — every Star USB scanner (BSH-20U, BSD-40U, BSH-32U, and
-  the BSH-32B through its USB cradle). On iPad, USB-only scanner rows say "Connects to Android tablets over USB".
+- **Supported models:** iOS — BSH-20B and BSH-32B over Bluetooth LE (the models the StarSCAN iOS SDK supports).
+  Android — every Star USB scanner (BSH-20U, BSD-40U, BSH-32U, the BSH-32B through its USB cradle; the BSH-20B over its
+  USB cable is to be confirmed on hardware). On iPad, USB-only scanner rows say "Connects to Android tablets over USB".
 - **Pairing (iOS):** Connect first offers any scanner already paired with this iPad (one tap, no codes). Otherwise:
   step 1 shows Star's **BLE-mode setup code** (bundled at `src/assets/images/scanner/starscan-ble-mode.png`, from the
-  StarSCAN iOS SDK README) — BSH-32B scanners ship in Bluetooth keyboard (HID) mode, and the SDK only receives scans in
+  StarSCAN iOS SDK README) — BSH-20B / BSH-32B scanners ship in Bluetooth keyboard (HID) mode, and the SDK only receives scans in
   BLE mode; step 2 shows the SDK's iPad pairing code (2D Data Matrix or 1D Code 128). The SDK then reconnects by itself.
   If scans only appear when a text field has the cursor, the scanner is still in keyboard mode: scan the step 1 code.
 - **Pairing (Android):** Connect lists the plugged-in Star USB scanners; tap one and allow USB access.
 - **Scanner mode:** the USB scanner must be in **USB COM (CDC)** or **USB HID-POS** mode — not keyboard (HID-KBW) mode — to
-  talk to the SDK. The BSH-32B must be in BLE mode for the iOS SDK (step 1 of the iPad pairing screen switches it).
+  talk to the SDK. The BSH-20B / BSH-32B must be in BLE mode for the iOS SDK (step 1 of the iPad pairing screen switches it).
 - **One Star USB device at a time** on Android is safest: identical scanners share an id, and the SDK is limited to
   the chosen device only by its USB device name.
 - **Where scans go:** the Scanner Output screen shows one text box; every scan appears on its own line (no tapping, no
@@ -316,6 +317,10 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 - [ ] Unplug while connected → Connecting; plug back in → Connected again (a permission prompt may appear once).
 - [ ] With an MG-S scale or a USB printer also plugged in, the scanner still opens and the other device keeps working.
 - [ ] Barcodes with non-ASCII data (e.g. a UTF-8 QR code) decode correctly.
+- [ ] (v2.4) iPad + BSH-20B: same pairing steps as the BSH-32B (the step 1 BLE-mode code switches it), then Scanner
+  Output; also as a station's Direct scanner.
+- [ ] (v2.4) Android + BSH-20B on its USB charging cable: does Connect list it? If not, its Android row needs a
+  "Bluetooth on iPad" note instead of Connect.
 
 **Stations (v2.2)**
 
@@ -367,7 +372,7 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 - Scale output-condition settings (Android-only in the SDK) — deferred from v2.
 - Scale native modules use the legacy bridge through React Native's interop layer (ADR decision 14); migrate to a Turbo Native Module when interop is removed — only `src/native/` and the native files change.
 - Stations: two copies paired to the same physical printer can't both hold a connection (the app warns when pairing).
-- Scanners: AIM symbology prefix (symbology is `UNKNOWN` for now); BSH-20B in the catalog; scanners in HID keyboard mode
+- Scanners: AIM symbology prefix (symbology is `UNKNOWN` for now); BSH-20B over USB on Android (unconfirmed); scanners in HID keyboard mode
   are not handled by the SDK path.
 - iOS scanner Disconnect is "soft" (scans stop, the SDK keeps its pairing so Connect works without re-pairing). If the
   scanner should also drop its Bluetooth link, add a "Forget scanner" action that calls `clearConnect`.
@@ -375,7 +380,9 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 
 ## Bundle IDs
 
-The requested ID `com.starmicronics.tradeshowsoftware-oreo` is used as-is on iOS.
+iOS uses `com.starmicronics.tradeshowsoftware-reactnative` (v2.3; the original
+`com.starmicronics.tradeshowsoftware-oreo` is registered to a different Apple developer team, so it can't be used
+for TestFlight under team GREXQXP335).
 Android application IDs / Java packages **cannot contain hyphens**, so Android uses
 `com.starmicronics.tradeshowsoftware_oreo`. Change both in one place each:
 `ios/StarTradeShow.xcodeproj/project.pbxproj` (`PRODUCT_BUNDLE_IDENTIFIER`) and

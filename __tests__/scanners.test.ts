@@ -266,9 +266,10 @@ describe('scanner trade-show rows', () => {
     expect(disconnected).toMatchObject({ connectLabel: 'Connect', scannerOutputEnabled: false });
   });
 
-  it('every scanner connects on Android over USB (BSH-32B via its cradle); iPad only the BSH-32B', () => {
+  it('every scanner connects on Android over USB; on iPad only the BLE models (BSH-20B, BSH-32B)', () => {
     for (const name of [
       'BSH-32B Wireless 1D/2D Bluetooth Barcode Scanner',
+      'BSH-20B Wireless 1D/2D Bluetooth Barcode Scanner',
       'BSH-32U Handheld 1D/2D USB Barcode Scanner',
       'BSH-20U Handheld Wired USB 1D/2D Barcode Scanner',
       'BSD-40U Desktop 1D/2D Barcode Scanner',
@@ -279,6 +280,15 @@ describe('scanner trade-show rows', () => {
       });
     }
     expect(getTradeShowRowPresentation(base, 'ios').showConnectButton).toBe(true);
+    const bsh20b = { ...base, name: 'BSH-20B Wireless 1D/2D Bluetooth Barcode Scanner' };
+    expect(getTradeShowRowPresentation(bsh20b, 'ios')).toMatchObject({
+      showConnectButton: true,
+      showScannerOutputButton: true,
+      note: null,
+    });
+    const product = getProductById('scanners/BSH-20B Wireless 1D/2D Bluetooth Barcode Scanner');
+    expect(product).toMatchObject({ kind: 'scanner', image: 'scanner-bsh-20b-bl-1' });
+    expect(product?.model.modelNumber).toEqual(['37950940', '37950950']);
     const usb = { ...base, name: 'BSH-32U Handheld 1D/2D USB Barcode Scanner' };
     expect(getTradeShowRowPresentation(usb, 'ios')).toMatchObject({
       showConnectButton: false,

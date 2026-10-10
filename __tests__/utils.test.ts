@@ -60,7 +60,7 @@ describe('paper width', () => {
 describe('catalog', () => {
   it('loads every category', () => {
     expect(getProductsByCategory('printers').length).toBeGreaterThan(20);
-    expect(getProductsByCategory('scanners').length).toBe(7);
+    expect(getProductsByCategory('scanners').length).toBe(8);
   });
 
   it('treats mPOP as a printer in the cash drawer category', () => {
