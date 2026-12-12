@@ -6,6 +6,7 @@ import { LoadingOverlay } from '../components/LoadingOverlay';
 import { PrinterListItem } from '../components/PrinterListItem';
 import { useDiscoveryOutcomeAlert } from '../hooks/useDiscoveryOutcomeAlert';
 import { usePrinterConnectionFlow } from '../hooks/usePrinterConnectionFlow';
+import { usePosDeviceFlow } from '../hooks/usePosDeviceFlow';
 import { usePrinterDiscovery } from '../hooks/usePrinterDiscovery';
 import { strings } from '../i18n/strings';
 import type { RootStackScreenProps } from '../navigation/types';
@@ -16,14 +17,15 @@ type Props = RootStackScreenProps<'PrinterSearch'>;
 
 /**
  * Discovers printers on all interfaces (cash drawers: USB only) and connects the chosen one to a trade-show product
- * (SearchViewController). Discovery starts automatically; results appear as they are found.
+ * (SearchViewController) or to the POS station (printer / mC-Connect Drawer). Discovery starts automatically; results appear as they are found.
  */
 export function PrinterSearchScreen({ navigation, route }: Props): React.JSX.Element {
-  const {
-    item: tradeShowItem,
-    selectPrinter,
-    isConnecting,
-  } = usePrinterConnectionFlow(route.params.itemId);
+  const { posSlot } = route.params;
+  const tradeShowFlow = usePrinterConnectionFlow(route.params.itemId ?? '');
+  const posFlow = usePosDeviceFlow(posSlot);
+  const tradeShowItem = tradeShowFlow.item;
+  // POS Settings searches for the POS printer / mC-Connect Drawer (v2.5); otherwise a Trade Show row.
+  const { selectPrinter, isConnecting } = posSlot ? posFlow : tradeShowFlow;
   // Cash drawer rows (CD5) are only reachable over USB, so skip the slower LAN/Bluetooth search.
   const discovery = usePrinterDiscovery({
     interfaces:

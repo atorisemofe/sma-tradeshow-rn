@@ -4,6 +4,24 @@ All notable changes to the Star Marketing trade-show app. Versions follow [SemVe
 the same version is set in `package.json`, `android/app/build.gradle` (`versionName`) and the Xcode project
 (`MARKETING_VERSION`).
 
+## 2.5.0 — 2026-12-10
+
+### Added
+- **POS Shop**, a third mode from Home: a demo retail checkout. Products in four categories (Star Products, Coffee &
+  Drinks, Food & Snacks, Retail Shop) with search; tap or scan to add to the cart; pay by **Cash** (quick amounts,
+  change due) or **Credit** (simulated card approval). The receipt prints after payment; **cash always opens the cash
+  drawer, credit never does**. Void, No Sale (open drawer) and Reprint last receipt.
+- **POS Settings**: store name, receipt header, tax rate (6.625 % default), currency; a separate POS station with a
+  receipt printer, a cash drawer (printer DK port channel 1/2, or an mC-Connect Drawer channel 1–4) and a scanner
+  (via the printer, or Direct). Status, Connect / Disconnect, Test Print, Open Drawer.
+- **Barcodes** screen and printable barcode sheet: each product has an in-store EAN-13 to scan into the cart.
+  Receipts end with a Code 128 barcode of the transaction number.
+
+### Changed
+- Graphic-only printers (TSP100III series) now print Code 128 barcodes as images (drawn in the app) instead of
+  skipping them — this also affects the Trade Show sample receipts. QR codes are still skipped on these printers.
+- Home shows three tiles (Catalog, Tradeshow, POS Shop).
+
 ## 2.4.0 — 2026-09-29
 
 ### Added

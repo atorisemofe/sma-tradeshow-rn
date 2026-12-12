@@ -2,6 +2,7 @@ import { Image } from 'react-native';
 import { StarXpandCommand } from 'react-native-star-io10';
 import type { DrawerChannel } from '../../../types/printer';
 import { encodeMonoPng, toBase64 } from './raster/png';
+import { rasterizeCode128 } from './raster/barcodeRasterizer';
 import { rasterizeTextBlocks } from './raster/textRasterizer';
 import type { ReceiptAlignment, ReceiptBlock, ReceiptDocument, TextBlock } from './receiptModel';
 
@@ -133,7 +134,10 @@ export interface RenderOptions {
   textAsImage: boolean;
   /** Printable width in dots (image width when `textAsImage` is on). */
   printableDots: number;
-  /** Include barcode / QR blocks. Off for graphic-only printers, which can't print code commands. */
+  /**
+   * Include barcode / QR blocks as printer commands. Off for graphic-only printers, which can't print
+   * code commands: there barcodes are drawn as images (when `textAsImage`) and QR codes are skipped.
+   */
   includeCodes: boolean;
 }
 
@@ -171,6 +175,15 @@ export async function buildReceiptCommands(
   };
 
   for (const block of document.blocks) {
+    if (block.type === 'barcode' && !options.includeCodes && options.textAsImage) {
+      // Graphic-only printers can't print barcode commands: draw the Code 128 as an image (v2.5).
+      flushText();
+      const bitmap = rasterizeCode128(block.content, block.barDots, options.printableDots);
+      printer.actionPrintImage(
+        new StarXpandCommand.Printer.ImageParameter(toBase64(encodeMonoPng(bitmap)), bitmap.width),
+      );
+      continue;
+    }
     if ((block.type === 'barcode' || block.type === 'qrCode') && !options.includeCodes) {
       continue;
     }

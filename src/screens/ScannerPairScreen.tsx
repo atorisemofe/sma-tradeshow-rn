@@ -28,9 +28,11 @@ type BarcodeStage = 'checking' | 'paired' | 'bleMode' | 'pair';
  *   2. Step 1 of 2: Star's BLE-mode setup code (first time only; switches the scanner out of keyboard mode).
  *   3. Step 2 of 2: the SDK's iPad pairing code; the scanner connects when it reads it.
  * - Android (any Star USB scanner) and the mock: lists plugged-in scanners to tap.
- * On success the scanner is saved on the row and Scanner Output opens.
+ * On success the scanner is saved on the row and Scanner Output opens (POS: saved on the POS station,
+ * back to POS Settings).
  */
 export function ScannerPairScreen({ navigation, route }: Props): React.JSX.Element {
+  // A Trade Show scanner row, or the POS station's direct scanner (`forPos`, v2.5).
   const { itemId } = route.params;
   const { isConnecting, pair } = useScannerPairingFlow(itemId);
   const [connectError, setConnectError] = useState<ScannerError | null>(null);
@@ -43,7 +45,11 @@ export function ScannerPairScreen({ navigation, route }: Props): React.JSX.Eleme
         return;
       }
       if (!error) {
-        navigation.replace('ScannerOutput', { itemId });
+        if (itemId) {
+          navigation.replace('ScannerOutput', { itemId });
+        } else {
+          navigation.goBack();
+        }
       } else if (error.code === 'USB_PERMISSION_DENIED') {
         setConnectError(error);
       } else {

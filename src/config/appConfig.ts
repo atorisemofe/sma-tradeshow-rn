@@ -44,5 +44,7 @@ export const appConfig = {
     /** AsyncStorage database name for persisted app state. */
     databaseName: 'sma-marketing',
     tradeShowKey: 'trade-show',
+    /** POS Shop station, settings, cart and last sale (v2.5). */
+    posKey: 'pos-shop',
   },
 } as const;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { ScannerService, type ScannerState } from '../services/scanners/ScannerService';
+import { usePosStore } from '../store/posStore';
 import { useTradeShowStore } from '../store/tradeShowStore';
 import type {
   PairingCodeType,
@@ -160,10 +161,11 @@ export function usePairedScanners(): { scanners: ScannerDevice[]; isChecking: bo
 }
 
 /**
- * Connects the chosen scanner and saves it on the trade-show item.
+ * Connects the chosen scanner and saves it on the trade-show item, or as the POS station's direct
+ * scanner when `itemId` is undefined (v2.5).
  * @returns the connect error, or `null` when paired.
  */
-export function useScannerPairingFlow(itemId: string): {
+export function useScannerPairingFlow(itemId: string | undefined): {
   isConnecting: boolean;
   /** Resolves `'cancelled'` when the user backs out of the "already paired" warning. */
   pair: (device: ScannerDevice) => Promise<ScannerError | null | 'cancelled'>;
@@ -172,9 +174,16 @@ export function useScannerPairingFlow(itemId: string): {
   const [isConnecting, setIsConnecting] = useState(false);
   const pair = useCallback(
     async (device: ScannerDevice): Promise<ScannerError | null | 'cancelled'> => {
-      const { items, stations } = useTradeShowStore.getState();
-      if (!(await confirmDeviceNotInUse(items, stations, itemId, { kind: 'scanner', id: device.id }))) {
-        return 'cancelled';
+      if (itemId) {
+        const { items, stations } = useTradeShowStore.getState();
+        if (
+          !(await confirmDeviceNotInUse(items, stations, itemId, {
+            kind: 'scanner',
+            id: device.id,
+          }))
+        ) {
+          return 'cancelled';
+        }
       }
       setIsConnecting(true);
       const result = await ScannerService.connect(device);
@@ -184,7 +193,11 @@ export function useScannerPairingFlow(itemId: string): {
       if (!result.ok) {
         return result.error;
       }
-      useTradeShowStore.getState().assignScanner(itemId, device);
+      if (itemId) {
+        useTradeShowStore.getState().assignScanner(itemId, device);
+      } else {
+        usePosStore.getState().setDirectScanner(device);
+      }
       return null;
     },
     [isMounted, itemId],

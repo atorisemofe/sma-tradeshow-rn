@@ -367,3 +367,25 @@ export const drawerControllerConnections = new StationConnectionManager(printerS
   onScan: () => undefined,
   statusPollMs: 3_000,
 });
+
+/**
+ * POS Shop connections (v2.5), separate from Trade Show (which releases its own links when it
+ * closes), keyed by `POS_LINK`:
+ * - `posConnections` holds the POS printer (drawer signal, scanner via printer);
+ * - `posDrawerConnections` holds an mC-Connect Drawer when the POS drawer is on one (status poll so
+ *   its drawer ports stay current).
+ */
+export const POS_LINK = 'pos';
+
+export const posConnections = new StationConnectionManager(printerService, {
+  reconnectDelaysMs: [2_000, 4_000, 8_000],
+  scanFlushMs: 150,
+  onScan: data => ScannerService.emitExternalScan(data),
+});
+
+export const posDrawerConnections = new StationConnectionManager(printerService, {
+  reconnectDelaysMs: [2_000, 4_000, 8_000],
+  scanFlushMs: 150,
+  onScan: () => undefined,
+  statusPollMs: 3_000,
+});

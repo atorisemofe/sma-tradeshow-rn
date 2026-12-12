@@ -38,6 +38,12 @@ export const colors = {
   disabledLight: '#D1D1D6',
   gray6: '#F2F2F7',
   shadow: '#555555',
+
+  /** POS Shop placeholder tiles (items without a photo), one per section. */
+  posStar: '#17479E',
+  posDrinks: '#6F4E37',
+  posSnacks: '#C46A1A',
+  posRetail: '#2E7D6B',
 } as const;
 
 export type ColorToken = keyof typeof colors;
@@ -66,6 +72,8 @@ export const fontSize = {
   display: 40,
   /** Live weight on the Scale Output screen. */
   weight: 96,
+  /** Amount due / change due on the POS checkout. */
+  posAmount: 64,
 } as const;
 
 export const fontWeight = {
@@ -112,7 +120,8 @@ export const sizes = {
   splashTagline: { width: 385, height: 50 },
   homeBackgroundLogo: { width: 491, height: 471 },
   homeHeaderTop: 110,
-  homeTileGap: 175,
+  /** Gap between the three Home tiles (fits 1080-pt-wide iPads in landscape). */
+  homeTileGap: 80,
   sheetWidth: 360,
   menuWidth: 320,
   dropdownMinWidth: 220,
@@ -128,6 +137,16 @@ export const sizes = {
   swipeActionWidth: 128,
   pairingCode128: { width: 640, height: 170 },
   scannerFieldWidth: 420,
+  /** POS Shop (v2.5). */
+  posCartWidth: 420,
+  posTileImage: 120,
+  posStatusDot: 10,
+  posQuantityButton: 36,
+  posPayButtonHeight: 64,
+  posBarcodeHeight: 64,
+  posBarcodeModule: 2,
+  posPayWidth: 560,
+  posTenderButtonWidth: 150,
 } as const;
 
 export const lineHeight = {

@@ -38,7 +38,7 @@ function HomeTile({ label, icon, onPress }: HomeTileProps): React.JSX.Element {
   );
 }
 
-/** Home: choose Product Catalog or Tradeshow mode. Shows app and printer SDK versions. */
+/** Home: choose Product Catalog, Tradeshow or POS Shop mode. Shows app and printer SDK versions. */
 export function HomeScreen({ navigation }: Props): React.JSX.Element {
   const { textOpacity, buttonScale, buttonOpacity } = useHomeIntroAnimation();
   const versions = useAppVersions();
@@ -70,6 +70,11 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
           label={strings.home.tradeShow}
           icon={iconImages.tradeShow}
           onPress={() => navigation.navigate('TradeShowMain')}
+        />
+        <HomeTile
+          label={strings.home.posShop}
+          icon={iconImages.cashdrawers}
+          onPress={() => navigation.navigate('PosShop')}
         />
       </Animated.View>
 

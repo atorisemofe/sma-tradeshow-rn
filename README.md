@@ -200,6 +200,32 @@ It is a standalone row for now (not a station slot).
 Code: `drawerControllerConnections` in `services/stations/StationConnectionManager.ts`, `utils/drawerPorts.ts`,
 `utils/tradeShowRow.ts` (`drawerLines`), `components/TradeShowRow.tsx`.
 
+### POS Shop (v2.5) — a demo retail checkout
+
+A third mode from Home. **POS Shop** is a pretend shop: products in four categories (**Star Products** from the
+catalog, **Coffee & Drinks**, **Food & Snacks**, **Retail Shop**), a cart, and checkout by **Cash** or **Credit**. No
+real payment is taken.
+
+- **Sale flow:** tap a product or scan its barcode → cart (− / + per line, subtotal, tax, total) → **Pay** →
+  Cash (quick amounts: exact, next $1 / $5 / $10 / $20, $50, $100, or type an amount) or Credit (present card →
+  processing → approved with a fake card and approval code) → the receipt prints, and **cash always opens the cash
+  drawer** (credit never does) → Change Due screen, which closes by itself once the drawer is shut.
+- **Cart buttons:** **Void** (clear the cart), **No Sale** (open the drawer), **Reprint** (last receipt, marked
+  `*** REPRINT ***`).
+- **Barcodes:** every product has an in-store EAN-13 (prefix 200). **Barcodes** (header) shows them on screen and
+  prints them as a barcode sheet, so the scanner can ring items up. Receipts end with a Code 128 of the transaction
+  number.
+- **POS Settings** sets up its own station, separate from Trade Show: store name, receipt header, tax rate
+  (default 6.625 %), currency symbol; the **receipt printer** (device search; any printer model); the **cash drawer**
+  (none / on the printer's DK port, channel 1 or 2 / an mC-Connect Drawer, channels 1–4); the **scanner** (none /
+  via the printer, on printers that pass scans / Direct, paired like Scanner Output). Status dots, Connect /
+  Disconnect, Test Print, Open Drawer and Print Barcodes. The station reconnects when POS Shop opens.
+- Products, prices and settings are in `data/posProducts.ts` and `store/posStore.ts` (persisted as `pos-shop`).
+  Everyday items show lettered colour tiles until photos are added (set `image` on the seed).
+
+Code: `screens/Pos*.tsx`, `components/Pos*.tsx`, `hooks/usePos.ts`, `hooks/usePosDeviceFlow.ts`, `utils/pos.ts`,
+`utils/posStation.ts`, `utils/code128.ts`, `services/printer/receipts/posReceipt.ts`.
+
 ## 4. Project structure
 
 ```
@@ -243,7 +269,7 @@ docs/ADR-001-architecture.md
 | Screen | Swift origin | Notes |
 | --- | --- | --- |
 | Splash | LandingPageViewController | Logo shrink/fade → Home |
-| Home | HomeViewController | Catalog / Tradeshow, app + SDK version |
+| Home | HomeViewController | Catalog / Tradeshow / POS Shop, app + SDK version |
 | Catalog | ViewController (Products tab) | Category dropdown, 3/2-column grid |
 | Product Info | ProductInfoViewController | Features from `features.json` |
 | Part Numbers | PartNumbersViewController | Full-screen modal |
@@ -254,6 +280,10 @@ docs/ADR-001-architecture.md
 | Device Status | DeviceStatusViewController | 5 s polling, external device 1/2 triggers |
 | Scales (search) — v2 | ScaleViewController | BLE (+ USB on Android) search, MG-S / MG-T model check, pairs the scale with the row |
 | Scale Output — v2 | ScaleOutputViewController | Live weight, stable/unstable, data type, comparator (MG-S), Zero, Connect/Reconnect. Closing it keeps the scale connected |
+| POS Shop — v2.5 | (new) | Category chips, search, product grid; cart panel; scan-to-cart. Header: Barcodes, Settings |
+| Checkout — v2.5 | (new) | Modal: Cash (quick tenders, change) or Credit (simulated approval) |
+| POS Settings — v2.5 | (new) | Shop details; receipt printer, cash drawer and scanner for the POS station |
+| Barcodes — v2.5 | (new) | Product barcodes by category; Print Barcodes |
 
 **Scale connection lifetime (v2):** Connect on a scale row → search → pick → Scale Output connects. The scale then
 **stays connected** after going back; the row shows Connected and a red **Disconnect**. **Scale Output** is enabled
@@ -362,9 +392,25 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 - [ ] Power it off → Reconnecting…, then Connected when it's back; leave and reopen Trade Show → it reconnects;
   Disconnect → stays disconnected (still paired) until Connect.
 
+**POS Shop (v2.5)**
+
+- [ ] POS Settings → Choose Printer finds and confirms a printer (prints "Success!"); picking a cash drawer or the
+  mC-Connect Drawer for the printer slot shows a mismatch.
+- [ ] Cash sale: receipt prints (items, tax, total, tendered, change, Code 128 transaction number) and the drawer
+  opens; closing the drawer closes the Change Due screen. Repeat with the drawer on channel 2 and on an
+  mC-Connect Drawer (channels 1–4).
+- [ ] Credit sale: receipt shows card brand, XXXX + last 4 and approval code; the drawer does **not** open.
+- [ ] No Sale opens the drawer; Reprint prints the last receipt with `*** REPRINT ***`; Void empties the cart.
+- [ ] Print the barcode sheet; scanning a product's barcode (via printer on mC-Print3 / mPOP, and Direct with a
+  BSH-20B / BSH-32B) adds it to the cart; an unknown barcode shows "Item Not Found".
+- [ ] Receipt and barcode sheet on a 2-inch printer (mC-Print2 / SM-L200) and a TSP100III (graphic-only: the Code 128
+  prints as an image and scans).
+- [ ] Leave POS Shop → the station disconnects; reopen → it reconnects. Trade Show stations are unaffected.
+
 ## 7. Known follow-ups
 
-- Graphic-only printers (TSP100III series): text is rendered to images with a bundled 12×24 bitmap font (`services/printer/receipts/raster/`, regenerate with `python3 scripts/generate-bitmap-font.py`). Barcodes/QR codes are skipped on these printers; add an in-app barcode/QR renderer if they're needed.
+- POS Shop: photos for the everyday items (coffee, snacks, retail) — they show lettered tiles until images are added.
+- Graphic-only printers (TSP100III series): text is rendered to images with a bundled 12×24 bitmap font (`services/printer/receipts/raster/`, regenerate with `python3 scripts/generate-bitmap-font.py`). Code 128 barcodes are drawn in the app too (v2.5); QR codes are still skipped on these printers.
 
 - CD5 direct open uses the standard StarXpand drawer command (`DrawerBuilder.actionOpen`, channel 1) sent to the drawer over USB. If a CD5 firmware ignores it, the fallback is to open it through a printer (DK cable), which already works.
 - Kiosk printers (SK1-2xx/3xx) are supported by StarXpand but their Connect button stays disabled to match the Swift app — flip `connectEnabled` in `utils/tradeShowRow.ts` to enable.

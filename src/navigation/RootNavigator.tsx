@@ -5,6 +5,10 @@ import { CatalogScreen } from '../screens/CatalogScreen';
 import { DeviceStatusScreen } from '../screens/DeviceStatusScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PartNumbersScreen } from '../screens/PartNumbersScreen';
+import { PosBarcodeSheetScreen } from '../screens/PosBarcodeSheetScreen';
+import { PosPayScreen } from '../screens/PosPayScreen';
+import { PosSettingsScreen } from '../screens/PosSettingsScreen';
+import { PosShopScreen } from '../screens/PosShopScreen';
 import { PrinterSearchScreen } from '../screens/PrinterSearchScreen';
 import { ProductInfoScreen } from '../screens/ProductInfoScreen';
 import { ScaleOutputScreen } from '../screens/ScaleOutputScreen';
@@ -103,6 +107,26 @@ export function RootNavigator(): React.JSX.Element {
         name="StationEditor"
         component={StationEditorScreen}
         options={{ title: strings.stations.newTitle }}
+      />
+      <Stack.Screen
+        name="PosShop"
+        component={PosShopScreen}
+        options={{ title: strings.pos.title, contentStyle: { backgroundColor: colors.gray6 } }}
+      />
+      <Stack.Screen
+        name="PosPay"
+        component={PosPayScreen}
+        options={{ title: strings.pos.payTitle, presentation: 'modal' }}
+      />
+      <Stack.Screen
+        name="PosSettings"
+        component={PosSettingsScreen}
+        options={{ title: strings.pos.settingsTitle }}
+      />
+      <Stack.Screen
+        name="PosBarcodeSheet"
+        component={PosBarcodeSheetScreen}
+        options={{ title: strings.pos.barcodeSheetTitle }}
       />
     </Stack.Navigator>
   );

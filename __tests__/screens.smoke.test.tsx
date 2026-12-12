@@ -30,10 +30,21 @@ import { StationSlotPicker } from '../src/components/StationSlotPicker';
 import { getProductById } from '../src/data/catalog';
 import { useTradeShowStore } from '../src/store/tradeShowStore';
 import { scaleConnections } from '../src/services/scales/ScaleConnectionManager';
+import { PosShopScreen } from '../src/screens/PosShopScreen';
+import { PosPayScreen } from '../src/screens/PosPayScreen';
+import { PosSettingsScreen } from '../src/screens/PosSettingsScreen';
+import { PosBarcodeSheetScreen } from '../src/screens/PosBarcodeSheetScreen';
+import { usePosStore } from '../src/store/posStore';
 
 jest.mock('react-native-device-info', () => ({
   __esModule: true,
   default: { getVersion: () => '1.0', getBuildNumber: () => '1', isEmulatorSync: () => true },
+}));
+
+// Screens render outside a navigator; focus is always on.
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useIsFocused: () => true,
 }));
 
 jest.mock('react-native-safe-area-context', () => {
@@ -90,6 +101,7 @@ jest.mock('../src/services/printer/PrinterService', () => ({
     getStatus: jest.fn(async () => ({ ok: false, error: { code: 'notFound', detail: 'mock' } })),
     connectPrinter: jest.fn(),
     print: jest.fn(),
+    printDocument: jest.fn(),
     openDrawer: jest.fn(),
     openSession: jest.fn(async () => ({ ok: false, error: { code: 'notFound', detail: 'mock' } })),
     closeSession: jest.fn(async () => undefined),
@@ -163,11 +175,17 @@ describe('screen smoke tests', () => {
     expect(renderer.toJSON()).toBeTruthy();
   });
 
-  it('Home shows both entry points and versions', async () => {
-    const { renderer } = await render(HomeScreen);
+  it('Home shows the three modes and versions', async () => {
+    const { renderer, navigation } = await render(HomeScreen);
     const text = allText(renderer);
     expect(text).toContain('Product Catalog');
     expect(text).toContain('Tradeshow');
+    expect(text).toContain('POS Shop');
+    const pos = renderer.root
+      .findAllByProps({ accessibilityLabel: 'POS Shop' })
+      .find(node => typeof node.props.onPress === 'function');
+    await ReactTestRenderer.act(async () => pos?.props.onPress());
+    expect(navigation.navigate).toHaveBeenCalledWith('PosShop');
     expect(text).toContain('1.14.0');
   });
 
@@ -235,8 +253,8 @@ describe('screen smoke tests', () => {
     expect(outputText).toContain('kg');
     expect(outputText).toContain('Zero');
     await ReactTestRenderer.act(async () => {
-      output.renderer.unmount();
-      search.renderer.unmount();
+      await ReactTestRenderer.act(async () => output.renderer.unmount());
+      await ReactTestRenderer.act(async () => search.renderer.unmount());
     });
     // Closing Scale Output keeps the scale connected (held for the Trade Show session).
     expect(scaleConnections.getLink('MOCK-MGS-0001').status).toBe('connected');
@@ -288,7 +306,7 @@ describe('screen smoke tests', () => {
     expect(text).toContain('2 scans');
     await ReactTestRenderer.act(async () => {
       await ScannerService.disconnect();
-      output.renderer.unmount();
+      await ReactTestRenderer.act(async () => output.renderer.unmount());
     });
   });
 
@@ -377,7 +395,7 @@ describe('screen smoke tests', () => {
       showPrintButton: false,
     });
     await ReactTestRenderer.act(async () => {
-      main.renderer.unmount();
+      await ReactTestRenderer.act(async () => main.renderer.unmount());
       useTradeShowStore.getState().removeItem(id);
     });
   });
@@ -481,9 +499,64 @@ describe('screen smoke tests', () => {
     });
     expect(allText(output.renderer)).toContain('Via mC-Print3');
     await ReactTestRenderer.act(async () => {
-      output.renderer.unmount();
-      main.renderer.unmount();
+      await ReactTestRenderer.act(async () => output.renderer.unmount());
+      await ReactTestRenderer.act(async () => main.renderer.unmount());
       useTradeShowStore.getState().deleteStation('station-smoke');
+    });
+  });
+
+  describe('POS Shop', () => {
+    beforeEach(async () => {
+      await ReactTestRenderer.act(async () => {
+        usePosStore.setState({ cart: [], lastSale: null, nextTransaction: 1001 });
+        usePosStore.getState().setHasHydrated(true);
+      });
+    });
+
+    it('lists products by category and adds them to the cart', async () => {
+      const { renderer, navigation } = await render(PosShopScreen, undefined, true);
+      let text = allText(renderer);
+      expect(text).toContain('Star Products');
+      expect(text).toContain('Coffee & Drinks');
+      expect(text).toContain('Latte');
+      expect(text).not.toContain('No receipt printer'); // Station status lives in POS Settings.
+      expect(text).toContain('Scan a barcode or tap a product to start a sale.');
+      expect(navigation.setOptions).toHaveBeenCalled();
+
+      await ReactTestRenderer.act(async () => {
+        usePosStore.getState().addProduct('drink-latte');
+        usePosStore.getState().addProduct('drink-latte');
+      });
+      text = allText(renderer);
+      expect(text).toContain('$11.73'); // 11.00 + 6.625% tax
+      await ReactTestRenderer.act(async () => renderer.unmount());
+    });
+
+    it('checks out with cash and card', async () => {
+      await ReactTestRenderer.act(async () => usePosStore.getState().addProduct('drink-latte'));
+      const { renderer } = await render(PosPayScreen);
+      const text = allText(renderer);
+      expect(text).toContain('$5.86');
+      expect(text).toContain('Cash');
+      expect(text).toContain('Credit');
+      await ReactTestRenderer.act(async () => renderer.unmount());
+    });
+
+    it('sets up the station and shows the barcode sheet', async () => {
+      const settings = await render(PosSettingsScreen);
+      const text = allText(settings.renderer);
+      expect(text).toContain('SHOP');
+      expect(text).toContain('Choose Printer');
+      const taxValues = settings.renderer.root
+        .findAllByType(TextInput)
+        .map(input => input.props.value);
+      expect(taxValues).toContain('6.625');
+      await ReactTestRenderer.act(async () => settings.renderer.unmount());
+      const sheet = await render(PosBarcodeSheetScreen);
+      const sheetText = allText(sheet.renderer);
+      expect(sheetText).toContain('Star Products'); // Later sections are windowed by the SectionList.
+      expect(sheetText).toContain('2000000000015');
+      await ReactTestRenderer.act(async () => sheet.renderer.unmount());
     });
   });
 });

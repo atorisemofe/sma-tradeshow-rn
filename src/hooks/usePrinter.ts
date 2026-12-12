@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { printerService } from '../services/printer/PrinterService';
+import type { ReceiptDocument } from '../services/printer/receipts/receiptModel';
 import type {
   DrawerChannel,
   PrintJob,
@@ -7,6 +8,7 @@ import type {
   PrinterError,
   PrinterResult,
   PrinterStatusSnapshot,
+  ReceiptLayout,
 } from '../types/printer';
 import { useIsMounted } from './useIsMounted';
 
@@ -27,6 +29,11 @@ export interface UsePrinterResult {
   connectDrawer: (descriptor: PrinterDescriptor) => Promise<PrinterResult<void>>;
   /** Prints a job on `descriptor`. */
   print: (descriptor: PrinterDescriptor, job: PrintJob) => Promise<PrinterResult<void>>;
+  /** Prints a document rendered for the printer's layout (POS Shop). */
+  printDocument: (
+    descriptor: PrinterDescriptor,
+    render: (layout: ReceiptLayout) => ReceiptDocument,
+  ) => Promise<PrinterResult<void>>;
   /** Triggers external device / cash drawer `channel`. */
   openDrawer: (
     descriptor: PrinterDescriptor,
@@ -78,6 +85,11 @@ export function usePrinter(): UsePrinterResult {
     [run],
   );
 
+  const printDocument = useCallback<UsePrinterResult['printDocument']>(
+    (descriptor, render) => run('print', () => printerService.printDocument(descriptor, render)),
+    [run],
+  );
+
   const openDrawer = useCallback<UsePrinterResult['openDrawer']>(
     (descriptor, channel) => run('drawer', () => printerService.openDrawer(descriptor, channel)),
     [run],
@@ -85,5 +97,14 @@ export function usePrinter(): UsePrinterResult {
 
   const clearError = useCallback(() => setError(null), []);
 
-  return { busyAction, error, clearError, connect, connectDrawer, print, openDrawer };
+  return {
+    busyAction,
+    error,
+    clearError,
+    connect,
+    connectDrawer,
+    print,
+    printDocument,
+    openDrawer,
+  };
 }

@@ -213,6 +213,23 @@ new service or store shape was needed. Which drawers support this lives in one s
   keep their last value; if no port reports "connected" the row lists all four rather than none.
 - **Opening:** `PrinterService.openDrawer(channel)` with `Drawer.Channel.No1…No4`; `DrawerChannel` is now `1 | 2 | 3 | 4`.
 
+### 19. POS Shop (v2.5): a separate station and pure checkout logic
+- **Separate station:** POS has its own persisted store (`posStore`, key `pos-shop`) and its own
+  `StationConnectionManager` link (`POS_LINK` in `posConnections`, plus `posDrawerConnections` for an mC-Connect
+  Drawer with a 3 s status poll). Trade Show stations are untouched; a printer can belong to both, but only one mode
+  holds it at a time (POS connects when POS Shop opens and disconnects when it closes).
+- **Money in integer cents;** tax is rounded once on the subtotal. Cart, totals, quick tenders, barcodes and the
+  station rules (`utils/pos.ts`, `utils/posStation.ts`) are pure and unit-tested; screens only render them.
+- **Receipts** are `ReceiptDocument` templates (`posReceipt.ts`) printed through `PrinterService.printDocument`, so
+  every paper width and the graphic-only raster path work as for the sample receipts. The receipt never opens the
+  drawer itself (`openDrawer: false`); a cash sale opens the configured drawer/channel afterwards, so the same code
+  serves the DK port and the mC-Connect Drawer.
+- **Barcodes:** in-store EAN-13s (prefix 200, restricted circulation) so they never collide with real products; scans
+  are matched after stripping AIM prefixes and non-digits. Code 128 is encoded in the app (`utils/code128.ts`) for the
+  on-screen sheet and for graphic-only printers.
+- **Payments are simulated:** no card data is read or stored; the approval is generated in the app and every receipt
+  says no payment was taken.
+
 ## Consequences
 - Hardware behaviour must be validated on devices (README section 6). Automated tests cover logic, the service
   with a fake SDK, and screen rendering.

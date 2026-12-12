@@ -30,6 +30,7 @@ import {
 import { selectReceiptLayout } from './receipts/layoutSelector';
 import { PRINTABLE_DOTS } from './receipts/textLayout';
 import type { ReceiptLayout } from '../../types/printer';
+import type { ReceiptDocument } from './receipts/receiptModel';
 import { buildConnectionTestReceipt, buildSampleReceipt } from './receipts/sampleReceipts';
 import { mapDrawerDetail } from '../../utils/drawerPorts';
 import { mapStatus } from './statusMapper';
@@ -272,6 +273,25 @@ export class PrinterService {
 
       await printer.print(
         await buildReceiptCommands(document, renderOptionsFor(printer, descriptor, layout)),
+      );
+    });
+  }
+
+  /**
+   * Prints a document built for this printer's layout (POS Shop receipts and barcode sheet, v2.5).
+   * The layout follows the same rules as the retail sample (2" / 3", mC-Label3 media width).
+   */
+  async printDocument(
+    descriptor: PrinterDescriptor,
+    render: (layout: ReceiptLayout) => ReceiptDocument,
+  ): Promise<PrinterResult<void>> {
+    return this.withPrinter(descriptor, async printer => {
+      const paperWidth = usesDetectedPaperWidth(descriptor.model)
+        ? mapStatus(await printer.getStatus()).detectedPaperWidth
+        : undefined;
+      const layout = selectReceiptLayout(descriptor.model, 'retail', paperWidth);
+      await printer.print(
+        await buildReceiptCommands(render(layout), renderOptionsFor(printer, descriptor, layout)),
       );
     });
   }

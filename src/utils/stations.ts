@@ -48,6 +48,16 @@ function stationPrinterModels(printerItem: TradeShowItem): PrinterModelId[] {
   return printerItem.printer ? [printerItem.printer.model] : modelsForCatalogItem(printerItem.name);
 }
 
+/** A printer model with a DK port for cash drawers (channels 1 and 2). */
+export function modelHasDkPort(model: PrinterModelId): boolean {
+  return DK_PORT_MODELS.has(model);
+}
+
+/** A printer model that passes a plugged-in USB scanner's data to the app. */
+export function modelSupportsPrinterScanner(model: PrinterModelId): boolean {
+  return INPUT_DEVICE_MODELS.has(model);
+}
+
 /** The station printer has a DK port for cash drawers (channels 1 and 2). */
 export function supportsDkDrawer(printerItem: TradeShowItem): boolean {
   return stationPrinterModels(printerItem).some(model => DK_PORT_MODELS.has(model));
