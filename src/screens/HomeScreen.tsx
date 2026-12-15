@@ -73,7 +73,7 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
         />
         <HomeTile
           label={strings.home.posShop}
-          icon={iconImages.cashdrawers}
+          icon={iconImages.posShop}
           onPress={() => navigation.navigate('PosShop')}
         />
       </Animated.View>

@@ -192,7 +192,6 @@ export const strings = {
     barcodeSheetTitle: 'Product Barcodes',
     categories: {
       all: 'All',
-      star: 'Star Products',
       drinks: 'Coffee & Drinks',
       snacks: 'Food & Snacks',
       retail: 'Retail Shop',

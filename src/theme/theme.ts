@@ -40,7 +40,6 @@ export const colors = {
   shadow: '#555555',
 
   /** POS Shop placeholder tiles (items without a photo), one per section. */
-  posStar: '#17479E',
   posDrinks: '#6F4E37',
   posSnacks: '#C46A1A',
   posRetail: '#2E7D6B',

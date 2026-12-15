@@ -202,9 +202,9 @@ Code: `drawerControllerConnections` in `services/stations/StationConnectionManag
 
 ### POS Shop (v2.5) — a demo retail checkout
 
-A third mode from Home. **POS Shop** is a pretend shop: products in four categories (**Star Products** from the
-catalog, **Coffee & Drinks**, **Food & Snacks**, **Retail Shop**), a cart, and checkout by **Cash** or **Credit**. No
-real payment is taken.
+A third mode from Home. **POS Shop** is a pretend shop: 24 illustrated products in three categories (**Coffee &
+Drinks**, **Food & Snacks**, **Retail Shop**), a cart, and checkout by **Cash** or **Credit**. No real payment is
+taken.
 
 - **Sale flow:** tap a product or scan its barcode → cart (− / + per line, subtotal, tax, total) → **Pay** →
   Cash (quick amounts: exact, next $1 / $5 / $10 / $20, $50, $100, or type an amount) or Credit (present card →
@@ -221,7 +221,8 @@ real payment is taken.
   via the printer, on printers that pass scans / Direct, paired like Scanner Output). Status dots, Connect /
   Disconnect, Test Print, Open Drawer and Print Barcodes. The station reconnects when POS Shop opens.
 - Products, prices and settings are in `data/posProducts.ts` and `store/posStore.ts` (persisted as `pos-shop`).
-  Everyday items show lettered colour tiles until photos are added (set `image` on the seed).
+  The illustrations are drawn as SVG in `scripts/pos-art/art.py`; regenerate the PNGs in `src/assets/images/pos/`
+  with `python3 scripts/pos-art/art.py /tmp/pos-svg && node scripts/pos-art/render.js /tmp/pos-svg src/assets/images/pos`.
 
 Code: `screens/Pos*.tsx`, `components/Pos*.tsx`, `hooks/usePos.ts`, `hooks/usePosDeviceFlow.ts`, `utils/pos.ts`,
 `utils/posStation.ts`, `utils/code128.ts`, `services/printer/receipts/posReceipt.ts`.
@@ -409,7 +410,6 @@ Automated tests cover logic and rendering only. Before release, verify on real h
 
 ## 7. Known follow-ups
 
-- POS Shop: photos for the everyday items (coffee, snacks, retail) — they show lettered tiles until images are added.
 - Graphic-only printers (TSP100III series): text is rendered to images with a bundled 12×24 bitmap font (`services/printer/receipts/raster/`, regenerate with `python3 scripts/generate-bitmap-font.py`). Code 128 barcodes are drawn in the app too (v2.5); QR codes are still skipped on these printers.
 
 - CD5 direct open uses the standard StarXpand drawer command (`DrawerBuilder.actionOpen`, channel 1) sent to the drawer over USB. If a CD5 firmware ignores it, the fallback is to open it through a printer (DK cable), which already works.

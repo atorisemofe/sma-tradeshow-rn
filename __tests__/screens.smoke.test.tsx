@@ -516,7 +516,7 @@ describe('screen smoke tests', () => {
     it('lists products by category and adds them to the cart', async () => {
       const { renderer, navigation } = await render(PosShopScreen, undefined, true);
       let text = allText(renderer);
-      expect(text).toContain('Star Products');
+      expect(text).toContain('Food & Snacks');
       expect(text).toContain('Coffee & Drinks');
       expect(text).toContain('Latte');
       expect(text).not.toContain('No receipt printer'); // Station status lives in POS Settings.
@@ -554,7 +554,7 @@ describe('screen smoke tests', () => {
       await ReactTestRenderer.act(async () => settings.renderer.unmount());
       const sheet = await render(PosBarcodeSheetScreen);
       const sheetText = allText(sheet.renderer);
-      expect(sheetText).toContain('Star Products'); // Later sections are windowed by the SectionList.
+      expect(sheetText).toContain('Coffee & Drinks'); // Later sections are windowed by the SectionList.
       expect(sheetText).toContain('2000000000015');
       await ReactTestRenderer.act(async () => sheet.renderer.unmount());
     });

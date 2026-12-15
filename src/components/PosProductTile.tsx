@@ -1,9 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { getPosProductImage } from '../assets/images';
 import type { PosCategory, PosProduct } from '../types/pos';
 import { colors, fontSize, fontWeight, radius, sizes, spacing } from '../theme/theme';
 import { productInitials } from '../utils/pos';
-import { ProductImage } from './ProductImage';
 
 export interface PosProductTileProps {
   product: PosProduct;
@@ -11,12 +11,13 @@ export interface PosProductTileProps {
   onPress: (product: PosProduct) => void;
 }
 
-/** A product on the POS Shop grid: photo (or lettered tile), name and price. Tap adds one. */
+/** A product on the POS Shop grid: illustration (or lettered tile), name and price. Tap adds one. */
 export function PosProductTile({
   product,
   price,
   onPress,
 }: PosProductTileProps): React.JSX.Element {
+  const image = product.image ? getPosProductImage(product.image) : undefined;
   return (
     <Pressable
       accessibilityRole="button"
@@ -24,8 +25,8 @@ export function PosProductTile({
       onPress={() => onPress(product)}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
-      {product.image ? (
-        <ProductImage imageKey={product.image} productName={product.name} style={styles.image} />
+      {image ? (
+        <Image source={image} style={styles.image} resizeMode="contain" />
       ) : (
         <View style={[styles.image, styles.placeholder, placeholderStyles[product.category]]}>
           <Text style={styles.initials}>{productInitials(product.name)}</Text>
@@ -40,7 +41,6 @@ export function PosProductTile({
 }
 
 const placeholderStyles = StyleSheet.create<Record<PosCategory, { backgroundColor: string }>>({
-  star: { backgroundColor: colors.posStar },
   drinks: { backgroundColor: colors.posDrinks },
   snacks: { backgroundColor: colors.posSnacks },
   retail: { backgroundColor: colors.posRetail },

@@ -4,6 +4,16 @@ All notable changes to the Star Marketing trade-show app. Versions follow [SemVe
 the same version is set in `package.json`, `android/app/build.gradle` (`versionName`) and the Xcode project
 (`MARKETING_VERSION`).
 
+## Unreleased
+
+### Changed
+- POS Shop sells only shop items now: the Star Products category is gone. Three categories remain — Coffee &
+  Drinks, Food & Snacks, Retail Shop — with 24 products (new: Espresso, Iced Tea, Sesame Bagel, Breakfast Sandwich,
+  Baseball Cap, Coffee Mug), each with its own flat illustration instead of a lettered tile.
+- New POS Shop icon on Home, in the same isometric blue style as Catalog and Tradeshow
+  (`scripts/pos-art/home-icon.py`).
+- Product barcodes are renumbered (print a new barcode sheet). Star items left in a saved cart are dropped.
+
 ## 2.5.0 — 2026-12-10
 
 ### Added

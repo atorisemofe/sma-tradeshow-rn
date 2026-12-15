@@ -62,6 +62,39 @@ export function getProductImage(key: string): ImageSourcePropType {
   return productImages[key.toLowerCase()] ?? fallbackProductImage;
 }
 
+/** POS Shop product illustrations (v2.5.1), keyed by product id. Drawn in `scripts/pos-art/art.py`. */
+const posProductImages: Readonly<Record<string, ImageSourcePropType>> = {
+  'drink-chai': require('./pos/drink-chai.png'),
+  'drink-cold-brew': require('./pos/drink-cold-brew.png'),
+  'drink-espresso': require('./pos/drink-espresso.png'),
+  'drink-iced-tea': require('./pos/drink-iced-tea.png'),
+  'drink-latte': require('./pos/drink-latte.png'),
+  'drink-mocha': require('./pos/drink-mocha.png'),
+  'drink-orange-juice': require('./pos/drink-orange-juice.png'),
+  'drink-water': require('./pos/drink-water.png'),
+  'retail-cap': require('./pos/retail-cap.png'),
+  'retail-mug': require('./pos/retail-mug.png'),
+  'retail-notebook': require('./pos/retail-notebook.png'),
+  'retail-pen': require('./pos/retail-pen.png'),
+  'retail-sunglasses': require('./pos/retail-sunglasses.png'),
+  'retail-tote': require('./pos/retail-tote.png'),
+  'retail-tshirt': require('./pos/retail-tshirt.png'),
+  'retail-water-bottle': require('./pos/retail-water-bottle.png'),
+  'snack-bagel': require('./pos/snack-bagel.png'),
+  'snack-bar': require('./pos/snack-bar.png'),
+  'snack-chips': require('./pos/snack-chips.png'),
+  'snack-chocolate': require('./pos/snack-chocolate.png'),
+  'snack-cookie': require('./pos/snack-cookie.png'),
+  'snack-croissant': require('./pos/snack-croissant.png'),
+  'snack-muffin': require('./pos/snack-muffin.png'),
+  'snack-sandwich': require('./pos/snack-sandwich.png'),
+};
+
+/** The POS Shop illustration for a product id, or `undefined` if it has none. */
+export function getPosProductImage(key: string): ImageSourcePropType | undefined {
+  return posProductImages[key];
+}
+
 export const brandImages = {
   logoWhite: require('./brand/star-logo-white.png') as ImageSourcePropType,
   logoBlue: require('./brand/star-logo-blue.png') as ImageSourcePropType,
@@ -81,6 +114,7 @@ export const scannerImages = {
 export const iconImages = {
   catalog: require('./icons/catalog-icon.png') as ImageSourcePropType,
   tradeShow: require('./icons/trade-show-icon.png') as ImageSourcePropType,
+  posShop: require('./icons/pos-shop-icon.png') as ImageSourcePropType,
   bluetooth: require('./icons/bluetooth.png') as ImageSourcePropType,
   printers: require('./icons/printer-linear-icon.png') as ImageSourcePropType,
   cashdrawers: require('./icons/cashdrawer-linear-icon.png') as ImageSourcePropType,

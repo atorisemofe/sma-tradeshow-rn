@@ -2,6 +2,7 @@
  * POS Shop (v2.5): money maths, barcodes (EAN-13 numbers, Code 128 encoding and raster), products,
  * the POS store (cart → sale), station rules and the receipt / barcode sheet layouts.
  */
+import { getPosProductImage } from '../src/assets/images';
 import {
   POS_CATEGORIES,
   POS_PRODUCTS,
@@ -123,10 +124,12 @@ describe('products and barcodes', () => {
     expect(demoBarcode(1)).toBe(POS_PRODUCTS[0]?.barcode);
   });
 
-  it('has four sections, Star products with catalog photos', () => {
-    expect(POS_CATEGORIES).toEqual(['star', 'drinks', 'snacks', 'retail']);
-    POS_CATEGORIES.forEach(category => expect(posProductsIn(category).length).toBeGreaterThan(3));
-    expect(posProductsIn('star').every(product => product.image !== null)).toBe(true);
+  it('has three sections and an illustration for every product', () => {
+    expect(POS_CATEGORIES).toEqual(['drinks', 'snacks', 'retail']);
+    POS_CATEGORIES.forEach(category => expect(posProductsIn(category).length).toBeGreaterThan(5));
+    POS_PRODUCTS.forEach(product =>
+      expect(product.image && getPosProductImage(product.image)).toBeTruthy(),
+    );
     expect(searchPosProducts('latte').map(product => product.id)).toEqual([
       'drink-latte',
       'drink-chai',
@@ -189,7 +192,7 @@ describe('POS store', () => {
     const store = usePosStore.getState();
     store.addProduct('drink-latte');
     store.addProduct('drink-latte');
-    store.addProduct('star-mc-print3');
+    store.addProduct('retail-sunglasses');
     const sale = usePosStore
       .getState()
       .completeSale(
@@ -198,9 +201,9 @@ describe('POS store', () => {
       );
     expect(sale).toMatchObject({
       id: 'T001001',
-      subtotalCents: 36000,
-      taxCents: 2385,
-      totalCents: 38385,
+      subtotalCents: 3599,
+      taxCents: 238, // 238.43 → 238
+      totalCents: 3837,
     });
     expect(usePosStore.getState()).toMatchObject({
       cart: [],
@@ -350,7 +353,7 @@ describe('POS receipts', () => {
     const lines = saleLines(
       [
         { productId: 'drink-latte', quantity: 3 },
-        { productId: 'star-mc-connect', quantity: 1 },
+        { productId: 'retail-tote', quantity: 1 },
       ],
       POS_PRODUCTS,
     );

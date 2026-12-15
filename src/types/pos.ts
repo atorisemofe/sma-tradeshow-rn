@@ -6,18 +6,18 @@ import type { ScannerDevice } from './scanner';
  * barcode scanner). Money is always in integer cents.
  */
 
-/** Shop sections: Star hardware, coffee & drinks, food & snacks, retail merchandise. */
-export type PosCategory = 'star' | 'drinks' | 'snacks' | 'retail';
+/** Shop sections: coffee & drinks, food & snacks, retail merchandise. */
+export type PosCategory = 'drinks' | 'snacks' | 'retail';
 
 export interface PosProduct {
-  /** Stable id, e.g. "star-mc-print3" or "cafe-latte". */
+  /** Stable id, e.g. "drink-latte". */
   id: string;
   name: string;
   category: PosCategory;
   priceCents: number;
   /** EAN-13 printed on the barcode sheet and read by the scanner. */
   barcode: string;
-  /** Catalog image key (Star products), or `null` for a lettered placeholder tile. */
+  /** POS illustration key (`getPosProductImage`), or `null` for a lettered placeholder tile. */
   image: string | null;
 }
 
